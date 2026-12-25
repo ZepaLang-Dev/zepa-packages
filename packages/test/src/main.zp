@@ -1,0 +1,80 @@
+# test 0.1.0 - assertion helpers and a small case runner.
+#
+# Imported names are flat in Zepa today, so every export carries the
+# test_ prefix to avoid colliding with your own functions.
+# Builtins used: assert, contains, len, str, type. No permissions.
+
+export fn test_fail(message):
+    raise "test failure: " + message
+
+export fn test_assert_true(condition, message):
+    assert(condition, message)
+    return true
+
+export fn test_assert_false(condition, message):
+    assert(not condition, message)
+    return true
+
+export fn test_assert_eq(actual, expected, message):
+    if actual != expected:
+        raise message + ": expected " + str(expected) + ", got " + str(actual)
+    return true
+
+export fn test_assert_ne(actual, expected, message):
+    if actual == expected:
+        raise message + ": expected a value different from " + str(expected)
+    return true
+
+export fn test_assert_contains(container, item, message):
+    assert(contains(container, item), message)
+    return true
+
+export fn test_assert_len(value, expected, message):
+    if len(value) != expected:
+        raise message + ": expected length " + str(expected) + ", got " + str(len(value))
+    return true
+
+export fn test_assert_type(value, expected, message):
+    if type(value) != expected:
+        raise message + ": expected type " + expected + ", got " + type(value)
+    return true
+
+# Runs the callable and returns the error text it raised.
+# Raises itself when the callable does not raise.
+export fn test_assert_throws(body, message):
+    let caught = ""
+    try:
+        body()
+    except error:
+        caught = error
+    if caught == "":
+        raise message + ": expected an error, but none was raised"
+    return caught
+
+# Runs one named case. Returns a result map instead of raising,
+# so a runner can report every case, not just the first failure.
+export fn test_case(name, body):
+    let caught = ""
+    try:
+        body()
+    except error:
+        caught = error
+    if caught == "":
+        return {"name": name, "ok": true, "error": ""}
+    return {"name": name, "ok": false, "error": caught}
+
+# cases: list of maps with "name" text and "run" callable values.
+# Returns {"passed": n, "failed": n, "results": [result maps]}.
+export fn test_run(cases):
+    let results = []
+    let passed = 0
+    let failed = 0
+    for case in cases:
+        let body = case["run"]
+        let result = test_case(case["name"], body)
+        results = append(results, result)
+        if result["ok"]:
+            passed = passed + 1
+        else:
+            failed = failed + 1
+    return {"passed": passed, "failed": failed, "results": results}
