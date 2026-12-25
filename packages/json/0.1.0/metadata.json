@@ -1,0 +1,53 @@
+{
+  "artifact": "json-0.1.0.pkg",
+  "checksum": "cbaca2c77c1a058c61dc192b0a42ce8f16a8a0cf81f181245cc9e0bad5dbd825",
+  "dependencies": {},
+  "description": "JSON helpers: safe decode, dotted path lookup, merge, pretty print.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "0057131e1ee9113965368d65ff291776f5d31325a2b87a6782f5042d0b21f89c",
+      "size": 722
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "2b0caaf23699a09cf373eb1233c1f1487b87bff3cd4f68361bd3113438adb0ce",
+      "size": 795
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "32ee92aed76bcd10734245114059142b7e774a1cd9f887be0498a0c530513f98",
+      "size": 4219
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "8c630fced6bf2c6cf74abcd04940c734fc46a8f7324ef38f9a3d3cb3fb2ec475",
+      "size": 1536
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "509a479d7b890eb7ae967f22de46bb60ddc4ebf2e640a482ed58296506cc42d6",
+      "size": 282
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "json",
+    "serialization"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "json",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/json/0.1.0/json-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.12.0"
+}
