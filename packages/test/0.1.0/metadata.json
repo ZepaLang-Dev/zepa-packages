@@ -1,0 +1,52 @@
+{
+  "artifact": "test-0.1.0.pkg",
+  "checksum": "b2314addb85e0e5a6ae0b3e264786ab0682f1abb1ce5b29f8cf5fe6b07d92ab0",
+  "dependencies": {},
+  "description": "Assertion helpers and a small case runner for Zepa tests.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "a1ea97d1ae99f4af6bea2228351fa67ae954a3644f874d4712071b5919ecb9c6",
+      "size": 722
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "ed0695e87f10477d53dd7e12bc6a784df90528b7e1828f182296fb8f61ad6620",
+      "size": 894
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "a584b2d19cdcc6f0cf91af078684ff3a6c5cf20e23419e03b21ad5e9f1c90783",
+      "size": 2625
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "a44ddc838069517f0ea84149b3cd08e25546227bf713ee79d05d777eed76a65e",
+      "size": 1145
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "0c7c6e6f432c98de330295407b5d707d5325f389f6a82c43b4b184ee9415458b",
+      "size": 272
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "testing"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "test",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/test/0.1.0/test-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.12.0"
+}
