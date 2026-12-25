@@ -1,0 +1,135 @@
+# json 0.1.0 - JSON helpers beyond the core encode/decode builtins.
+#
+# Imported names are flat in Zepa today, so every export carries the
+# json_ prefix. Builtins used: json, from_json, keys, contains, len,
+# split, codepoints, type, str. No permissions.
+# Numbers are integers in Zepa; decoding a JSON float is a core
+# from_json concern, not something this package changes.
+
+export fn json_encode(value):
+    return json(value)
+
+export fn json_decode(text):
+    return from_json(text)
+
+export fn json_decode_or(text, fallback):
+    let decoded = fallback
+    try:
+        decoded = from_json(text)
+    except error:
+        decoded = fallback
+    return decoded
+
+export fn json_is_valid(text):
+    let valid = true
+    try:
+        from_json(text)
+    except error:
+        valid = false
+    return valid
+
+fn json_segment_index(segment):
+    # Returns the non-negative integer in a path segment, or -1.
+    let digits = codepoints(segment)
+    if len(digits) == 0:
+        return -1
+    let value = 0
+    for digit in digits:
+        if digit < 48 or digit > 57:
+            return -1
+        value = value * 10 + digit - 48
+    return value
+
+# Dotted path lookup: map keys and list indexes, for example
+# "user.tags.0". Returns fallback when any step is missing.
+# An empty path returns the document itself.
+export fn json_path(document, path, fallback):
+    if path == "":
+        return document
+    let current = document
+    for segment in split(path, "."):
+        if type(current) == "map":
+            if not contains(current, segment):
+                return fallback
+            current = current[segment]
+        else:
+            if type(current) == "list":
+                let index = json_segment_index(segment)
+                if index < 0 or index >= len(current):
+                    return fallback
+                current = current[index]
+            else:
+                return fallback
+    return current
+
+export fn json_has_path(document, path):
+    if path == "":
+        return true
+    let current = document
+    for segment in split(path, "."):
+        if type(current) == "map":
+            if not contains(current, segment):
+                return false
+            current = current[segment]
+        else:
+            if type(current) == "list":
+                let index = json_segment_index(segment)
+                if index < 0 or index >= len(current):
+                    return false
+                current = current[index]
+            else:
+                return false
+    return true
+
+# Shallow merge: keys in overrides win. Inputs are not changed.
+export fn json_merge(base, overrides):
+    let merged = {}
+    for key in keys(base):
+        merged[key] = base[key]
+    for key in keys(overrides):
+        merged[key] = overrides[key]
+    return merged
+
+fn json_indent(level, width):
+    let text = ""
+    let count = level * width
+    let index = 0
+    while index < count:
+        text = text + " "
+        index = index + 1
+    return text
+
+fn json_pretty_at(value, width, level):
+    if type(value) == "map":
+        let names = keys(value)
+        if len(names) == 0:
+            return "{}"
+        let lines = "{"
+        let first = true
+        for name in names:
+            if first:
+                first = false
+            else:
+                lines = lines + ","
+            lines = lines + "\n" + json_indent(level + 1, width)
+            lines = lines + json(name) + ": " + json_pretty_at(value[name], width, level + 1)
+        return lines + "\n" + json_indent(level, width) + "}"
+    if type(value) == "list":
+        if len(value) == 0:
+            return "[]"
+        let lines = "["
+        let first = true
+        for item in value:
+            if first:
+                first = false
+            else:
+                lines = lines + ","
+            lines = lines + "\n" + json_indent(level + 1, width)
+            lines = lines + json_pretty_at(item, width, level + 1)
+        return lines + "\n" + json_indent(level, width) + "]"
+    return json(value)
+
+# Pretty print with sorted map keys. width is spaces per level;
+# width 0 still puts each entry on its own line.
+export fn json_pretty(value, width):
+    return json_pretty_at(value, width, 0)
