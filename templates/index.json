@@ -1,0 +1,46 @@
+{
+  "generated": "2026-12-26T00:00:00Z",
+  "schema": 1,
+  "templates": [
+    {
+      "bundled": true,
+      "description": "JSON API route handler (host adapter required to serve).",
+      "kind": "template",
+      "name": "api",
+      "official": true,
+      "repository": "https://github.com/hidecard/zepa",
+      "source_path": "native/templates/api",
+      "version": "2.12.0"
+    },
+    {
+      "bundled": true,
+      "description": "Deterministic command-line task list.",
+      "kind": "template",
+      "name": "cli",
+      "official": true,
+      "repository": "https://github.com/hidecard/zepa",
+      "source_path": "native/templates/cli",
+      "version": "2.12.0"
+    },
+    {
+      "bundled": true,
+      "description": "Minimal hello-world program.",
+      "kind": "template",
+      "name": "hello",
+      "official": true,
+      "repository": "https://github.com/hidecard/zepa",
+      "source_path": "native/templates/hello",
+      "version": "2.12.0"
+    },
+    {
+      "bundled": true,
+      "description": "Reusable functions with a demo.",
+      "kind": "template",
+      "name": "library",
+      "official": true,
+      "repository": "https://github.com/hidecard/zepa",
+      "source_path": "native/templates/library",
+      "version": "2.12.0"
+    }
+  ]
+}
