@@ -1,0 +1,88 @@
+# log 0.1.0 - leveled structured logging, text and JSON lines.
+#
+# Imported names are flat in Zepa today, so every export carries the
+# log_ prefix. Builtins used: log_record, log_json, json, keys, str.
+# No permissions: the level is passed explicitly, never read from
+# the environment, and no timestamp is invented - add one as a
+# field yourself when you want it.
+#
+# A logger is a plain map: {"level": "info", "format": "text",
+# "fields": {...}}. Functions return new loggers instead of
+# mutating, so child loggers are safe to share.
+
+export fn log_level_rank(level):
+    if level == "trace":
+        return 0
+    if level == "debug":
+        return 1
+    if level == "info":
+        return 2
+    if level == "warn":
+        return 3
+    if level == "error":
+        return 4
+    raise "unknown log level: " + level
+
+export fn log_new(level, format):
+    log_level_rank(level)
+    if format != "text" and format != "json":
+        raise "unknown log format: " + format
+    return {"level": level, "format": format, "fields": {}}
+
+export fn log_child(logger, fields):
+    let merged = {}
+    for key in keys(logger["fields"]):
+        merged[key] = logger["fields"][key]
+    for key in keys(fields):
+        merged[key] = fields[key]
+    return {"level": logger["level"], "format": logger["format"], "fields": merged}
+
+fn log_merged_fields(logger, fields):
+    let merged = {}
+    for key in keys(logger["fields"]):
+        merged[key] = logger["fields"][key]
+    for key in keys(fields):
+        merged[key] = fields[key]
+    return merged
+
+# Formats one record, or returns "" when the level is below the
+# logger threshold. Pure: nothing is printed, so it is testable.
+export fn log_format(logger, level, message, fields):
+    if log_level_rank(level) < log_level_rank(logger["level"]):
+        return ""
+    let merged = log_merged_fields(logger, fields)
+    if logger["format"] == "json":
+        return log_json(level, message, merged)
+    let line = "[" + level + "] " + message
+    for key in keys(merged):
+        line = line + " " + key + "=" + str(merged[key])
+    return line
+
+# Formats and prints with say. Returns the line, or "" when filtered.
+export fn log_emit(logger, level, message, fields):
+    let line = log_format(logger, level, message, fields)
+    if line != "":
+        say line
+    return line
+
+export fn log_trace(logger, message, fields):
+    return log_emit(logger, "trace", message, fields)
+
+export fn log_debug(logger, message, fields):
+    return log_emit(logger, "debug", message, fields)
+
+export fn log_info(logger, message, fields):
+    return log_emit(logger, "info", message, fields)
+
+export fn log_warn(logger, message, fields):
+    return log_emit(logger, "warn", message, fields)
+
+export fn log_error(logger, message, fields):
+    return log_emit(logger, "error", message, fields)
+
+# The structured record map behind the JSON format, for hosts that
+# collect records instead of printing lines.
+export fn log_record_for(logger, level, message, fields):
+    if log_level_rank(level) < log_level_rank(logger["level"]):
+        return {}
+    return log_record(level, message, log_merged_fields(logger, fields))
