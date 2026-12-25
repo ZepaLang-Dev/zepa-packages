@@ -1,0 +1,61 @@
+{
+  "generated": "2026-12-26T00:00:00Z",
+  "packages": [
+    {
+      "checksum": "cbaca2c77c1a058c61dc192b0a42ce8f16a8a0cf81f181245cc9e0bad5dbd825",
+      "dependencies": {},
+      "description": "JSON helpers: safe decode, dotted path lookup, merge, pretty print.",
+      "keywords": [
+        "json",
+        "serialization"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "json",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/json/0.1.0/json-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.12.0"
+    },
+    {
+      "checksum": "d1ed40d5683fbf23a2e73ee486a4300557bb3f817169d87f7f1256256853c6b3",
+      "dependencies": {},
+      "description": "Leveled structured logging in text and JSON lines, no permissions.",
+      "keywords": [
+        "logging"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "log",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/log/0.1.0/log-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.12.0"
+    },
+    {
+      "checksum": "b2314addb85e0e5a6ae0b3e264786ab0682f1abb1ce5b29f8cf5fe6b07d92ab0",
+      "dependencies": {},
+      "description": "Assertion helpers and a small case runner for Zepa tests.",
+      "keywords": [
+        "testing"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "test",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/test/0.1.0/test-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.12.0"
+    }
+  ],
+  "schema": 1
+}
