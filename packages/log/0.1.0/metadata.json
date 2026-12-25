@@ -1,0 +1,52 @@
+{
+  "artifact": "log-0.1.0.pkg",
+  "checksum": "d1ed40d5683fbf23a2e73ee486a4300557bb3f817169d87f7f1256256853c6b3",
+  "dependencies": {},
+  "description": "Leveled structured logging in text and JSON lines, no permissions.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "c02f459052c1f7f3d1df3c73d4f793a52fe8683172092bcc772f1880ac2391b2",
+      "size": 827
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "92b6026bd13b4e3243d39144f66e77c1ac13f9959db932d74f73959cefd1e1f0",
+      "size": 983
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "12cf9098621675c11899dd63ef0f60d5880c742922f812ec3726e339af8a7dfd",
+      "size": 3152
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "cc5fda5178c7b03c89216514789f1a6f703519dfe434876d6c27cde77ca8eb8c",
+      "size": 1411
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "493d5a95d010139df361fae5ada092b76628d0e8c7ff61c87562fcfbdf4480e6",
+      "size": 280
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "logging"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "log",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/log/0.1.0/log-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.12.0"
+}
