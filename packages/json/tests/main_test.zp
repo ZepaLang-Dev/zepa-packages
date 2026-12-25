@@ -1,0 +1,30 @@
+# Tests for the json package. Run from the package root: zepa test
+import "src/main"
+
+let doc = json_decode("{\"user\":{\"name\":\"Smith\",\"tags\":[\"zepa\",\"mm\"]},\"count\":2}")
+assert(doc["count"] == 2, "decode number")
+assert(json_path(doc, "user.name", "guest") == "Smith", "path map keys")
+assert(json_path(doc, "user.tags.1", "none") == "mm", "path list index")
+assert(json_path(doc, "user.missing", "guest") == "guest", "path fallback")
+assert(json_path(doc, "count.x", "guest") == "guest", "path into scalar falls back")
+assert(json_path(doc, "", "guest")["count"] == 2, "empty path is the document")
+assert(json_has_path(doc, "user.tags.0") == true, "has path true")
+assert(json_has_path(doc, "user.tags.9") == false, "has path false")
+
+assert(json_is_valid("{\"a\":1}") == true, "valid json")
+assert(json_is_valid("{nope") == false, "invalid json")
+assert(json_decode_or("{nope", {"a": 1})["a"] == 1, "decode fallback")
+
+let merged = json_merge({"a": 1, "b": 2}, {"b": 3, "c": 4})
+assert(merged["a"] == 1, "merge keeps base")
+assert(merged["b"] == 3, "merge override wins")
+assert(merged["c"] == 4, "merge adds keys")
+
+let pretty = json_pretty({"b": [1, 2], "a": "x"}, 2)
+let expected = "{\n  \"a\": \"x\",\n  \"b\": [\n    1,\n    2\n  ]\n}"
+assert(pretty == expected, "pretty prints sorted keys with indent")
+assert(json_pretty({}, 2) == "{}", "pretty empty map")
+assert(json_pretty([], 2) == "[]", "pretty empty list")
+assert(json_encode({"a": 1}) == "{\"a\":1}", "encode compact")
+
+say "json package: all tests passed"
