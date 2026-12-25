@@ -1,0 +1,30 @@
+# Tests for the log package. Run from the package root: zepa test
+import "src/main"
+
+let logger = log_new("info", "text")
+assert(log_format(logger, "debug", "hidden", {}) == "", "below threshold filtered")
+assert(log_format(logger, "info", "started", {"port": 8080}) == "[info] started port=8080", "text format")
+assert(log_format(logger, "error", "failed", {}) == "[error] failed", "text without fields")
+
+let child = log_child(logger, {"request_id": "r-1"})
+assert(log_format(child, "warn", "slow", {"ms": 950}) == "[warn] slow ms=950 request_id=r-1", "child fields merge sorted")
+assert(log_format(logger, "warn", "slow", {}) == "[warn] slow", "parent logger unchanged")
+
+let json_logger = log_new("debug", "json")
+let line = log_format(json_logger, "info", "started", {"port": 8080})
+assert(line == "{\"fields\":{\"port\":8080},\"level\":\"info\",\"message\":\"started\"}", "json format key order")
+
+let record = log_record_for(logger, "info", "started", {"port": 8080})
+assert(record["level"] == "info", "record level")
+assert(record["fields"]["port"] == 8080, "record fields")
+assert(len(log_record_for(logger, "trace", "hidden", {})) == 0, "filtered record empty")
+
+let caught = ""
+try:
+    log_new("loud", "text")
+except error:
+    caught = error
+assert(contains(caught, "unknown log level"), "bad level rejected")
+
+say log_info(logger, "log package tests done", {})
+say "log package: all tests passed"
