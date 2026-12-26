@@ -33,7 +33,7 @@ CAPABILITY_BUILTINS = {
     "env": ["env", "has_env", "env_get", "config_dir", "config_path"],
     "network": ["http_get", "http_request", "http_serve_once", "web_serve"],
     "filesystem:read": ["read_text", "exists", "file_metadata", "list_dir"],
-    "filesystem:write": ["write_text", "append_text", "delete_file", "make_dir"],
+    "filesystem:write": ["write_text", "append_text", "delete_file", "make_dir", "db_open", "db_exec", "db_query", "db_close"],
     "process": ["run_command", "spawn_process"],
 }
 

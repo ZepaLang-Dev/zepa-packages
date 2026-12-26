@@ -38,6 +38,22 @@ PACKAGES = [
         "permissions": [],
     },
     {
+        "name": "jwt",
+        "version": "0.1.0",
+        "description": "JWT HS256 sign and verify over guest crypto builtins, fail-closed.",
+        "keywords": ["jwt", "auth", "crypto"],
+        "permissions": [],
+        "zepa": ">=2.13.0",
+    },
+    {
+        "name": "sqlite",
+        "version": "0.1.0",
+        "description": "SQLite helpers over guest db_* builtins: open, exec, query, transactions.",
+        "keywords": ["sqlite", "database"],
+        "permissions": ["filesystem:write"],
+        "zepa": ">=2.13.0",
+    },
+    {
         "name": "test",
         "version": "0.1.0",
         "description": "Assertion helpers and a small case runner for Zepa tests.",
@@ -94,7 +110,7 @@ def entry_for(spec: dict, checksum: str) -> dict:
         "license": "MIT",
         "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
         "keywords": spec["keywords"],
-        "zepa": ">=2.12.0",
+        "zepa": spec.get("zepa", ">=2.12.0"),
         "official": True,
         "kind": "library",
     }
