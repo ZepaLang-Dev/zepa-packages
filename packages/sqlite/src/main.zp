@@ -1,0 +1,40 @@
+# sqlite 0.1.0 - helpers over guest db_open/db_exec/db_query/db_close.
+# Requires Zepa master/next release with guest db_* builtins (not v2.12.0).
+# Flat namespace: exports carry sqlite_ prefix. Permission filesystem:write.
+# SQL text is your code; always bind data with ? params, never interpolate.
+
+export fn sqlite_open(path):
+    return db_open(path)
+
+export fn sqlite_memory():
+    return db_open(":memory:")
+
+export fn sqlite_exec(db, sql, params):
+    return db_exec(db, sql, params)
+
+export fn sqlite_query(db, sql, params):
+    return db_query(db, sql, params)
+
+export fn sqlite_close(db):
+    return db_close(db)
+
+# First row or fallback when no rows.
+export fn sqlite_query_one(db, sql, params, fallback):
+    let rows = db_query(db, sql, params)
+    if len(rows) == 0:
+        return fallback
+    return rows[0]
+
+# Count rows in a table. Table name is code, not data: caller-trusted only.
+export fn sqlite_count(db, table):
+    let rows = db_query(db, "SELECT COUNT(*) AS n FROM " + table, [])
+    return rows[0]["n"]
+
+export fn sqlite_begin(db):
+    return db_exec(db, "BEGIN", [])
+
+export fn sqlite_commit(db):
+    return db_exec(db, "COMMIT", [])
+
+export fn sqlite_rollback(db):
+    return db_exec(db, "ROLLBACK", [])
