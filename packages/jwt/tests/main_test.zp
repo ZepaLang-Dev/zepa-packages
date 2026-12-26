@@ -1,0 +1,38 @@
+import "src/main"
+
+let secret = "test-secret-at-least-32-bytes-long!!"
+let token = jwt_sign({"sub": "123", "exp": 2000000000}, secret)
+let payload = jwt_verify(token, secret, 1700000000)
+assert(payload["sub"] == "123", "sub round-trip")
+
+fn bad_secret():
+    return jwt_verify(token, "wrong-secret-at-least-32-bytes-long!", 1700000000)
+let caught = ""
+try:
+    bad_secret()
+except error:
+    caught = str(error)
+assert(contains(caught, "signature"), "wrong secret rejected")
+
+fn expired():
+    return jwt_verify(token, secret, 2000000000)
+caught = ""
+try:
+    expired()
+except error:
+    caught = str(error)
+assert(contains(caught, "expired"), "expired rejected")
+
+# Tampered payload must fail signature, not decode-trust.
+let parts = split(token, ".")
+let forged = parts[0] + "." + base64url_encode(json({"sub": "admin", "exp": 2000000000})) + "." + parts[2]
+fn forged_verify():
+    return jwt_verify(forged, secret, 1700000000)
+caught = ""
+try:
+    forged_verify()
+except error:
+    caught = str(error)
+assert(contains(caught, "signature"), "forged payload rejected")
+assert(jwt_decode_unverified(token)["sub"] == "123", "unverified decode")
+say "jwt package: all tests passed"
