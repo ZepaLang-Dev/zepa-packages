@@ -1,0 +1,39 @@
+# jwt 0.1.0 - HS256 sign/verify over guest crypto builtins
+# (base64url_encode/decode, hmac_sha256_base64url, constant_time_equals).
+# Requires Zepa master/next release with crypto builtins (not v2.12.0).
+# Flat namespace: exports carry jwt_ prefix. No permissions.
+# Secret: use >=32 random bytes, from env/secret store, never commit it.
+# Fail-closed: only alg HS256, signature checked constant-time before
+# claims are trusted, exp checked when present.
+
+export fn jwt_sign(payload, secret):
+    let header = base64url_encode(json({"alg": "HS256", "typ": "JWT"}))
+    let body = base64url_encode(json(payload))
+    let signing_input = header + "." + body
+    return signing_input + "." + hmac_sha256_base64url(secret, signing_input)
+
+# Returns payload map, or raises on any problem. now = unix seconds.
+export fn jwt_verify(token, secret, now):
+    let parts = split(token, ".")
+    if len(parts) != 3:
+        raise "jwt: token must have 3 parts"
+    let signing_input = parts[0] + "." + parts[1]
+    let expected = hmac_sha256_base64url(secret, signing_input)
+    if not constant_time_equals(expected, parts[2]):
+        raise "jwt: signature mismatch"
+    let header = from_json(base64url_decode(parts[0]))
+    if not contains(header, "alg") or header["alg"] != "HS256":
+        raise "jwt: unsupported alg"
+    let payload = from_json(base64url_decode(parts[1]))
+    if contains(payload, "exp") and now >= payload["exp"]:
+        raise "jwt: token expired"
+    if contains(payload, "nbf") and now < payload["nbf"]:
+        raise "jwt: token not yet valid"
+    return payload
+
+# Decode payload WITHOUT verifying. Never trust this for auth decisions.
+export fn jwt_decode_unverified(token):
+    let parts = split(token, ".")
+    if len(parts) != 3:
+        raise "jwt: token must have 3 parts"
+    return from_json(base64url_decode(parts[1]))
