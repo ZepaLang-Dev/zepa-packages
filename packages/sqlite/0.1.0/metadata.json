@@ -1,0 +1,55 @@
+{
+  "artifact": "sqlite-0.1.0.pkg",
+  "checksum": "4c9ae17f31c09841e9e38b2e33f1a3e2b51319f210b7bd4347c164492210712c",
+  "dependencies": {},
+  "description": "SQLite helpers over guest db_* builtins: open, exec, query, transactions.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "d11e201f00c649c5a36e033a8551b250a6edbd3da7ce970d06dc6f255fbf38cc",
+      "size": 718
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "e01b42b1b1a8e1e8fca018e7d66a16eb938cff014e058527b48bc9e4948aa3b2",
+      "size": 392
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "b4eed4007de07da00d06e664335d0d6edf708f4be2281056fd4119b74a116ab1",
+      "size": 1233
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "cabc6c442e0be878f14a877db8701fd13b0ac7eba39a7455ec04fb11c720c841",
+      "size": 991
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "b7f726f758c02ac4bc873e57fee87c1266be7d4bfb137f39ce04a76a654869c9",
+      "size": 311
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "sqlite",
+    "database"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "sqlite",
+  "official": true,
+  "permissions": [
+    "filesystem:write"
+  ],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/sqlite/0.1.0/sqlite-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}
