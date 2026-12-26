@@ -1,0 +1,55 @@
+{
+  "artifact": "env-0.1.0.pkg",
+  "checksum": "11fabdf04d615a9fb8066efc3e6045329a4e2faf8bdf62ed73db8c0bea0ecf96",
+  "dependencies": {},
+  "description": "Typed environment config: require, int/bool/list getters, .env text parse.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "dbedb909fe4ab581e2339f5d473d61e3e41e66938486f69492682ce0c52e79e9",
+      "size": 903
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "5466c4795c652235e6f5443364f64fcd6b82a99fc788367fc0f7f238ebf4cb6c",
+      "size": 1167
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "e2b79fdf082aa40ca8d11ce4ca307c5910281d10e4e910e79b98c61d267be62f",
+      "size": 4010
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "5885b647909a81b95a8025b258018983ef1acf4938b4be510f709b42b742c5ec",
+      "size": 2137
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "c24bed3c413260e9db386e70feb772ffb66523776b3ea65fe2e43a209a79dac1",
+      "size": 307
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "env",
+    "config"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "env",
+  "official": true,
+  "permissions": [
+    "env"
+  ],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/env/0.1.0/env-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

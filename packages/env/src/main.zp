@@ -1,0 +1,116 @@
+# env 0.1.0 - typed environment config over env_get/has_env builtins.
+# Flat namespace: exports carry env_ prefix. Permission: env.
+# Secrets come from the environment/secret store; never commit them,
+# never log values returned here. Missing and empty are both "unset"
+# for require/typed getters, so a blank CI variable cannot pass as config.
+
+export fn env_has(name):
+    return has_env(name) and env_get(name, "") != ""
+
+export fn env_get_or(name, fallback):
+    let value = env_get(name, "")
+    if value == "":
+        return fallback
+    return value
+
+export fn env_require(name):
+    let value = env_get(name, "")
+    if value == "":
+        raise "env: required variable is not set: " + name
+    return value
+
+# Returns a map name -> value, or raises naming every missing variable
+# (names only, never values).
+export fn env_require_all(names):
+    let values = {}
+    let missing = []
+    for name in names:
+        let value = env_get(name, "")
+        if value == "":
+            missing = append(missing, name)
+        else:
+            values[name] = value
+    if len(missing) > 0:
+        raise "env: required variables are not set: " + join(missing, ", ")
+    return values
+
+# Pure parsers (also used by the typed getters, testable without env).
+export fn env_parse_int(text, fallback):
+    let value = trim(text)
+    if value == "":
+        return fallback
+    let digits = codepoints(value)
+    let start = 0
+    let sign = 1
+    if digits[0] == 45:
+        sign = -1
+        start = 1
+    if start >= len(digits):
+        return fallback
+    let result = 0
+    let index = start
+    while index < len(digits):
+        let digit = digits[index]
+        if digit < 48 or digit > 57:
+            return fallback
+        result = result * 10 + digit - 48
+        index = index + 1
+    return sign * result
+
+export fn env_parse_bool(text, fallback):
+    let value = lower(trim(text))
+    if value == "true" or value == "1" or value == "yes" or value == "on":
+        return true
+    if value == "false" or value == "0" or value == "no" or value == "off":
+        return false
+    return fallback
+
+export fn env_parse_list(text, separator):
+    if trim(text) == "":
+        return []
+    let items = []
+    for part in split(text, separator):
+        let item = trim(part)
+        if item != "":
+            items = append(items, item)
+    return items
+
+export fn env_int(name, fallback):
+    return env_parse_int(env_get(name, ""), fallback)
+
+export fn env_bool(name, fallback):
+    return env_parse_bool(env_get(name, ""), fallback)
+
+export fn env_list(name, separator):
+    return env_parse_list(env_get(name, ""), separator)
+
+fn env_unquote(value):
+    if len(value) >= 2 and starts_with(value, "\"") and ends_with(value, "\""):
+        return substring(value, 1, len(value) - 1)
+    if len(value) >= 2 and starts_with(value, "'") and ends_with(value, "'"):
+        return substring(value, 1, len(value) - 1)
+    return value
+
+# Parse .env file TEXT into a map. Pure: this package never reads a
+# file itself (no filesystem permission). Blank lines and # comments
+# are skipped, an optional "export " prefix is accepted, values may be
+# single/double quoted. A line without "=" raises. Later keys win.
+# No variable expansion, no inline-comment stripping (a # inside an
+# unquoted value is data) - keep secrets out of committed .env files.
+export fn env_parse_dotenv(text):
+    let values = {}
+    for raw_line in split(text, "\n"):
+        let line = trim(raw_line)
+        if line == "" or starts_with(line, "#"):
+            continue
+        if starts_with(line, "export "):
+            line = trim(substring(line, 7, len(line)))
+        let parts = split(line, "=")
+        if len(parts) < 2:
+            raise "env: dotenv line has no = : " + line
+        let key = trim(parts[0])
+        if key == "":
+            raise "env: dotenv line has an empty key"
+        let value = trim(substring(line, len(parts[0]) + 1, len(line)))
+        values[key] = env_unquote(value)
+    return values

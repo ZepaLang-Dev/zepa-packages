@@ -1,0 +1,61 @@
+# http 0.1.0 - client helpers over the http_request builtin.
+# Flat namespace: exports carry http_client_/http_ prefix and never
+# shadow builtin names (http_get/http_request stay the core builtins).
+# Permission: network. Core limits apply (timeouts, response size,
+# http/https only, redirects not followed by the builtin).
+# Custom headers are NOT supported by the core builtin in v1, so this
+# package does not pretend to offer them.
+
+fn http_check_url(url):
+    if not starts_with(url, "http://") and not starts_with(url, "https://"):
+        raise "http: url must start with http:// or https://"
+
+fn http_check_method(method):
+    if method != "GET" and method != "POST" and method != "PUT" and method != "PATCH" and method != "DELETE" and method != "HEAD":
+        raise "http: unsupported method: " + method
+
+# Raw response map from the builtin: {"status", "success", "body"}.
+# success means 200 <= status < 400. Network errors raise.
+export fn http_client_request(method, url, body):
+    http_check_method(method)
+    http_check_url(url)
+    return http_request(method, url, body)
+
+export fn http_client_get(url):
+    http_check_url(url)
+    return http_request("GET", url)
+
+export fn http_client_post(url, body):
+    http_check_url(url)
+    return http_request("POST", url, body)
+
+# POST a value as JSON; returns the raw response map.
+export fn http_client_post_json(url, value):
+    http_check_url(url)
+    return http_request("POST", url, json(value))
+
+# GET and decode a JSON body. Raises on non-success status or bad JSON;
+# the error carries the status only, never the response body.
+export fn http_client_get_json(url):
+    let response = http_client_get(url)
+    if not response["success"]:
+        raise "http: GET failed with status " + str(response["status"])
+    return from_json(response["body"])
+
+export fn http_is_success(status):
+    return status >= 200 and status < 400
+
+# Map -> "a=1&b=two%20words" with sorted keys, percent-encoded.
+export fn http_query_string(params):
+    let pairs = []
+    for key in keys(params):
+        pairs = append(pairs, url_encode(key) + "=" + url_encode(str(params[key])))
+    return join(pairs, "&")
+
+export fn http_with_query(url, params):
+    let query = http_query_string(params)
+    if query == "":
+        return url
+    if contains(url, "?"):
+        return url + "&" + query
+    return url + "?" + query

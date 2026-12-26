@@ -1,0 +1,48 @@
+import "src/main"
+
+# Missing variable: fallback, not a crash (name chosen to not exist).
+assert(env_get_or("ZEPA_ENV_PACKAGE_TEST_MISSING_XYZ", "def") == "def", "missing fallback")
+assert(env_has("ZEPA_ENV_PACKAGE_TEST_MISSING_XYZ") == false, "missing has")
+assert(env_int("ZEPA_ENV_PACKAGE_TEST_MISSING_XYZ", 42) == 42, "missing int fallback")
+assert(env_bool("ZEPA_ENV_PACKAGE_TEST_MISSING_XYZ", true) == true, "missing bool fallback")
+assert(len(env_list("ZEPA_ENV_PACKAGE_TEST_MISSING_XYZ", ",")) == 0, "missing list empty")
+
+fn require_missing():
+    return env_require("ZEPA_ENV_PACKAGE_TEST_MISSING_XYZ")
+let caught = ""
+try:
+    require_missing()
+except error:
+    caught = str(error)
+assert(contains(caught, "ZEPA_ENV_PACKAGE_TEST_MISSING_XYZ"), "require names the variable")
+
+# When the harness sets it, the real read path is exercised too.
+if env_has("ZEPA_ENV_PACKAGE_TEST"):
+    assert(env_require("ZEPA_ENV_PACKAGE_TEST") != "", "set variable reads")
+
+assert(env_parse_int(" -17 ", 0) == -17, "parse int negative")
+assert(env_parse_int("12x", 7) == 7, "parse int invalid fallback")
+assert(env_parse_int("", 7) == 7, "parse int empty fallback")
+assert(env_parse_bool("YES", false) == true, "parse bool yes")
+assert(env_parse_bool("off", true) == false, "parse bool off")
+assert(env_parse_bool("maybe", true) == true, "parse bool invalid fallback")
+let items = env_parse_list(" a, b ,,c ", ",")
+assert(len(items) == 3 and items[1] == "b", "parse list trims and drops empty")
+
+let parsed = env_parse_dotenv("# comment\nAPP_NAME=zepa\nexport PORT=8080\nQUOTED=\"hello world\"\nSINGLE='x=y'\nEMPTY=\n")
+assert(parsed["APP_NAME"] == "zepa", "dotenv plain")
+assert(parsed["PORT"] == "8080", "dotenv export prefix")
+assert(parsed["QUOTED"] == "hello world", "dotenv double quotes")
+assert(parsed["SINGLE"] == "x=y", "dotenv single quotes keep =")
+assert(parsed["EMPTY"] == "", "dotenv empty value")
+
+fn bad_dotenv():
+    return env_parse_dotenv("NO_EQUALS_HERE")
+caught = ""
+try:
+    bad_dotenv()
+except error:
+    caught = str(error)
+assert(contains(caught, "no ="), "dotenv bad line raises")
+
+say "env package: all tests passed"

@@ -21,8 +21,15 @@ A **static registry**: plain files served by GitHub Pages, no server.
 
 | Package | Version | Permissions | What it does |
 | --- | --- | --- | --- |
+| `csv` | 0.1.0 | none | RFC 4180 parse/write, header maps (needs Zepa >=2.13.0) |
+| `datetime` | 0.1.0 | none | UTC ISO-8601 parse/format, add/diff (needs Zepa >=2.13.0) |
+| `env` | 0.1.0 | env | Typed env config, .env text parse (needs Zepa >=2.13.0) |
+| `http` | 0.1.0 | network | Client get/post/JSON, query strings (needs Zepa >=2.13.0) |
 | `json` | 0.1.0 | none | Safe decode, dotted path lookup, merge, pretty print |
+| `jwt` | 0.1.0 | none | HS256 sign/verify (needs Zepa >=2.13.0) |
 | `log` | 0.1.0 | none | Leveled structured logging, text and JSON lines |
+| `markdown` | 0.1.0 | none | Builders with escaping, headings/links, safe HTML render (needs Zepa >=2.13.0) |
+| `sqlite` | 0.1.0 | filesystem:write | SQLite helpers (needs Zepa >=2.13.0) |
 | `test` | 0.1.0 | none | Assertion helpers and a small case runner |
 
 ## Honest status
@@ -31,11 +38,12 @@ A **static registry**: plain files served by GitHub Pages, no server.
   SHA-256 checksums, skips yanked versions, and caches artifacts
   offline. Artifact checksums here are real and reproducible:
   `python3 tools/pack.py --check`.
-- `zepa add` resolving/installing in one step, extracting `.pkg`
-  artifacts so packages are importable, and a baked-in default
-  registry URL are CLI work still landing. Until then, vendor a
-  package folder or use a path dependency. No download counts are
-  tracked or claimed.
+- `zepa search/info/add/remove/clean/publish --dry-run`, `.pkg`
+  extraction/import, and the baked-in default registry URL are on
+  Zepa master and ship in the next release after v2.12.0; packages
+  marked >=2.13.0 need that binary. Index signing
+  (`index.json.asc`) is still pending — checksum verification only.
+  No download counts are tracked or claimed.
 - Packages are source only. **No install scripts, ever.**
 
 ## Publishing

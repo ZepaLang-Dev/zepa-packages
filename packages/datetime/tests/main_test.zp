@@ -1,0 +1,42 @@
+import "src/main"
+
+let epoch = datetime_from_unix(0)
+assert(epoch["year"] == 1970 and epoch["month"] == 1 and epoch["day"] == 1, "epoch date")
+assert(epoch["weekday"] == 4, "epoch was Thursday")
+assert(datetime_format_iso(0) == "1970-01-01T00:00:00Z", "epoch iso")
+assert(datetime_format_iso(1700000000) == "2023-11-14T22:13:20Z", "known timestamp iso")
+assert(datetime_to_unix(2023, 11, 14, 22, 13, 20) == 1700000000, "to unix round-trip")
+assert(datetime_parse_iso("2023-11-14T22:13:20Z") == 1700000000, "parse iso Z")
+assert(datetime_parse_iso("2023-11-15T04:43:20+06:30") == 1700000000, "parse iso +06:30 offset")
+assert(datetime_parse_iso("2023-11-14") == 1699920000, "parse date only")
+assert(datetime_parse_iso(datetime_format_iso(1700000000)) == 1700000000, "format/parse round-trip")
+
+assert(datetime_is_leap(2024) == true, "2024 leap")
+assert(datetime_is_leap(2100) == false, "2100 not leap")
+assert(datetime_is_leap(2000) == true, "2000 leap")
+assert(datetime_days_in_month(2024, 2) == 29, "feb leap days")
+assert(datetime_format_iso(datetime_parse_iso("2024-02-29T12:00:00Z")) == "2024-02-29T12:00:00Z", "leap day round-trip")
+assert(datetime_format_iso(datetime_add_days(0, 1)) == "1970-01-02T00:00:00Z", "add days")
+assert(datetime_diff_seconds(100, 250) == 150, "diff seconds")
+assert(datetime_duration_parts(90061000)["days"] == 1, "duration parts days")
+assert(datetime_now() > 1700000000, "now is after 2023")
+
+fn bad_day():
+    return datetime_to_unix(2023, 2, 29, 0, 0, 0)
+let caught = ""
+try:
+    bad_day()
+except error:
+    caught = str(error)
+assert(contains(caught, "day out of range"), "feb 29 non-leap raises")
+
+fn bad_iso():
+    return datetime_parse_iso("14/11/2023")
+caught = ""
+try:
+    bad_iso()
+except error:
+    caught = str(error)
+assert(contains(caught, "invalid ISO-8601"), "bad iso raises")
+
+say "datetime package: all tests passed"

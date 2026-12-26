@@ -1,0 +1,122 @@
+# csv 0.1.0 - RFC 4180 parse/write. Flat namespace: csv_ prefix.
+# No permissions and no file access: text in, rows out. Callers read or
+# write files themselves, so this package needs no filesystem grant.
+# All cells are text; convert numbers in your own code.
+
+# Parse CSV text into a list of rows, each a list of text cells.
+# Quoted cells may contain commas, doubled quotes ("") and newlines.
+# CRLF and LF row endings both work. A trailing final newline does
+# not add an empty row. Unterminated quotes raise.
+export fn csv_parse(text):
+    let rows = []
+    let row = []
+    let field = ""
+    let in_quotes = false
+    let field_started = false
+    let index = 0
+    let size = len(text)
+    while index < size:
+        let ch = substring(text, index, index + 1)
+        if in_quotes:
+            if ch == "\"":
+                if index + 1 < size and substring(text, index + 1, index + 2) == "\"":
+                    field = field + "\""
+                    index = index + 2
+                else:
+                    in_quotes = false
+                    index = index + 1
+            else:
+                field = field + ch
+                index = index + 1
+        else:
+            if ch == "\"" and field == "" and not field_started:
+                in_quotes = true
+                field_started = true
+                index = index + 1
+            else:
+                if ch == ",":
+                    row = append(row, field)
+                    field = ""
+                    field_started = false
+                    index = index + 1
+                else:
+                    if ch == "\n" or ch == "\r":
+                        if ch == "\r" and index + 1 < size and substring(text, index + 1, index + 2) == "\n":
+                            index = index + 1
+                        row = append(row, field)
+                        rows = append(rows, row)
+                        row = []
+                        field = ""
+                        field_started = false
+                        index = index + 1
+                    else:
+                        field = field + ch
+                        field_started = true
+                        index = index + 1
+    if in_quotes:
+        raise "csv: unterminated quoted field"
+    if field_started or field != "" or len(row) > 0:
+        row = append(row, field)
+        rows = append(rows, row)
+    return rows
+
+# First row is the header; returns a list of maps. Short rows are
+# padded with "", a row with more cells than the header raises.
+export fn csv_parse_maps(text):
+    let rows = csv_parse(text)
+    if len(rows) == 0:
+        return []
+    let headers = rows[0]
+    let result = []
+    let index = 1
+    while index < len(rows):
+        let row = rows[index]
+        if len(row) > len(headers):
+            raise "csv: row has more cells than the header"
+        let record = {}
+        let column = 0
+        while column < len(headers):
+            if column < len(row):
+                record[headers[column]] = row[column]
+            else:
+                record[headers[column]] = ""
+            column = column + 1
+        result = append(result, record)
+        index = index + 1
+    return result
+
+export fn csv_escape(value):
+    let text = value
+    if type(value) != "text":
+        if type(value) == "none":
+            text = ""
+        else:
+            text = str(value)
+    if contains(text, ",") or contains(text, "\"") or contains(text, "\n") or contains(text, "\r"):
+        return "\"" + replace(text, "\"", "\"\"") + "\""
+    return text
+
+# Rows (list of lists) -> CSV text with LF endings and a final newline.
+export fn csv_encode(rows):
+    let lines = []
+    for row in rows:
+        let cells = []
+        for cell in row:
+            cells = append(cells, csv_escape(cell))
+        lines = append(lines, join(cells, ","))
+    if len(lines) == 0:
+        return ""
+    return join(lines, "\n") + "\n"
+
+# Maps + explicit header order -> CSV text. Missing keys become "".
+export fn csv_encode_maps(records, headers):
+    let rows = [headers]
+    for record in records:
+        let row = []
+        for header in headers:
+            if contains(record, header):
+                row = append(row, record[header])
+            else:
+                row = append(row, "")
+        rows = append(rows, row)
+    return csv_encode(rows)

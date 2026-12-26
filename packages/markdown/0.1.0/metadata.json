@@ -1,0 +1,54 @@
+{
+  "artifact": "markdown-0.1.0.pkg",
+  "checksum": "20576ef8e1eaac77f5f49d7ee65633fb536a29f50ae59225cd7e1d4d1ab359fd",
+  "dependencies": {},
+  "description": "Markdown builders with escaping, headings/links extraction, safe HTML subset render.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "0b2d51a63343d835aa66315e3d69b78a07942849481a18302738fb66191c4d92",
+      "size": 1628
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "5bc99870726cee1d80b33d7c44a9db1892eb34187ecf8068760bc83156af2dc0",
+      "size": 2200
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "ff9d5eb5ea6ff8c783991a71b14c7a2f96b941d192d54caff61e3fe735622de9",
+      "size": 26898
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "444fa2b32c48c8519d9a0c0a4f0e2c92d53f58fe5bd47e4fb4380a98838103dd",
+      "size": 6107
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "b9dae27e7b067a54ad3c1444cf3b3bf0e8fcd95d47eaf49337bd08a9b2736862",
+      "size": 303
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "markdown",
+    "html",
+    "text"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "markdown",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/markdown/0.1.0/markdown-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

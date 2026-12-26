@@ -1,0 +1,12 @@
+[package]
+name = "markdown"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Markdown builders with escaping, headings/links extraction, safe HTML subset render."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

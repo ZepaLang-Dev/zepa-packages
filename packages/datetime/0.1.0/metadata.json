@@ -1,0 +1,54 @@
+{
+  "artifact": "datetime-0.1.0.pkg",
+  "checksum": "dc6578b475649b11a6e69f20d5d9e81022c50e49e2009f18d512c3041ec479cb",
+  "dependencies": {},
+  "description": "UTC date/time: ISO-8601 parse/format, civil parts, add/diff, durations.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "390de10e9e2db4e319e618f5f452c6c03db4ccde2a49b5145ce43d8ed0d2e11b",
+      "size": 874
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "97e46c1e3be56e16f18189fb0a15fe646311f0a50baf3677431c6509ecb577cb",
+      "size": 886
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "6210510dd33c68548808c5c7b3836a199d542e0a9a115553e877c302bb224e56",
+      "size": 5755
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "0f5be7a647492f350eca3d556b0a2e178db7b37b4d0837a92bd77226b1cf926e",
+      "size": 1870
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "40edf7e2972daced88e14ded26f9209497e2cfb93dfc2ce69e28997d58011a68",
+      "size": 290
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "datetime",
+    "time",
+    "iso8601"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "datetime",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/datetime/0.1.0/datetime-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

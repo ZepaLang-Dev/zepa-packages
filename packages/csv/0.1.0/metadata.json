@@ -1,0 +1,53 @@
+{
+  "artifact": "csv-0.1.0.pkg",
+  "checksum": "463be3cf1e45d189ef3916f32c5e219291c2b4f6e38ba60a12af41ced3b86b00",
+  "dependencies": {},
+  "description": "RFC 4180 CSV parse/write, header maps, quoted cells. Text in, rows out.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "6660ba525f2512c0ae8e16fcefce57ec53ab295b5cc72ebb9519ffbd2943de6d",
+      "size": 641
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "f332b23f0e27494cef2c956f4e4f171d48570386164077f102db37d31d427321",
+      "size": 672
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "99c17397565c8ed2c28b1deba1644e17ee5a8f2f2a0b55fd9b8ccbd67fdbeaeb",
+      "size": 4346
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "ddfa6c82a85c98432547565788b6350fcc684046c1f7a874d6ee1149fbfd01ef",
+      "size": 1831
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "a2d0937cb761d94c72e4cd7debaf7e9f7b1140995e4142937adbdd65151ce7bd",
+      "size": 285
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "csv",
+    "data"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "csv",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/csv/0.1.0/csv-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

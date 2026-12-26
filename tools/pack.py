@@ -60,6 +60,46 @@ PACKAGES = [
         "keywords": ["testing"],
         "permissions": [],
     },
+    {
+        "name": "csv",
+        "version": "0.1.0",
+        "description": "RFC 4180 CSV parse/write, header maps, quoted cells. Text in, rows out.",
+        "keywords": ["csv", "data"],
+        "permissions": [],
+        "zepa": ">=2.13.0",
+    },
+    {
+        "name": "datetime",
+        "version": "0.1.0",
+        "description": "UTC date/time: ISO-8601 parse/format, civil parts, add/diff, durations.",
+        "keywords": ["datetime", "time", "iso8601"],
+        "permissions": [],
+        "zepa": ">=2.13.0",
+    },
+    {
+        "name": "env",
+        "version": "0.1.0",
+        "description": "Typed environment config: require, int/bool/list getters, .env text parse.",
+        "keywords": ["env", "config"],
+        "permissions": ["env"],
+        "zepa": ">=2.13.0",
+    },
+    {
+        "name": "http",
+        "version": "0.1.0",
+        "description": "HTTP client helpers over http_request: get/post/JSON, query strings.",
+        "keywords": ["http", "client", "network"],
+        "permissions": ["network"],
+        "zepa": ">=2.13.0",
+    },
+    {
+        "name": "markdown",
+        "version": "0.1.0",
+        "description": "Markdown builders with escaping, headings/links extraction, safe HTML subset render.",
+        "keywords": ["markdown", "html", "text"],
+        "permissions": [],
+        "zepa": ">=2.13.0",
+    },
 ]
 
 PACKAGE_FILES = [

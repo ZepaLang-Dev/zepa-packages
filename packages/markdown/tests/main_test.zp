@@ -1,0 +1,99 @@
+import "src/main"
+
+# Escaping: plain text cannot inject markup or raw HTML.
+assert(markdown_escape("a *b* [x](y) <tag> | pipe") == "a \\*b\\* \\[x\\](y) \\<tag\\> \\| pipe", "escape punctuation")
+assert(markdown_escape("back\\slash `tick`") == "back\\\\slash \\`tick\\`", "escape backslash and backtick")
+assert(markdown_escape_html("<a href=\"x\">&'</a>") == "&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;", "escape html")
+assert(markdown_escape(none) == "", "escape none")
+assert(markdown_escape(42) == "42", "escape number")
+
+# Builders.
+assert(markdown_heading(1, "Title") == "# Title", "heading 1")
+assert(markdown_heading(3, "A *star*") == "### A \\*star\\*", "heading escapes")
+assert(markdown_heading(2, "မြန်မာ ခေါင်းစဉ်") == "## မြန်မာ ခေါင်းစဉ်", "heading myanmar")
+assert(markdown_link("Zepa", "https://example.com/zepa") == "[Zepa](https://example.com/zepa)", "link")
+assert(markdown_link("a [b]", "/local/page") == "[a \\[b\\]](/local/page)", "link escapes text")
+assert(markdown_image("logo", "img/logo.png") == "![logo](img/logo.png)", "image")
+assert(markdown_bold("hi") == "**hi**", "bold")
+assert(markdown_italic("hi") == "*hi*", "italic")
+assert(markdown_code("x = 1") == "`x = 1`", "inline code")
+assert(markdown_code("a `b` c") == "`` a `b` c ``", "inline code with backtick")
+assert(markdown_code_block("say 1", "zepa") == "```zepa\nsay 1\n```", "code block")
+assert(markdown_code_block("```\ninner\n```", "") == "````\n```\ninner\n```\n````", "code block fence grows")
+assert(markdown_list(["one", "two *x*"]) == "- one\n- two \\*x\\*", "list")
+assert(markdown_ordered_list(["a", "b", "c"]) == "1. a\n2. b\n3. c", "ordered list")
+assert(markdown_checklist([{"text": "done thing", "done": true}, "open thing"]) == "- [x] done thing\n- [ ] open thing", "checklist")
+assert(markdown_quote("line one\n\nline *two*") == "> line one\n>\n> line \\*two\\*", "quote")
+assert(markdown_hr() == "---", "hr")
+assert(markdown_table(["Name", "Note"], [["Smith", "a|b"], ["Aye", "ok"]]) == "| Name | Note |\n| --- | --- |\n| Smith | a\\|b |\n| Aye | ok |", "table")
+assert(markdown_document(["# T", "", "body", "  "]) == "# T\n\nbody\n", "document joins blocks")
+assert(markdown_document([]) == "", "document empty")
+
+fn bad_level():
+    return markdown_heading(7, "x")
+let caught = ""
+try:
+    bad_level()
+except error:
+    caught = str(error)
+assert(contains(caught, "1 to 6"), "heading level raises")
+
+fn bad_url():
+    return markdown_link("x", "javascript:alert(1)")
+caught = ""
+try:
+    bad_url()
+except error:
+    caught = str(error)
+assert(contains(caught, "unsafe url"), "javascript url raises")
+
+fn spaced_url():
+    return markdown_link("x", "https://example.com/a b")
+caught = ""
+try:
+    spaced_url()
+except error:
+    caught = str(error)
+assert(contains(caught, "spaces"), "spaced url raises")
+
+fn wide_row():
+    return markdown_table(["A"], [["1", "2"]])
+caught = ""
+try:
+    wide_row()
+except error:
+    caught = str(error)
+assert(contains(caught, "width"), "table width raises")
+
+# Reading back: headings and links skip fenced/inline code.
+let doc = "# Title\n\n```\n# not a heading\n[x](https://code.example)\n```\n\n## Section ##\n\nSee [Zepa](https://example.com) and ![logo](logo.png) and `[fake](https://fake.example)`.\n"
+let headings = markdown_headings(doc)
+assert(len(headings) == 2, "headings count skips fence")
+assert(headings[0]["level"] == 1 and headings[0]["text"] == "Title", "heading one")
+assert(headings[1]["level"] == 2 and headings[1]["text"] == "Section", "heading closing hashes")
+let links = markdown_links(doc)
+assert(len(links) == 2, "links count skips code")
+assert(links[0]["text"] == "Zepa" and links[0]["url"] == "https://example.com" and links[0]["image"] == false, "link parsed")
+assert(links[1]["image"] == true and links[1]["url"] == "logo.png", "image parsed")
+
+# HTML rendering of the documented subset.
+assert(markdown_to_html("# Title\n\nHello **bold** and *italic* and `code` and ~~gone~~.") == "<h1>Title</h1>\n<p>Hello <strong>bold</strong> and <em>italic</em> and <code>code</code> and <del>gone</del>.</p>", "html heading and inline")
+assert(markdown_to_html("- one\n- two\n\n1. first\n2. second") == "<ul><li>one</li><li>two</li></ul>\n<ol><li>first</li><li>second</li></ol>", "html lists")
+assert(markdown_to_html("- [x] done\n- [ ] open") == "<ul><li><input type=\"checkbox\" checked disabled> done</li><li><input type=\"checkbox\" disabled> open</li></ul>", "html checklist")
+assert(markdown_to_html("[Zepa](https://example.com) ![logo](logo.png)") == "<p><a href=\"https://example.com\">Zepa</a> <img src=\"logo.png\" alt=\"logo\"></p>", "html link and image")
+assert(markdown_to_html("```zepa\nsay \"<hi>\"\n```") == "<pre><code class=\"language-zepa\">say &quot;&lt;hi&gt;&quot;\n</code></pre>", "html code block escapes")
+assert(markdown_to_html("> quoted *text*\n\n---") == "<blockquote><p>quoted <em>text</em></p></blockquote>\n<hr>", "html quote and hr")
+assert(markdown_to_html("line one\nline two") == "<p>line one line two</p>", "html paragraph joins lines")
+assert(markdown_to_html("") == "", "html empty")
+
+# Safety: raw HTML is escaped, unsafe schemes lose the href.
+assert(markdown_to_html("<script>alert(1)</script>") == "<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>", "html raw script escaped")
+assert(markdown_to_html("[click](javascript:alert) and [ok](/safe)") == "<p>click and <a href=\"/safe\">ok</a></p>", "html unsafe link neutralised")
+assert(markdown_to_html("![x](data:text/html;base64,AAAA)") == "<p>x</p>", "html data image neutralised")
+assert(markdown_to_html("a \\*not italic\\* b") == "<p>a *not italic* b</p>", "html backslash escape")
+
+# Builder output renders back to the same plain text.
+let built = markdown_document([markdown_heading(1, "A *title*"), markdown_list(["one", "two"]), markdown_link("site", "https://example.com")])
+assert(markdown_to_html(built) == "<h1>A *title*</h1>\n<ul><li>one</li><li>two</li></ul>\n<p><a href=\"https://example.com\">site</a></p>", "builder round-trip")
+
+say "markdown package: all tests passed"

@@ -2,6 +2,88 @@
   "generated": "2026-12-26T00:00:00Z",
   "packages": [
     {
+      "checksum": "463be3cf1e45d189ef3916f32c5e219291c2b4f6e38ba60a12af41ced3b86b00",
+      "dependencies": {},
+      "description": "RFC 4180 CSV parse/write, header maps, quoted cells. Text in, rows out.",
+      "keywords": [
+        "csv",
+        "data"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "csv",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/csv/0.1.0/csv-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "dc6578b475649b11a6e69f20d5d9e81022c50e49e2009f18d512c3041ec479cb",
+      "dependencies": {},
+      "description": "UTC date/time: ISO-8601 parse/format, civil parts, add/diff, durations.",
+      "keywords": [
+        "datetime",
+        "time",
+        "iso8601"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "datetime",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/datetime/0.1.0/datetime-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "11fabdf04d615a9fb8066efc3e6045329a4e2faf8bdf62ed73db8c0bea0ecf96",
+      "dependencies": {},
+      "description": "Typed environment config: require, int/bool/list getters, .env text parse.",
+      "keywords": [
+        "env",
+        "config"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "env",
+      "official": true,
+      "permissions": [
+        "env"
+      ],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/env/0.1.0/env-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "448262ab85e304d49e6dca12f9a9fa0c6732fdf99bf7279d8e104df163e36fec",
+      "dependencies": {},
+      "description": "HTTP client helpers over http_request: get/post/JSON, query strings.",
+      "keywords": [
+        "http",
+        "client",
+        "network"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "http",
+      "official": true,
+      "permissions": [
+        "network"
+      ],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/http/0.1.0/http-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
       "checksum": "cbaca2c77c1a058c61dc192b0a42ce8f16a8a0cf81f181245cc9e0bad5dbd825",
       "dependencies": {},
       "description": "JSON helpers: safe decode, dotted path lookup, merge, pretty print.",
@@ -57,6 +139,26 @@
       "version": "0.1.0",
       "yanked": false,
       "zepa": ">=2.12.0"
+    },
+    {
+      "checksum": "20576ef8e1eaac77f5f49d7ee65633fb536a29f50ae59225cd7e1d4d1ab359fd",
+      "dependencies": {},
+      "description": "Markdown builders with escaping, headings/links extraction, safe HTML subset render.",
+      "keywords": [
+        "markdown",
+        "html",
+        "text"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "markdown",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/markdown/0.1.0/markdown-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
     },
     {
       "checksum": "4c9ae17f31c09841e9e38b2e33f1a3e2b51319f210b7bd4347c164492210712c",

@@ -1,0 +1,605 @@
+# markdown 0.1.0 - build Markdown safely and render a documented
+# subset back to HTML. Flat namespace: markdown_ prefix.
+# No permissions and no file access: text in, text out. Callers read
+# or write files themselves, so this package needs no grant.
+#
+# Builder inputs are PLAIN text: they are escaped, so user content
+# cannot inject markup. Only markdown_document takes ready-made
+# Markdown blocks. markdown_to_html escapes raw HTML in the source
+# and only links http/https/mailto/relative URLs, so javascript:,
+# data: and friends render as plain text, never as an href.
+
+fn markdown_coerce(value):
+    if type(value) == "none":
+        return ""
+    if type(value) == "text":
+        return value
+    return str(value)
+
+fn markdown_char(text, index):
+    return substring(text, index, index + 1)
+
+fn markdown_is_digit(ch):
+    if ch == "":
+        return false
+    let code = codepoints(ch)[0]
+    return code >= 48 and code <= 57
+
+fn markdown_find(text, needle, start):
+    let index = start
+    while index + len(needle) <= len(text):
+        if substring(text, index, index + len(needle)) == needle:
+            return index
+        index = index + 1
+    return -1
+
+# ---- escaping -----------------------------------------------------
+
+export fn markdown_escape_html(value):
+    let text = markdown_coerce(value)
+    text = replace(text, "&", "&amp;")
+    text = replace(text, "<", "&lt;")
+    text = replace(text, ">", "&gt;")
+    text = replace(text, "\"", "&quot;")
+    text = replace(text, "'", "&#39;")
+    return text
+
+# Escape the Markdown punctuation that would change meaning in
+# running text: backslash, backtick, emphasis, link brackets,
+# angle brackets (raw HTML / autolinks) and the table pipe.
+export fn markdown_escape(value):
+    let text = markdown_coerce(value)
+    let result = ""
+    let index = 0
+    while index < len(text):
+        let ch = markdown_char(text, index)
+        if contains("\\`*_[]<>|", ch):
+            result = result + "\\" + ch
+        else:
+            result = result + ch
+        index = index + 1
+    return result
+
+# ---- URLs -----------------------------------------------------------
+
+fn markdown_url_is_safe(url):
+    let value = trim(url)
+    if value == "":
+        return false
+    if contains(value, " ") or contains(value, "\t") or contains(value, "\n"):
+        return false
+    if contains(value, "\"") or contains(value, "<") or contains(value, ">"):
+        return false
+    let lowered = lower(value)
+    if starts_with(lowered, "http://") or starts_with(lowered, "https://"):
+        return true
+    if starts_with(lowered, "mailto:"):
+        return true
+    if starts_with(value, "#") or starts_with(value, "/"):
+        return true
+    if starts_with(value, "./") or starts_with(value, "../"):
+        return true
+    # Relative reference: no scheme colon before the first /, ? or #.
+    let index = 0
+    while index < len(value):
+        let ch = markdown_char(value, index)
+        if ch == ":":
+            return false
+        if ch == "/" or ch == "?" or ch == "#":
+            return true
+        index = index + 1
+    return true
+
+fn markdown_check_url(url):
+    let value = trim(markdown_coerce(url))
+    if value == "":
+        raise "markdown: url must not be empty"
+    let lowered = lower(value)
+    if starts_with(lowered, "javascript:") or starts_with(lowered, "data:") or starts_with(lowered, "vbscript:") or starts_with(lowered, "file:"):
+        raise "markdown: unsafe url scheme: " + value
+    if contains(value, " ") or contains(value, "\n") or contains(value, "(") or contains(value, ")"):
+        raise "markdown: url must not contain spaces or parentheses"
+    if not markdown_url_is_safe(value):
+        raise "markdown: unsafe url scheme: " + value
+    return value
+
+# ---- builders (plain text in, escaped Markdown out) -----------------
+
+export fn markdown_heading(level, text):
+    if level < 1 or level > 6:
+        raise "markdown: heading level must be 1 to 6"
+    let hashes = ""
+    let index = 0
+    while index < level:
+        hashes = hashes + "#"
+        index = index + 1
+    let body = trim(replace(markdown_coerce(text), "\n", " "))
+    if body == "":
+        return hashes
+    return hashes + " " + markdown_escape(body)
+
+export fn markdown_link(text, url):
+    return "[" + markdown_escape(text) + "](" + markdown_check_url(url) + ")"
+
+export fn markdown_image(alt, url):
+    return "![" + markdown_escape(alt) + "](" + markdown_check_url(url) + ")"
+
+export fn markdown_bold(text):
+    return "**" + markdown_escape(text) + "**"
+
+export fn markdown_italic(text):
+    return "*" + markdown_escape(text) + "*"
+
+# Inline code. Content is literal (no escaping); a double-backtick
+# fence is used when the content itself contains a backtick.
+export fn markdown_code(text):
+    let body = replace(markdown_coerce(text), "\n", " ")
+    if contains(body, "`"):
+        return "`` " + body + " ``"
+    return "`" + body + "`"
+
+# Fenced code block. The fence grows past the longest backtick run
+# in the code, so code containing ``` cannot break out of the block.
+export fn markdown_code_block(code, language):
+    let lang = trim(markdown_coerce(language))
+    let index = 0
+    while index < len(lang):
+        let ch = markdown_char(lang, index)
+        let code_point = codepoints(ch)[0]
+        let letter = code_point >= 97 and code_point <= 122
+        let upper = code_point >= 65 and code_point <= 90
+        if not letter and not upper and not markdown_is_digit(ch) and ch != "-" and ch != "_" and ch != "+" and ch != "#" and ch != ".":
+            raise "markdown: invalid code block language: " + lang
+        index = index + 1
+    let body = markdown_coerce(code)
+    let longest = 0
+    let run = 0
+    index = 0
+    while index < len(body):
+        if markdown_char(body, index) == "`":
+            run = run + 1
+            if run > longest:
+                longest = run
+        else:
+            run = 0
+        index = index + 1
+    let fence = "```"
+    while len(fence) <= longest:
+        fence = fence + "`"
+    if not ends_with(body, "\n"):
+        body = body + "\n"
+    return fence + lang + "\n" + body + fence
+
+fn markdown_list_item(text):
+    return replace(markdown_escape(text), "\n", "\n  ")
+
+export fn markdown_list(items):
+    let lines = []
+    for item in items:
+        lines = append(lines, "- " + markdown_list_item(item))
+    return join(lines, "\n")
+
+export fn markdown_ordered_list(items):
+    let lines = []
+    let number = 1
+    for item in items:
+        lines = append(lines, str(number) + ". " + markdown_list_item(item))
+        number = number + 1
+    return join(lines, "\n")
+
+# Items are maps {"text": ..., "done": true/false}; a plain text
+# item counts as not done.
+export fn markdown_checklist(items):
+    let lines = []
+    for item in items:
+        if type(item) == "text":
+            lines = append(lines, "- [ ] " + markdown_list_item(item))
+        else:
+            let text = ""
+            if contains(item, "text"):
+                text = item["text"]
+            let mark = " "
+            if contains(item, "done") and item["done"] == true:
+                mark = "x"
+            lines = append(lines, "- [" + mark + "] " + markdown_list_item(text))
+    return join(lines, "\n")
+
+export fn markdown_quote(text):
+    let lines = []
+    for line in split(markdown_coerce(text), "\n"):
+        if trim(line) == "":
+            lines = append(lines, ">")
+        else:
+            lines = append(lines, "> " + markdown_escape(line))
+    return join(lines, "\n")
+
+export fn markdown_hr():
+    return "---"
+
+fn markdown_table_cell(value):
+    return markdown_escape(replace(markdown_coerce(value), "\n", " "))
+
+# GitHub-style table. Every row must match the header width.
+export fn markdown_table(headers, rows):
+    if len(headers) == 0:
+        raise "markdown: table needs at least one header"
+    let header_cells = []
+    let separators = []
+    for header in headers:
+        header_cells = append(header_cells, markdown_table_cell(header))
+        separators = append(separators, "---")
+    let lines = []
+    lines = append(lines, "| " + join(header_cells, " | ") + " |")
+    lines = append(lines, "| " + join(separators, " | ") + " |")
+    for row in rows:
+        if len(row) != len(headers):
+            raise "markdown: table row width does not match the header"
+        let cells = []
+        for cell in row:
+            cells = append(cells, markdown_table_cell(cell))
+        lines = append(lines, "| " + join(cells, " | ") + " |")
+    return join(lines, "\n")
+
+# Join ready-made Markdown blocks with one blank line between them
+# and a single trailing newline. Empty blocks are skipped.
+export fn markdown_document(blocks):
+    let kept = []
+    for block in blocks:
+        let text = trim(markdown_coerce(block))
+        if text != "":
+            kept = append(kept, text)
+    if len(kept) == 0:
+        return ""
+    return join(kept, "\n\n") + "\n"
+
+# ---- reading Markdown back ------------------------------------------
+
+fn markdown_heading_parts(line):
+    let index = 0
+    while index < len(line) and markdown_char(line, index) == " ":
+        index = index + 1
+    if index > 3:
+        return none
+    let level = 0
+    while index + level < len(line) and markdown_char(line, index + level) == "#":
+        level = level + 1
+    if level < 1 or level > 6:
+        return none
+    let rest = substring(line, index + level, len(line))
+    if rest != "" and not starts_with(rest, " ") and not starts_with(rest, "\t"):
+        return none
+    let text = trim(rest)
+    # Drop an optional closing run of hashes: "## Title ##".
+    let run_start = len(text)
+    while run_start > 0 and markdown_char(text, run_start - 1) == "#":
+        run_start = run_start - 1
+    if run_start < len(text):
+        if run_start == 0:
+            text = ""
+        else:
+            if markdown_char(text, run_start - 1) == " ":
+                text = trim(substring(text, 0, run_start))
+    return {"level": level, "text": text}
+
+# ATX headings (# to ######) outside fenced code blocks, as a list
+# of {"level": n, "text": raw inline text}. Setext (===/---)
+# headings are not read in v1.
+export fn markdown_headings(text):
+    let result = []
+    let in_fence = false
+    for raw_line in split(markdown_coerce(text), "\n"):
+        let line = replace(raw_line, "\r", "")
+        if starts_with(trim(line), "```"):
+            in_fence = not in_fence
+        else:
+            if not in_fence:
+                let heading = markdown_heading_parts(line)
+                if type(heading) != "none":
+                    result = append(result, heading)
+    return result
+
+# Parse [text](url) starting at the "[" index. Returns a map with
+# text/url/end (index just past ")"), or none. A "(url \"title\")"
+# title part is ignored.
+fn markdown_parse_link_at(text, start):
+    let close = markdown_find(text, "](", start)
+    if close < 0:
+        return none
+    let end = markdown_find(text, ")", close + 2)
+    if end < 0:
+        return none
+    let label = substring(text, start + 1, close)
+    let target = trim(substring(text, close + 2, end))
+    let parts = split(target, " ")
+    let url = parts[0]
+    if starts_with(url, "<") and ends_with(url, ">") and len(url) > 2:
+        url = substring(url, 1, len(url) - 1)
+    return {"text": label, "url": url, "end": end + 1}
+
+# Links and images outside fenced code blocks and inline code, as
+# {"text": ..., "url": ..., "image": true/false} maps.
+export fn markdown_links(text):
+    let source = markdown_coerce(text)
+    let result = []
+    let in_fence = false
+    for raw_line in split(source, "\n"):
+        let line = replace(raw_line, "\r", "")
+        if starts_with(trim(line), "```"):
+            in_fence = not in_fence
+        else:
+            if not in_fence:
+                let index = 0
+                let in_code = false
+                while index < len(line):
+                    let ch = markdown_char(line, index)
+                    if ch == "`":
+                        in_code = not in_code
+                        index = index + 1
+                    else:
+                        if not in_code and ch == "[":
+                            let link = markdown_parse_link_at(line, index)
+                            if type(link) == "none":
+                                index = index + 1
+                            else:
+                                let image = index > 0 and markdown_char(line, index - 1) == "!"
+                                result = append(result, {"text": link["text"], "url": link["url"], "image": image})
+                                index = link["end"]
+                        else:
+                            index = index + 1
+    return result
+
+# ---- HTML rendering (documented subset) ------------------------------
+# Blocks: ATX headings, paragraphs, unordered/ordered lists,
+# blockquotes, fenced code, horizontal rules. Inline: code, bold
+# (**), italic (*), strikethrough (~~), links, images, backslash
+# escapes. Raw HTML is escaped, unsafe link schemes lose the href.
+# Tables, setext headings, reference links and nested lists are
+# not rendered in v1; they come out as paragraph text.
+
+fn markdown_inline_html(text):
+    let result = ""
+    let index = 0
+    while index < len(text):
+        let ch = markdown_char(text, index)
+        if ch == "\\" and index + 1 < len(text) and contains("\\`*_[]<>|#.!-+", markdown_char(text, index + 1)):
+            result = result + markdown_escape_html(markdown_char(text, index + 1))
+            index = index + 2
+        else:
+            if ch == "`":
+                let close = markdown_find(text, "`", index + 1)
+                if close < 0:
+                    result = result + "`"
+                    index = index + 1
+                else:
+                    result = result + "<code>" + markdown_escape_html(substring(text, index + 1, close)) + "</code>"
+                    index = close + 1
+            else:
+                if ch == "!" and index + 1 < len(text) and markdown_char(text, index + 1) == "[":
+                    let link = markdown_parse_link_at(text, index + 1)
+                    if type(link) == "none":
+                        result = result + "!"
+                        index = index + 1
+                    else:
+                        if markdown_url_is_safe(link["url"]):
+                            result = result + "<img src=\"" + markdown_escape_html(link["url"]) + "\" alt=\"" + markdown_escape_html(link["text"]) + "\">"
+                        else:
+                            result = result + markdown_escape_html(link["text"])
+                        index = link["end"]
+                else:
+                    if ch == "[":
+                        let link = markdown_parse_link_at(text, index)
+                        if type(link) == "none":
+                            result = result + "["
+                            index = index + 1
+                        else:
+                            if markdown_url_is_safe(link["url"]):
+                                result = result + "<a href=\"" + markdown_escape_html(link["url"]) + "\">" + markdown_inline_html(link["text"]) + "</a>"
+                            else:
+                                result = result + markdown_inline_html(link["text"])
+                            index = link["end"]
+                    else:
+                        if substring(text, index, index + 2) == "**" or substring(text, index, index + 2) == "~~":
+                            let marker = substring(text, index, index + 2)
+                            let close = markdown_find(text, marker, index + 2)
+                            if close < 0 or close == index + 2:
+                                result = result + markdown_escape_html(marker)
+                                index = index + 2
+                            else:
+                                let tag = "strong"
+                                if marker == "~~":
+                                    tag = "del"
+                                result = result + "<" + tag + ">" + markdown_inline_html(substring(text, index + 2, close)) + "</" + tag + ">"
+                                index = close + 2
+                        else:
+                            if ch == "*":
+                                let close = markdown_find(text, "*", index + 1)
+                                if close < 0 or close == index + 1:
+                                    result = result + "*"
+                                    index = index + 1
+                                else:
+                                    result = result + "<em>" + markdown_inline_html(substring(text, index + 1, close)) + "</em>"
+                                    index = close + 1
+                            else:
+                                result = result + markdown_escape_html(ch)
+                                index = index + 1
+    return result
+
+fn markdown_is_hr(line):
+    let text = replace(trim(line), " ", "")
+    if len(text) < 3:
+        return false
+    let first = markdown_char(text, 0)
+    if first != "-" and first != "*" and first != "_":
+        return false
+    let index = 0
+    while index < len(text):
+        if markdown_char(text, index) != first:
+            return false
+        index = index + 1
+    return true
+
+# Returns the item text for "- x" / "* x" / "+ x", else none.
+fn markdown_ul_item(line):
+    let text = trim(line)
+    if len(text) >= 2 and contains("-*+", markdown_char(text, 0)) and markdown_char(text, 1) == " ":
+        return trim(substring(text, 2, len(text)))
+    return none
+
+# Returns the item text for "1. x" / "2) x", else none.
+fn markdown_ol_item(line):
+    let text = trim(line)
+    let index = 0
+    while index < len(text) and markdown_is_digit(markdown_char(text, index)):
+        index = index + 1
+    if index == 0 or index > 9 or index + 1 >= len(text):
+        return none
+    let marker = markdown_char(text, index)
+    if marker != "." and marker != ")":
+        return none
+    if markdown_char(text, index + 1) != " ":
+        return none
+    return trim(substring(text, index + 2, len(text)))
+
+export fn markdown_to_html(text):
+    let blocks = []
+    let paragraph = []
+    let list_tag = ""
+    let list_items = []
+    let quote = []
+    let in_fence = false
+    let fence_lang = ""
+    let fence_lines = []
+    for raw_line in split(markdown_coerce(text), "\n"):
+        let line = replace(raw_line, "\r", "")
+        let trimmed = trim(line)
+        if in_fence:
+            if starts_with(trimmed, "```"):
+                let code = join(fence_lines, "\n")
+                if len(fence_lines) > 0:
+                    code = code + "\n"
+                if fence_lang == "":
+                    blocks = append(blocks, "<pre><code>" + markdown_escape_html(code) + "</code></pre>")
+                else:
+                    blocks = append(blocks, "<pre><code class=\"language-" + markdown_escape_html(fence_lang) + "\">" + markdown_escape_html(code) + "</code></pre>")
+                in_fence = false
+                fence_lines = []
+            else:
+                fence_lines = append(fence_lines, line)
+        else:
+            if starts_with(trimmed, "```"):
+                if len(paragraph) > 0:
+                    blocks = append(blocks, "<p>" + markdown_inline_html(join(paragraph, " ")) + "</p>")
+                    paragraph = []
+                if list_tag != "":
+                    blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
+                    list_tag = ""
+                    list_items = []
+                if len(quote) > 0:
+                    blocks = append(blocks, "<blockquote><p>" + markdown_inline_html(join(quote, " ")) + "</p></blockquote>")
+                    quote = []
+                in_fence = true
+                fence_lang = trim(substring(trimmed, 3, len(trimmed)))
+                fence_lines = []
+            else:
+                if trimmed == "":
+                    if len(paragraph) > 0:
+                        blocks = append(blocks, "<p>" + markdown_inline_html(join(paragraph, " ")) + "</p>")
+                        paragraph = []
+                    if list_tag != "":
+                        blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
+                        list_tag = ""
+                        list_items = []
+                    if len(quote) > 0:
+                        blocks = append(blocks, "<blockquote><p>" + markdown_inline_html(join(quote, " ")) + "</p></blockquote>")
+                        quote = []
+                else:
+                    let heading = markdown_heading_parts(line)
+                    let ul = markdown_ul_item(line)
+                    let ol = markdown_ol_item(line)
+                    if type(heading) != "none":
+                        if len(paragraph) > 0:
+                            blocks = append(blocks, "<p>" + markdown_inline_html(join(paragraph, " ")) + "</p>")
+                            paragraph = []
+                        if list_tag != "":
+                            blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
+                            list_tag = ""
+                            list_items = []
+                        if len(quote) > 0:
+                            blocks = append(blocks, "<blockquote><p>" + markdown_inline_html(join(quote, " ")) + "</p></blockquote>")
+                            quote = []
+                        let tag = "h" + str(heading["level"])
+                        blocks = append(blocks, "<" + tag + ">" + markdown_inline_html(heading["text"]) + "</" + tag + ">")
+                    else:
+                        if markdown_is_hr(line):
+                            if len(paragraph) > 0:
+                                blocks = append(blocks, "<p>" + markdown_inline_html(join(paragraph, " ")) + "</p>")
+                                paragraph = []
+                            if list_tag != "":
+                                blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
+                                list_tag = ""
+                                list_items = []
+                            if len(quote) > 0:
+                                blocks = append(blocks, "<blockquote><p>" + markdown_inline_html(join(quote, " ")) + "</p></blockquote>")
+                                quote = []
+                            blocks = append(blocks, "<hr>")
+                        else:
+                            if starts_with(trimmed, ">"):
+                                if len(paragraph) > 0:
+                                    blocks = append(blocks, "<p>" + markdown_inline_html(join(paragraph, " ")) + "</p>")
+                                    paragraph = []
+                                if list_tag != "":
+                                    blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
+                                    list_tag = ""
+                                    list_items = []
+                                let quoted = trim(substring(trimmed, 1, len(trimmed)))
+                                if quoted != "":
+                                    quote = append(quote, quoted)
+                            else:
+                                if type(ul) != "none" or type(ol) != "none":
+                                    if len(paragraph) > 0:
+                                        blocks = append(blocks, "<p>" + markdown_inline_html(join(paragraph, " ")) + "</p>")
+                                        paragraph = []
+                                    if len(quote) > 0:
+                                        blocks = append(blocks, "<blockquote><p>" + markdown_inline_html(join(quote, " ")) + "</p></blockquote>")
+                                        quote = []
+                                    let wanted = "ul"
+                                    let item = ul
+                                    if type(ul) == "none":
+                                        wanted = "ol"
+                                        item = ol
+                                    if list_tag != "" and list_tag != wanted:
+                                        blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
+                                        list_items = []
+                                    list_tag = wanted
+                                    # Checklist items render with a disabled box.
+                                    if starts_with(item, "[ ] "):
+                                        list_items = append(list_items, "<li><input type=\"checkbox\" disabled> " + markdown_inline_html(substring(item, 4, len(item))) + "</li>")
+                                    else:
+                                        if starts_with(item, "[x] ") or starts_with(item, "[X] "):
+                                            list_items = append(list_items, "<li><input type=\"checkbox\" checked disabled> " + markdown_inline_html(substring(item, 4, len(item))) + "</li>")
+                                        else:
+                                            list_items = append(list_items, "<li>" + markdown_inline_html(item) + "</li>")
+                                else:
+                                    if list_tag != "":
+                                        blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
+                                        list_tag = ""
+                                        list_items = []
+                                    if len(quote) > 0:
+                                        blocks = append(blocks, "<blockquote><p>" + markdown_inline_html(join(quote, " ")) + "</p></blockquote>")
+                                        quote = []
+                                    paragraph = append(paragraph, trimmed)
+    if in_fence:
+        let code = join(fence_lines, "\n")
+        if len(fence_lines) > 0:
+            code = code + "\n"
+        if fence_lang == "":
+            blocks = append(blocks, "<pre><code>" + markdown_escape_html(code) + "</code></pre>")
+        else:
+            blocks = append(blocks, "<pre><code class=\"language-" + markdown_escape_html(fence_lang) + "\">" + markdown_escape_html(code) + "</code></pre>")
+    if len(paragraph) > 0:
+        blocks = append(blocks, "<p>" + markdown_inline_html(join(paragraph, " ")) + "</p>")
+    if list_tag != "":
+        blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
+    if len(quote) > 0:
+        blocks = append(blocks, "<blockquote><p>" + markdown_inline_html(join(quote, " ")) + "</p></blockquote>")
+    return join(blocks, "\n")

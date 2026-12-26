@@ -1,0 +1,13 @@
+[package]
+name = "http"
+version = "0.1.0"
+main = "src/main.zp"
+description = "HTTP client helpers over http_request: get/post/JSON, query strings."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]
+network = true

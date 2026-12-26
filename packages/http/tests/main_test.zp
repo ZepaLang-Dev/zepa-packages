@@ -1,0 +1,35 @@
+import "src/main"
+
+# Offline tests only: no real network in package CI. The request
+# functions are exercised through their validation errors, which
+# raise before any network access happens.
+assert(http_is_success(200) == true, "200 success")
+assert(http_is_success(302) == true, "302 success per builtin")
+assert(http_is_success(404) == false, "404 not success")
+assert(http_is_success(500) == false, "500 not success")
+
+assert(http_query_string({"b": "two words", "a": "1"}) == "a=1&b=two%20words", "query sorted and encoded")
+assert(http_query_string({}) == "", "query empty")
+assert(http_with_query("https://example.com/p", {"q": "x"}) == "https://example.com/p?q=x", "with query")
+assert(http_with_query("https://example.com/p?a=1", {"q": "x"}) == "https://example.com/p?a=1&q=x", "with query appends")
+assert(http_with_query("https://example.com/p", {}) == "https://example.com/p", "with empty query unchanged")
+
+fn bad_url():
+    return http_client_get("ftp://example.com/file")
+let caught = ""
+try:
+    bad_url()
+except error:
+    caught = str(error)
+assert(contains(caught, "http://"), "non-http url raises before network")
+
+fn bad_method():
+    return http_client_request("FETCH", "https://example.com", "")
+caught = ""
+try:
+    bad_method()
+except error:
+    caught = str(error)
+assert(contains(caught, "unsupported method"), "bad method raises before network")
+
+say "http package: all tests passed"

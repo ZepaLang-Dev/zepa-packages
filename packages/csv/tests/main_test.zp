@@ -1,0 +1,50 @@
+import "src/main"
+
+let rows = csv_parse("name,age\nSmith,30\nAye,25\n")
+assert(len(rows) == 3, "parse row count, no trailing empty row")
+assert(rows[1][0] == "Smith" and rows[2][1] == "25", "parse cells")
+
+let tricky = csv_parse("a,b\r\n\"x,y\",\"say \"\"hi\"\"\"\r\n\"line1\nline2\",z")
+assert(len(tricky) == 3, "crlf row count")
+assert(tricky[1][0] == "x,y", "quoted comma")
+assert(tricky[1][1] == "say \"hi\"", "escaped quotes")
+assert(tricky[2][0] == "line1\nline2", "quoted newline")
+
+let records = csv_parse_maps("name,age\nSmith,30\nAye\n")
+assert(records[0]["name"] == "Smith", "maps header")
+assert(records[1]["age"] == "", "maps short row padded")
+assert(len(csv_parse_maps("")) == 0, "maps empty")
+
+assert(csv_escape("plain") == "plain", "escape plain")
+assert(csv_escape("a,b") == "\"a,b\"", "escape comma")
+assert(csv_escape("say \"hi\"") == "\"say \"\"hi\"\"\"", "escape quotes")
+assert(csv_escape(42) == "42", "escape number")
+assert(csv_escape(none) == "", "escape none")
+
+let encoded = csv_encode([["name", "note"], ["Smith", "a,b"], ["Aye", "ok"]])
+assert(encoded == "name,note\nSmith,\"a,b\"\nAye,ok\n", "encode exact")
+let roundtrip = csv_parse(encoded)
+assert(roundtrip[1][1] == "a,b", "encode/parse round-trip")
+
+let encoded_maps = csv_encode_maps([{"name": "Smith", "age": "30"}], ["name", "age", "city"])
+assert(encoded_maps == "name,age,city\nSmith,30,\n", "encode maps missing key")
+
+fn unterminated():
+    return csv_parse("a,\"open")
+let caught = ""
+try:
+    unterminated()
+except error:
+    caught = str(error)
+assert(contains(caught, "unterminated"), "unterminated quote raises")
+
+fn too_wide():
+    return csv_parse_maps("a,b\n1,2,3")
+caught = ""
+try:
+    too_wide()
+except error:
+    caught = str(error)
+assert(contains(caught, "more cells"), "wide row raises")
+
+say "csv package: all tests passed"

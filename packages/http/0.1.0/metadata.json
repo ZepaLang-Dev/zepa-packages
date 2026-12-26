@@ -1,0 +1,56 @@
+{
+  "artifact": "http-0.1.0.pkg",
+  "checksum": "448262ab85e304d49e6dca12f9a9fa0c6732fdf99bf7279d8e104df163e36fec",
+  "dependencies": {},
+  "description": "HTTP client helpers over http_request: get/post/JSON, query strings.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "6098f628eec135f20003f5e6758bdad00ece30bf913af70a5221bc3aff36bfed",
+      "size": 892
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "71bd22f88b6fc233974fc6d33fd9e5412b370e236d7bbd43eb2f4a2abf124d16",
+      "size": 826
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "5c0b3b94ea4127fe4cea37ecc30471dbaf4a9b8687fe3eaba4485d3da2559671",
+      "size": 2371
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "5eaa8b7407e6c5d616a6ac3af37d0cb40753af17e41539079f9fd5c005d57c99",
+      "size": 1412
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "256062208995931795616aecc86836303fdeb6182ad0750d5946fdbdf67b637d",
+      "size": 298
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "http",
+    "client",
+    "network"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "http",
+  "official": true,
+  "permissions": [
+    "network"
+  ],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/http/0.1.0/http-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}
