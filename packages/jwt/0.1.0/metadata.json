@@ -1,0 +1,54 @@
+{
+  "artifact": "jwt-0.1.0.pkg",
+  "checksum": "04098951c55129495fb3aeb93f3323e59234d66c56495575c9dfb9c2c85eda74",
+  "dependencies": {},
+  "description": "JWT HS256 sign and verify over guest crypto builtins, fail-closed.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "4108af2566e8626c95e1e1597778df30b2b29efcd5cd08e962c63e50542e671d",
+      "size": 551
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "202a220e535756852e6d9ab9dbcc4586f813f6084f30e6b6b1fed2f276fdd2ff",
+      "size": 372
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "6cc533d14b1a94d2506ca58bb079f454d4cc2cff6d17885e18a31980c0082138",
+      "size": 1848
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "93f319f2d4ab65e700781622011d4876bb14d7d55a87e13b3080d34b3e0a25e0",
+      "size": 1180
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "316062d9ad0580f44791ffcd10574a7f6bf104aba3f2a8c47ce464d5a48c360d",
+      "size": 280
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "jwt",
+    "auth",
+    "crypto"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "jwt",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/jwt/0.1.0/jwt-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}
