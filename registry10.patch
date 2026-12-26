@@ -1,0 +1,3049 @@
+diff --git a/README.md b/README.md
+index 561c508..c819c9e 100644
+--- a/README.md
++++ b/README.md
+@@ -21,8 +21,15 @@ A **static registry**: plain files served by GitHub Pages, no server.
+ 
+ | Package | Version | Permissions | What it does |
+ | --- | --- | --- | --- |
++| `csv` | 0.1.0 | none | RFC 4180 parse/write, header maps (needs Zepa >=2.13.0) |
++| `datetime` | 0.1.0 | none | UTC ISO-8601 parse/format, add/diff (needs Zepa >=2.13.0) |
++| `env` | 0.1.0 | env | Typed env config, .env text parse (needs Zepa >=2.13.0) |
++| `http` | 0.1.0 | network | Client get/post/JSON, query strings (needs Zepa >=2.13.0) |
+ | `json` | 0.1.0 | none | Safe decode, dotted path lookup, merge, pretty print |
++| `jwt` | 0.1.0 | none | HS256 sign/verify (needs Zepa >=2.13.0) |
+ | `log` | 0.1.0 | none | Leveled structured logging, text and JSON lines |
++| `markdown` | 0.1.0 | none | Builders with escaping, headings/links, safe HTML render (needs Zepa >=2.13.0) |
++| `sqlite` | 0.1.0 | filesystem:write | SQLite helpers (needs Zepa >=2.13.0) |
+ | `test` | 0.1.0 | none | Assertion helpers and a small case runner |
+ 
+ ## Honest status
+@@ -31,11 +38,12 @@ A **static registry**: plain files served by GitHub Pages, no server.
+   SHA-256 checksums, skips yanked versions, and caches artifacts
+   offline. Artifact checksums here are real and reproducible:
+   `python3 tools/pack.py --check`.
+-- `zepa add` resolving/installing in one step, extracting `.pkg`
+-  artifacts so packages are importable, and a baked-in default
+-  registry URL are CLI work still landing. Until then, vendor a
+-  package folder or use a path dependency. No download counts are
+-  tracked or claimed.
++- `zepa search/info/add/remove/clean/publish --dry-run`, `.pkg`
++  extraction/import, and the baked-in default registry URL are on
++  Zepa master and ship in the next release after v2.12.0; packages
++  marked >=2.13.0 need that binary. Index signing
++  (`index.json.asc`) is still pending — checksum verification only.
++  No download counts are tracked or claimed.
+ - Packages are source only. **No install scripts, ever.**
+ 
+ ## Publishing
+diff --git a/README_MM.md b/README_MM.md
+index 85ca221..a25fa39 100644
+--- a/README_MM.md
++++ b/README_MM.md
+@@ -21,8 +21,15 @@ file သက်သက်၊ server မလိုပါ။
+ 
+ | Package | Version | Permission | လုပ်ဆောင်ချက် |
+ | --- | --- | --- | --- |
++| `csv` | 0.1.0 | မရှိ | RFC 4180 parse/write (Zepa >=2.13.0 လို) |
++| `datetime` | 0.1.0 | မရှိ | UTC ISO-8601 parse/format (Zepa >=2.13.0 လို) |
++| `env` | 0.1.0 | env | Typed env config, .env parse (Zepa >=2.13.0 လို) |
++| `http` | 0.1.0 | network | Client get/post/JSON (Zepa >=2.13.0 လို) |
+ | `json` | 0.1.0 | မရှိ | Safe decode, path lookup, merge, pretty print |
++| `jwt` | 0.1.0 | မရှိ | HS256 sign/verify (Zepa >=2.13.0 လို) |
+ | `log` | 0.1.0 | မရှိ | Level ပါ structured logging |
++| `markdown` | 0.1.0 | မရှိ | Builder + escape, headings/links, safe HTML render (Zepa >=2.13.0 လို) |
++| `sqlite` | 0.1.0 | filesystem:write | SQLite helper (Zepa >=2.13.0 လို) |
+ | `test` | 0.1.0 | မရှိ | Assertion helper နှင့် case runner |
+ 
+ ## အခြေအနေ အမှန်
+@@ -31,10 +38,12 @@ file သက်သက်၊ server မလိုပါ။
+   စစ်နိုင်ကာ yanked version ကို ကျော်ပြီး offline cache သုံးနိုင်သည်။
+   Checksum များ အစစ်ဖြစ်ပြီး `python3 tools/pack.py --check` ဖြင့်
+   ပြန်စစ်နိုင်သည်။
+-- `zepa add` တစ်ဆင့်တည်း install, `.pkg` extract လုပ်ပြီး import
+-  ရအောင်လုပ်ခြင်း၊ default registry URL တို့သည် CLI မှာ
+-  လုပ်နေဆဲဖြစ်သည်။ လောလောဆယ် vendor သို့မဟုတ် path dependency
+-  သုံးပါ။ Download count မမှတ်ထားပါ၊ မဆိုထားပါ။
++- `zepa search/info/add/remove/clean/publish --dry-run`, `.pkg`
++  extraction/import နှင့် default registry URL တို့သည် Zepa master
++  တွင်ရှိပြီး v2.12.0 နောက် release တွင် ပါမည်; >=2.13.0 package
++  များက ထို binary လိုသည်။ Index signing (`index.json.asc`)
++  ကျန်သေးသည် — checksum စစ်ဆေးမှုသာဖြစ်သည်။
++  Download count မမှတ်ထားပါ၊ မဆိုထားပါ။
+ - Package များသည် source သက်သက်ဖြစ်သည်။ **Install script
+   လုံးဝ မရှိပါ။**
+ 
+diff --git a/index.json b/index.json
+index dc6eada..d861c57 100644
+--- a/index.json
++++ b/index.json
+@@ -1,6 +1,88 @@
+ {
+   "generated": "2026-12-26T00:00:00Z",
+   "packages": [
++    {
++      "checksum": "463be3cf1e45d189ef3916f32c5e219291c2b4f6e38ba60a12af41ced3b86b00",
++      "dependencies": {},
++      "description": "RFC 4180 CSV parse/write, header maps, quoted cells. Text in, rows out.",
++      "keywords": [
++        "csv",
++        "data"
++      ],
++      "kind": "library",
++      "license": "MIT",
++      "name": "csv",
++      "official": true,
++      "permissions": [],
++      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
++      "source": "https://zepalang-dev.github.io/zepa-packages/packages/csv/0.1.0/csv-0.1.0.pkg",
++      "version": "0.1.0",
++      "yanked": false,
++      "zepa": ">=2.13.0"
++    },
++    {
++      "checksum": "dc6578b475649b11a6e69f20d5d9e81022c50e49e2009f18d512c3041ec479cb",
++      "dependencies": {},
++      "description": "UTC date/time: ISO-8601 parse/format, civil parts, add/diff, durations.",
++      "keywords": [
++        "datetime",
++        "time",
++        "iso8601"
++      ],
++      "kind": "library",
++      "license": "MIT",
++      "name": "datetime",
++      "official": true,
++      "permissions": [],
++      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
++      "source": "https://zepalang-dev.github.io/zepa-packages/packages/datetime/0.1.0/datetime-0.1.0.pkg",
++      "version": "0.1.0",
++      "yanked": false,
++      "zepa": ">=2.13.0"
++    },
++    {
++      "checksum": "11fabdf04d615a9fb8066efc3e6045329a4e2faf8bdf62ed73db8c0bea0ecf96",
++      "dependencies": {},
++      "description": "Typed environment config: require, int/bool/list getters, .env text parse.",
++      "keywords": [
++        "env",
++        "config"
++      ],
++      "kind": "library",
++      "license": "MIT",
++      "name": "env",
++      "official": true,
++      "permissions": [
++        "env"
++      ],
++      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
++      "source": "https://zepalang-dev.github.io/zepa-packages/packages/env/0.1.0/env-0.1.0.pkg",
++      "version": "0.1.0",
++      "yanked": false,
++      "zepa": ">=2.13.0"
++    },
++    {
++      "checksum": "448262ab85e304d49e6dca12f9a9fa0c6732fdf99bf7279d8e104df163e36fec",
++      "dependencies": {},
++      "description": "HTTP client helpers over http_request: get/post/JSON, query strings.",
++      "keywords": [
++        "http",
++        "client",
++        "network"
++      ],
++      "kind": "library",
++      "license": "MIT",
++      "name": "http",
++      "official": true,
++      "permissions": [
++        "network"
++      ],
++      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
++      "source": "https://zepalang-dev.github.io/zepa-packages/packages/http/0.1.0/http-0.1.0.pkg",
++      "version": "0.1.0",
++      "yanked": false,
++      "zepa": ">=2.13.0"
++    },
+     {
+       "checksum": "cbaca2c77c1a058c61dc192b0a42ce8f16a8a0cf81f181245cc9e0bad5dbd825",
+       "dependencies": {},
+@@ -58,6 +140,26 @@
+       "yanked": false,
+       "zepa": ">=2.12.0"
+     },
++    {
++      "checksum": "20576ef8e1eaac77f5f49d7ee65633fb536a29f50ae59225cd7e1d4d1ab359fd",
++      "dependencies": {},
++      "description": "Markdown builders with escaping, headings/links extraction, safe HTML subset render.",
++      "keywords": [
++        "markdown",
++        "html",
++        "text"
++      ],
++      "kind": "library",
++      "license": "MIT",
++      "name": "markdown",
++      "official": true,
++      "permissions": [],
++      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
++      "source": "https://zepalang-dev.github.io/zepa-packages/packages/markdown/0.1.0/markdown-0.1.0.pkg",
++      "version": "0.1.0",
++      "yanked": false,
++      "zepa": ">=2.13.0"
++    },
+     {
+       "checksum": "4c9ae17f31c09841e9e38b2e33f1a3e2b51319f210b7bd4347c164492210712c",
+       "dependencies": {},
+diff --git a/index.json.sha256 b/index.json.sha256
+index 74023bd..24c7908 100644
+--- a/index.json.sha256
++++ b/index.json.sha256
+@@ -1 +1 @@
+-943d5280f4ee0efea02c26ffc5196d5971c517059675b408d4aafc8882d4f0a2  index.json
++e759c13c89a9d11f487187c71834f88e0f77f60e2a1b5fdcf57ff2e56133ed45  index.json
+diff --git a/packages/csv/0.1.0/csv-0.1.0.pkg b/packages/csv/0.1.0/csv-0.1.0.pkg
+new file mode 100644
+index 0000000000000000000000000000000000000000..94b51301d61bd054f4a4d0574773dce7a5431a90
+GIT binary patch
+literal 20480
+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
+AM*si-
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/csv/0.1.0/metadata.json b/packages/csv/0.1.0/metadata.json
+new file mode 100644
+index 0000000..7bca0f6
+--- /dev/null
++++ b/packages/csv/0.1.0/metadata.json
+@@ -0,0 +1,53 @@
++{
++  "artifact": "csv-0.1.0.pkg",
++  "checksum": "463be3cf1e45d189ef3916f32c5e219291c2b4f6e38ba60a12af41ced3b86b00",
++  "dependencies": {},
++  "description": "RFC 4180 CSV parse/write, header maps, quoted cells. Text in, rows out.",
++  "files": [
++    {
++      "path": "LICENSE",
++      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
++      "size": 1082
++    },
++    {
++      "path": "README.md",
++      "sha256": "6660ba525f2512c0ae8e16fcefce57ec53ab295b5cc72ebb9519ffbd2943de6d",
++      "size": 641
++    },
++    {
++      "path": "README_MM.md",
++      "sha256": "f332b23f0e27494cef2c956f4e4f171d48570386164077f102db37d31d427321",
++      "size": 672
++    },
++    {
++      "path": "src/main.zp",
++      "sha256": "99c17397565c8ed2c28b1deba1644e17ee5a8f2f2a0b55fd9b8ccbd67fdbeaeb",
++      "size": 4346
++    },
++    {
++      "path": "tests/main_test.zp",
++      "sha256": "ddfa6c82a85c98432547565788b6350fcc684046c1f7a874d6ee1149fbfd01ef",
++      "size": 1831
++    },
++    {
++      "path": "zepa.toml",
++      "sha256": "a2d0937cb761d94c72e4cd7debaf7e9f7b1140995e4142937adbdd65151ce7bd",
++      "size": 285
++    }
++  ],
++  "format": "ustar-tar-v1",
++  "keywords": [
++    "csv",
++    "data"
++  ],
++  "kind": "library",
++  "license": "MIT",
++  "name": "csv",
++  "official": true,
++  "permissions": [],
++  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
++  "source": "https://zepalang-dev.github.io/zepa-packages/packages/csv/0.1.0/csv-0.1.0.pkg",
++  "version": "0.1.0",
++  "yanked": false,
++  "zepa": ">=2.13.0"
++}
+diff --git a/packages/csv/LICENSE b/packages/csv/LICENSE
+new file mode 100644
+index 0000000..15c415d
+--- /dev/null
++++ b/packages/csv/LICENSE
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2026 ZepaLang-Dev contributors
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/packages/csv/README.md b/packages/csv/README.md
+new file mode 100644
+index 0000000..6cdf15a
+--- /dev/null
++++ b/packages/csv/README.md
+@@ -0,0 +1,19 @@
++# csv
++
++RFC 4180 CSV parse/write. Official package, version 0.1.0, MIT,
++no permissions: text in, rows out — callers read/write files
++themselves, so no filesystem grant is needed. Cells are text.
++
++```zepa
++import "csv"
++
++let records = csv_parse_maps("name,age\nSmith,30\n")
++say records[0]["name"]
++say csv_encode([["name", "note"], ["Smith", "a,b"]])
++```
++
++Exports (`csv_` prefix): `csv_parse` (quoted commas, doubled
++quotes, quoted newlines, CRLF/LF; unterminated quote raises),
++`csv_parse_maps` (header row; short rows padded, wide rows raise),
++`csv_escape`, `csv_encode`, `csv_encode_maps` (explicit header
++order, missing keys become empty).
+diff --git a/packages/csv/README_MM.md b/packages/csv/README_MM.md
+new file mode 100644
+index 0000000..3e75d57
+--- /dev/null
++++ b/packages/csv/README_MM.md
+@@ -0,0 +1,17 @@
++# csv
++
++RFC 4180 CSV parse/write။ Official package, version 0.1.0, MIT,
++permission မလိုပါ: စာသားဝင်၊ row ထွက် — file ကို caller ကိုယ်တိုင်
++ဖတ်/ရေးရသဖြင့် filesystem grant မလိုပါ။ Cell အားလုံး text ဖြစ်သည်။
++
++```zepa
++import "csv"
++
++let records = csv_parse_maps("name,age\nSmith,30\n")
++say records[0]["name"]
++say csv_encode([["name", "note"], ["Smith", "a,b"]])
++```
++
++Export များ (`csv_` prefix): `csv_parse` (quoted comma, doubled
++quote, quoted newline, CRLF/LF), `csv_parse_maps`, `csv_escape`,
++`csv_encode`, `csv_encode_maps`။
+diff --git a/packages/csv/src/main.zp b/packages/csv/src/main.zp
+new file mode 100644
+index 0000000..e4847f1
+--- /dev/null
++++ b/packages/csv/src/main.zp
+@@ -0,0 +1,122 @@
++# csv 0.1.0 - RFC 4180 parse/write. Flat namespace: csv_ prefix.
++# No permissions and no file access: text in, rows out. Callers read or
++# write files themselves, so this package needs no filesystem grant.
++# All cells are text; convert numbers in your own code.
++
++# Parse CSV text into a list of rows, each a list of text cells.
++# Quoted cells may contain commas, doubled quotes ("") and newlines.
++# CRLF and LF row endings both work. A trailing final newline does
++# not add an empty row. Unterminated quotes raise.
++export fn csv_parse(text):
++    let rows = []
++    let row = []
++    let field = ""
++    let in_quotes = false
++    let field_started = false
++    let index = 0
++    let size = len(text)
++    while index < size:
++        let ch = substring(text, index, index + 1)
++        if in_quotes:
++            if ch == "\"":
++                if index + 1 < size and substring(text, index + 1, index + 2) == "\"":
++                    field = field + "\""
++                    index = index + 2
++                else:
++                    in_quotes = false
++                    index = index + 1
++            else:
++                field = field + ch
++                index = index + 1
++        else:
++            if ch == "\"" and field == "" and not field_started:
++                in_quotes = true
++                field_started = true
++                index = index + 1
++            else:
++                if ch == ",":
++                    row = append(row, field)
++                    field = ""
++                    field_started = false
++                    index = index + 1
++                else:
++                    if ch == "\n" or ch == "\r":
++                        if ch == "\r" and index + 1 < size and substring(text, index + 1, index + 2) == "\n":
++                            index = index + 1
++                        row = append(row, field)
++                        rows = append(rows, row)
++                        row = []
++                        field = ""
++                        field_started = false
++                        index = index + 1
++                    else:
++                        field = field + ch
++                        field_started = true
++                        index = index + 1
++    if in_quotes:
++        raise "csv: unterminated quoted field"
++    if field_started or field != "" or len(row) > 0:
++        row = append(row, field)
++        rows = append(rows, row)
++    return rows
++
++# First row is the header; returns a list of maps. Short rows are
++# padded with "", a row with more cells than the header raises.
++export fn csv_parse_maps(text):
++    let rows = csv_parse(text)
++    if len(rows) == 0:
++        return []
++    let headers = rows[0]
++    let result = []
++    let index = 1
++    while index < len(rows):
++        let row = rows[index]
++        if len(row) > len(headers):
++            raise "csv: row has more cells than the header"
++        let record = {}
++        let column = 0
++        while column < len(headers):
++            if column < len(row):
++                record[headers[column]] = row[column]
++            else:
++                record[headers[column]] = ""
++            column = column + 1
++        result = append(result, record)
++        index = index + 1
++    return result
++
++export fn csv_escape(value):
++    let text = value
++    if type(value) != "text":
++        if type(value) == "none":
++            text = ""
++        else:
++            text = str(value)
++    if contains(text, ",") or contains(text, "\"") or contains(text, "\n") or contains(text, "\r"):
++        return "\"" + replace(text, "\"", "\"\"") + "\""
++    return text
++
++# Rows (list of lists) -> CSV text with LF endings and a final newline.
++export fn csv_encode(rows):
++    let lines = []
++    for row in rows:
++        let cells = []
++        for cell in row:
++            cells = append(cells, csv_escape(cell))
++        lines = append(lines, join(cells, ","))
++    if len(lines) == 0:
++        return ""
++    return join(lines, "\n") + "\n"
++
++# Maps + explicit header order -> CSV text. Missing keys become "".
++export fn csv_encode_maps(records, headers):
++    let rows = [headers]
++    for record in records:
++        let row = []
++        for header in headers:
++            if contains(record, header):
++                row = append(row, record[header])
++            else:
++                row = append(row, "")
++        rows = append(rows, row)
++    return csv_encode(rows)
+diff --git a/packages/csv/tests/main_test.zp b/packages/csv/tests/main_test.zp
+new file mode 100644
+index 0000000..98e35d3
+--- /dev/null
++++ b/packages/csv/tests/main_test.zp
+@@ -0,0 +1,50 @@
++import "src/main"
++
++let rows = csv_parse("name,age\nSmith,30\nAye,25\n")
++assert(len(rows) == 3, "parse row count, no trailing empty row")
++assert(rows[1][0] == "Smith" and rows[2][1] == "25", "parse cells")
++
++let tricky = csv_parse("a,b\r\n\"x,y\",\"say \"\"hi\"\"\"\r\n\"line1\nline2\",z")
++assert(len(tricky) == 3, "crlf row count")
++assert(tricky[1][0] == "x,y", "quoted comma")
++assert(tricky[1][1] == "say \"hi\"", "escaped quotes")
++assert(tricky[2][0] == "line1\nline2", "quoted newline")
++
++let records = csv_parse_maps("name,age\nSmith,30\nAye\n")
++assert(records[0]["name"] == "Smith", "maps header")
++assert(records[1]["age"] == "", "maps short row padded")
++assert(len(csv_parse_maps("")) == 0, "maps empty")
++
++assert(csv_escape("plain") == "plain", "escape plain")
++assert(csv_escape("a,b") == "\"a,b\"", "escape comma")
++assert(csv_escape("say \"hi\"") == "\"say \"\"hi\"\"\"", "escape quotes")
++assert(csv_escape(42) == "42", "escape number")
++assert(csv_escape(none) == "", "escape none")
++
++let encoded = csv_encode([["name", "note"], ["Smith", "a,b"], ["Aye", "ok"]])
++assert(encoded == "name,note\nSmith,\"a,b\"\nAye,ok\n", "encode exact")
++let roundtrip = csv_parse(encoded)
++assert(roundtrip[1][1] == "a,b", "encode/parse round-trip")
++
++let encoded_maps = csv_encode_maps([{"name": "Smith", "age": "30"}], ["name", "age", "city"])
++assert(encoded_maps == "name,age,city\nSmith,30,\n", "encode maps missing key")
++
++fn unterminated():
++    return csv_parse("a,\"open")
++let caught = ""
++try:
++    unterminated()
++except error:
++    caught = str(error)
++assert(contains(caught, "unterminated"), "unterminated quote raises")
++
++fn too_wide():
++    return csv_parse_maps("a,b\n1,2,3")
++caught = ""
++try:
++    too_wide()
++except error:
++    caught = str(error)
++assert(contains(caught, "more cells"), "wide row raises")
++
++say "csv package: all tests passed"
+diff --git a/packages/csv/zepa.toml b/packages/csv/zepa.toml
+new file mode 100644
+index 0000000..22889b5
+--- /dev/null
++++ b/packages/csv/zepa.toml
+@@ -0,0 +1,12 @@
++[package]
++name = "csv"
++version = "0.1.0"
++main = "src/main.zp"
++description = "RFC 4180 CSV parse/write, header maps, quoted cells. Text in, rows out."
++license = "MIT"
++repository = "https://github.com/ZepaLang-Dev/zepa-packages"
++authors = ["ZepaLang-Dev"]
++
++[dependencies]
++
++[permissions]
+diff --git a/packages/datetime/0.1.0/datetime-0.1.0.pkg b/packages/datetime/0.1.0/datetime-0.1.0.pkg
+new file mode 100644
+index 0000000000000000000000000000000000000000..611812e64d129070316a173e5583f594d128005f
+GIT binary patch
+literal 20480
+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
+Lb{hC`Yv8{DhF+S3
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/datetime/0.1.0/metadata.json b/packages/datetime/0.1.0/metadata.json
+new file mode 100644
+index 0000000..4c75e38
+--- /dev/null
++++ b/packages/datetime/0.1.0/metadata.json
+@@ -0,0 +1,54 @@
++{
++  "artifact": "datetime-0.1.0.pkg",
++  "checksum": "dc6578b475649b11a6e69f20d5d9e81022c50e49e2009f18d512c3041ec479cb",
++  "dependencies": {},
++  "description": "UTC date/time: ISO-8601 parse/format, civil parts, add/diff, durations.",
++  "files": [
++    {
++      "path": "LICENSE",
++      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
++      "size": 1082
++    },
++    {
++      "path": "README.md",
++      "sha256": "390de10e9e2db4e319e618f5f452c6c03db4ccde2a49b5145ce43d8ed0d2e11b",
++      "size": 874
++    },
++    {
++      "path": "README_MM.md",
++      "sha256": "97e46c1e3be56e16f18189fb0a15fe646311f0a50baf3677431c6509ecb577cb",
++      "size": 886
++    },
++    {
++      "path": "src/main.zp",
++      "sha256": "6210510dd33c68548808c5c7b3836a199d542e0a9a115553e877c302bb224e56",
++      "size": 5755
++    },
++    {
++      "path": "tests/main_test.zp",
++      "sha256": "0f5be7a647492f350eca3d556b0a2e178db7b37b4d0837a92bd77226b1cf926e",
++      "size": 1870
++    },
++    {
++      "path": "zepa.toml",
++      "sha256": "40edf7e2972daced88e14ded26f9209497e2cfb93dfc2ce69e28997d58011a68",
++      "size": 290
++    }
++  ],
++  "format": "ustar-tar-v1",
++  "keywords": [
++    "datetime",
++    "time",
++    "iso8601"
++  ],
++  "kind": "library",
++  "license": "MIT",
++  "name": "datetime",
++  "official": true,
++  "permissions": [],
++  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
++  "source": "https://zepalang-dev.github.io/zepa-packages/packages/datetime/0.1.0/datetime-0.1.0.pkg",
++  "version": "0.1.0",
++  "yanked": false,
++  "zepa": ">=2.13.0"
++}
+diff --git a/packages/datetime/LICENSE b/packages/datetime/LICENSE
+new file mode 100644
+index 0000000..15c415d
+--- /dev/null
++++ b/packages/datetime/LICENSE
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2026 ZepaLang-Dev contributors
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/packages/datetime/README.md b/packages/datetime/README.md
+new file mode 100644
+index 0000000..223630b
+--- /dev/null
++++ b/packages/datetime/README.md
+@@ -0,0 +1,23 @@
++# datetime
++
++UTC date/time math over the `now`/`utc_now`/`duration_parts`
++builtins. Official package, version 0.1.0, MIT, no permissions.
++All values are Unix seconds in UTC; zones are fixed offsets only
++(no tz database), and there is no sub-second field in v1.
++
++```zepa
++import "datetime"
++
++say datetime_format_iso(datetime_now())
++let expiry = datetime_add_days(datetime_now(), 30)
++let start = datetime_parse_iso("2026-12-26T17:45:00+06:30")
++```
++
++Exports (`datetime_` prefix): `datetime_now`, `datetime_utc_now`,
++`datetime_from_unix` (parts map, weekday 0=Sunday),
++`datetime_to_unix` (range-checked), `datetime_format_iso`,
++`datetime_parse_iso` (`YYYY-MM-DD`, optional `THH:MM:SS`, `Z` or
++`±HH:MM`; fractional seconds not accepted), `datetime_add_seconds`,
++`datetime_add_days`, `datetime_diff_seconds`,
++`datetime_duration_parts`, `datetime_is_leap`,
++`datetime_days_in_month`.
+diff --git a/packages/datetime/README_MM.md b/packages/datetime/README_MM.md
+new file mode 100644
+index 0000000..b0f57ec
+--- /dev/null
++++ b/packages/datetime/README_MM.md
+@@ -0,0 +1,20 @@
++# datetime
++
++`now`/`utc_now`/`duration_parts` builtin ပေါ်က UTC date/time math။
++Official package, version 0.1.0, MIT, permission မလိုပါ။
++Value အားလုံး UTC Unix second ဖြစ်သည်; timezone က fixed offset
++သာဖြစ်သည် (tz database မဟုတ်)၊ v1 တွင် sub-second မပါပါ။
++
++```zepa
++import "datetime"
++
++say datetime_format_iso(datetime_now())
++let expiry = datetime_add_days(datetime_now(), 30)
++let start = datetime_parse_iso("2026-12-26T17:45:00+06:30")
++```
++
++Export များ (`datetime_` prefix): `datetime_now`, `datetime_utc_now`,
++`datetime_from_unix` (parts map, weekday 0=Sunday),
++`datetime_to_unix`, `datetime_format_iso`, `datetime_parse_iso`,
++`datetime_add_seconds`, `datetime_add_days`, `datetime_diff_seconds`,
++`datetime_duration_parts`, `datetime_is_leap`, `datetime_days_in_month`။
+diff --git a/packages/datetime/src/main.zp b/packages/datetime/src/main.zp
+new file mode 100644
+index 0000000..e295606
+--- /dev/null
++++ b/packages/datetime/src/main.zp
+@@ -0,0 +1,156 @@
++# datetime 0.1.0 - UTC civil date/time math over now/utc_now/duration
++# builtins. Flat namespace: exports carry datetime_ prefix.
++# No permissions. All values are Unix seconds in UTC; timezone support
++# is a fixed offset in minutes (parse), never a tz database lookup.
++# Numbers are integers in Zepa, so there is no sub-second field here.
++
++export fn datetime_now():
++    return now()
++
++export fn datetime_utc_now():
++    return utc_now()
++
++export fn datetime_is_leap(year):
++    if year % 400 == 0:
++        return true
++    if year % 100 == 0:
++        return false
++    return year % 4 == 0
++
++export fn datetime_days_in_month(year, month):
++    if month == 2:
++        if datetime_is_leap(year):
++            return 29
++        return 28
++    if month == 4 or month == 6 or month == 9 or month == 11:
++        return 30
++    return 31
++
++fn datetime_floor_div(a, b):
++    let q = a / b
++    if a % b != 0 and (a < 0) != (b < 0):
++        q = q - 1
++    return q
++
++# Days since 1970-01-01 for a civil date (proleptic Gregorian).
++fn datetime_days_from_civil(year, month, day):
++    let y = year
++    if month <= 2:
++        y = y - 1
++    let era = datetime_floor_div(y, 400)
++    let yoe = y - era * 400
++    let mp = month
++    if month > 2:
++        mp = month - 3
++    else:
++        mp = month + 9
++    let doy = (153 * mp + 2) / 5 + day - 1
++    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
++    return era * 146097 + doe - 719468
++
++export fn datetime_to_unix(year, month, day, hour, minute, second):
++    if month < 1 or month > 12:
++        raise "datetime: month out of range"
++    if day < 1 or day > datetime_days_in_month(year, month):
++        raise "datetime: day out of range"
++    if hour < 0 or hour > 23 or minute < 0 or minute > 59 or second < 0 or second > 59:
++        raise "datetime: time out of range"
++    let days = datetime_days_from_civil(year, month, day)
++    return days * 86400 + hour * 3600 + minute * 60 + second
++
++# Unix seconds -> UTC parts map. weekday: 0=Sunday .. 6=Saturday.
++export fn datetime_from_unix(seconds):
++    let days = datetime_floor_div(seconds, 86400)
++    let rest = seconds - days * 86400
++    let z = days + 719468
++    let era = datetime_floor_div(z, 146097)
++    let doe = z - era * 146097
++    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
++    let year = yoe + era * 400
++    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
++    let mp = (5 * doy + 2) / 153
++    let day = doy - (153 * mp + 2) / 5 + 1
++    let month = mp + 3
++    if mp >= 10:
++        month = mp - 9
++    if month <= 2:
++        year = year + 1
++    let weekday = (days + 4) % 7
++    if weekday < 0:
++        weekday = weekday + 7
++    return {"year": year, "month": month, "day": day, "hour": rest / 3600, "minute": (rest % 3600) / 60, "second": rest % 60, "weekday": weekday}
++
++fn datetime_pad(value, width):
++    let text = str(value)
++    while len(text) < width:
++        text = "0" + text
++    return text
++
++# "2026-12-26T17:45:00Z"
++export fn datetime_format_iso(seconds):
++    let p = datetime_from_unix(seconds)
++    return datetime_pad(p["year"], 4) + "-" + datetime_pad(p["month"], 2) + "-" + datetime_pad(p["day"], 2) + "T" + datetime_pad(p["hour"], 2) + ":" + datetime_pad(p["minute"], 2) + ":" + datetime_pad(p["second"], 2) + "Z"
++
++fn datetime_digits(text, start, count):
++    if start + count > len(text):
++        raise "datetime: invalid ISO-8601 text: " + text
++    let value = 0
++    let index = 0
++    while index < count:
++        let digit = codepoints(substring(text, start + index, start + index + 1))[0]
++        if digit < 48 or digit > 57:
++            raise "datetime: invalid ISO-8601 text: " + text
++        value = value * 10 + digit - 48
++        index = index + 1
++    return value
++
++# Parse "YYYY-MM-DD", optionally "THH:MM:SS" and "Z" or "+HH:MM"/"-HH:MM".
++# Anything else raises; fractional seconds are not accepted in v1.
++export fn datetime_parse_iso(text):
++    if len(text) < 10 or substring(text, 4, 5) != "-" or substring(text, 7, 8) != "-":
++        raise "datetime: invalid ISO-8601 text: " + text
++    let year = datetime_digits(text, 0, 4)
++    let month = datetime_digits(text, 5, 2)
++    let day = datetime_digits(text, 8, 2)
++    let hour = 0
++    let minute = 0
++    let second = 0
++    let offset_seconds = 0
++    if len(text) > 10:
++        if substring(text, 10, 11) != "T" or len(text) < 19:
++            raise "datetime: invalid ISO-8601 text: " + text
++        hour = datetime_digits(text, 11, 2)
++        minute = datetime_digits(text, 14, 2)
++        second = datetime_digits(text, 17, 2)
++        if len(text) > 19:
++            let zone = substring(text, 19, len(text))
++            if zone == "Z":
++                offset_seconds = 0
++            else:
++                if len(zone) != 6 or substring(zone, 3, 4) != ":":
++                    raise "datetime: invalid ISO-8601 zone: " + text
++                let sign = 1
++                if starts_with(zone, "-"):
++                    sign = -1
++                else:
++                    if not starts_with(zone, "+"):
++                        raise "datetime: invalid ISO-8601 zone: " + text
++                let oh = datetime_digits(zone, 1, 2)
++                let om = datetime_digits(zone, 4, 2)
++                if oh > 23 or om > 59:
++                    raise "datetime: zone offset out of range"
++                offset_seconds = sign * (oh * 3600 + om * 60)
++    return datetime_to_unix(year, month, day, hour, minute, second) - offset_seconds
++
++export fn datetime_add_seconds(seconds, delta):
++    return seconds + delta
++
++export fn datetime_add_days(seconds, days):
++    return seconds + days * 86400
++
++# Signed difference end - start, in seconds.
++export fn datetime_diff_seconds(start, end):
++    return end - start
++
++export fn datetime_duration_parts(milliseconds):
++    return duration_parts(milliseconds)
+diff --git a/packages/datetime/tests/main_test.zp b/packages/datetime/tests/main_test.zp
+new file mode 100644
+index 0000000..3aa6299
+--- /dev/null
++++ b/packages/datetime/tests/main_test.zp
+@@ -0,0 +1,42 @@
++import "src/main"
++
++let epoch = datetime_from_unix(0)
++assert(epoch["year"] == 1970 and epoch["month"] == 1 and epoch["day"] == 1, "epoch date")
++assert(epoch["weekday"] == 4, "epoch was Thursday")
++assert(datetime_format_iso(0) == "1970-01-01T00:00:00Z", "epoch iso")
++assert(datetime_format_iso(1700000000) == "2023-11-14T22:13:20Z", "known timestamp iso")
++assert(datetime_to_unix(2023, 11, 14, 22, 13, 20) == 1700000000, "to unix round-trip")
++assert(datetime_parse_iso("2023-11-14T22:13:20Z") == 1700000000, "parse iso Z")
++assert(datetime_parse_iso("2023-11-15T04:43:20+06:30") == 1700000000, "parse iso +06:30 offset")
++assert(datetime_parse_iso("2023-11-14") == 1699920000, "parse date only")
++assert(datetime_parse_iso(datetime_format_iso(1700000000)) == 1700000000, "format/parse round-trip")
++
++assert(datetime_is_leap(2024) == true, "2024 leap")
++assert(datetime_is_leap(2100) == false, "2100 not leap")
++assert(datetime_is_leap(2000) == true, "2000 leap")
++assert(datetime_days_in_month(2024, 2) == 29, "feb leap days")
++assert(datetime_format_iso(datetime_parse_iso("2024-02-29T12:00:00Z")) == "2024-02-29T12:00:00Z", "leap day round-trip")
++assert(datetime_format_iso(datetime_add_days(0, 1)) == "1970-01-02T00:00:00Z", "add days")
++assert(datetime_diff_seconds(100, 250) == 150, "diff seconds")
++assert(datetime_duration_parts(90061000)["days"] == 1, "duration parts days")
++assert(datetime_now() > 1700000000, "now is after 2023")
++
++fn bad_day():
++    return datetime_to_unix(2023, 2, 29, 0, 0, 0)
++let caught = ""
++try:
++    bad_day()
++except error:
++    caught = str(error)
++assert(contains(caught, "day out of range"), "feb 29 non-leap raises")
++
++fn bad_iso():
++    return datetime_parse_iso("14/11/2023")
++caught = ""
++try:
++    bad_iso()
++except error:
++    caught = str(error)
++assert(contains(caught, "invalid ISO-8601"), "bad iso raises")
++
++say "datetime package: all tests passed"
+diff --git a/packages/datetime/zepa.toml b/packages/datetime/zepa.toml
+new file mode 100644
+index 0000000..6e76fca
+--- /dev/null
++++ b/packages/datetime/zepa.toml
+@@ -0,0 +1,12 @@
++[package]
++name = "datetime"
++version = "0.1.0"
++main = "src/main.zp"
++description = "UTC date/time: ISO-8601 parse/format, civil parts, add/diff, durations."
++license = "MIT"
++repository = "https://github.com/ZepaLang-Dev/zepa-packages"
++authors = ["ZepaLang-Dev"]
++
++[dependencies]
++
++[permissions]
+diff --git a/packages/env/0.1.0/env-0.1.0.pkg b/packages/env/0.1.0/env-0.1.0.pkg
+new file mode 100644
+index 0000000000000000000000000000000000000000..f3fee5e5b8c00b0f3b5776df8d06011ce06c074f
+GIT binary patch
+literal 20480
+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
+M8dz%JKdOO$1C5w9=l}o!
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/env/0.1.0/metadata.json b/packages/env/0.1.0/metadata.json
+new file mode 100644
+index 0000000..e9a55f1
+--- /dev/null
++++ b/packages/env/0.1.0/metadata.json
+@@ -0,0 +1,55 @@
++{
++  "artifact": "env-0.1.0.pkg",
++  "checksum": "11fabdf04d615a9fb8066efc3e6045329a4e2faf8bdf62ed73db8c0bea0ecf96",
++  "dependencies": {},
++  "description": "Typed environment config: require, int/bool/list getters, .env text parse.",
++  "files": [
++    {
++      "path": "LICENSE",
++      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
++      "size": 1082
++    },
++    {
++      "path": "README.md",
++      "sha256": "dbedb909fe4ab581e2339f5d473d61e3e41e66938486f69492682ce0c52e79e9",
++      "size": 903
++    },
++    {
++      "path": "README_MM.md",
++      "sha256": "5466c4795c652235e6f5443364f64fcd6b82a99fc788367fc0f7f238ebf4cb6c",
++      "size": 1167
++    },
++    {
++      "path": "src/main.zp",
++      "sha256": "e2b79fdf082aa40ca8d11ce4ca307c5910281d10e4e910e79b98c61d267be62f",
++      "size": 4010
++    },
++    {
++      "path": "tests/main_test.zp",
++      "sha256": "5885b647909a81b95a8025b258018983ef1acf4938b4be510f709b42b742c5ec",
++      "size": 2137
++    },
++    {
++      "path": "zepa.toml",
++      "sha256": "c24bed3c413260e9db386e70feb772ffb66523776b3ea65fe2e43a209a79dac1",
++      "size": 307
++    }
++  ],
++  "format": "ustar-tar-v1",
++  "keywords": [
++    "env",
++    "config"
++  ],
++  "kind": "library",
++  "license": "MIT",
++  "name": "env",
++  "official": true,
++  "permissions": [
++    "env"
++  ],
++  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
++  "source": "https://zepalang-dev.github.io/zepa-packages/packages/env/0.1.0/env-0.1.0.pkg",
++  "version": "0.1.0",
++  "yanked": false,
++  "zepa": ">=2.13.0"
++}
+diff --git a/packages/env/LICENSE b/packages/env/LICENSE
+new file mode 100644
+index 0000000..15c415d
+--- /dev/null
++++ b/packages/env/LICENSE
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2026 ZepaLang-Dev contributors
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/packages/env/README.md b/packages/env/README.md
+new file mode 100644
+index 0000000..74ba69a
+--- /dev/null
++++ b/packages/env/README.md
+@@ -0,0 +1,25 @@
++# env
++
++Typed environment config over the `env_get`/`has_env` builtins.
++Official package, version 0.1.0, MIT. Permission: `env`.
++
++```zepa
++import "env"
++
++let port = env_int("PORT", 8080)
++let debug = env_bool("DEBUG", false)
++let token = env_require("API_TOKEN")
++```
++
++Exports (`env_` prefix): `env_has`, `env_get_or`, `env_require`
++(raises naming the variable), `env_require_all`, `env_int`,
++`env_bool` (`true/1/yes/on`, `false/0/no/off`), `env_list`,
++pure parsers `env_parse_int/bool/list`, and `env_parse_dotenv(text)`
++(.env text to map; this package reads no file itself, so it needs
++no filesystem permission).
++
++Missing and empty both count as unset. Secrets come from the
++environment or a secret store — never commit them, never log values.
++The manifest declares `env = ["ZEPA_ENV"]` to surface the env
++capability at `zepa add` time; list the variables your own project
++reads in your project manifest.
+diff --git a/packages/env/README_MM.md b/packages/env/README_MM.md
+new file mode 100644
+index 0000000..4172ce4
+--- /dev/null
++++ b/packages/env/README_MM.md
+@@ -0,0 +1,23 @@
++# env
++
++`env_get`/`has_env` builtin ပေါ်က typed environment config။
++Official package, version 0.1.0, MIT. Permission: `env`။
++
++```zepa
++import "env"
++
++let port = env_int("PORT", 8080)
++let debug = env_bool("DEBUG", false)
++let token = env_require("API_TOKEN")
++```
++
++Export များ (`env_` prefix): `env_has`, `env_get_or`, `env_require`
++(မရှိရင် variable နာမည်ပါ error), `env_require_all`, `env_int`,
++`env_bool`, `env_list`, pure parser `env_parse_int/bool/list` နှင့်
++`env_parse_dotenv(text)` (.env စာသားမှ map; file ကိုယ်တိုင် မဖတ်ပါ)။
++
++မရှိတာရော အလွတ်ရော unset လို့ သတ်မှတ်သည်။ Secret ကို environment/
++secret store ကယူပါ — commit မလုပ်ပါနှင့်၊ value ကို log မထုတ်ပါနှင့်။
++Manifest တွင် `env = ["ZEPA_ENV"]` က `zepa add` တွင် env capability
++ပြရန် ဖြစ်သည်; ကိုယ့် project ဖတ်မည့် variable များကို project
++manifest တွင် ရေးပါ။
+diff --git a/packages/env/src/main.zp b/packages/env/src/main.zp
+new file mode 100644
+index 0000000..ab78b31
+--- /dev/null
++++ b/packages/env/src/main.zp
+@@ -0,0 +1,116 @@
++# env 0.1.0 - typed environment config over env_get/has_env builtins.
++# Flat namespace: exports carry env_ prefix. Permission: env.
++# Secrets come from the environment/secret store; never commit them,
++# never log values returned here. Missing and empty are both "unset"
++# for require/typed getters, so a blank CI variable cannot pass as config.
++
++export fn env_has(name):
++    return has_env(name) and env_get(name, "") != ""
++
++export fn env_get_or(name, fallback):
++    let value = env_get(name, "")
++    if value == "":
++        return fallback
++    return value
++
++export fn env_require(name):
++    let value = env_get(name, "")
++    if value == "":
++        raise "env: required variable is not set: " + name
++    return value
++
++# Returns a map name -> value, or raises naming every missing variable
++# (names only, never values).
++export fn env_require_all(names):
++    let values = {}
++    let missing = []
++    for name in names:
++        let value = env_get(name, "")
++        if value == "":
++            missing = append(missing, name)
++        else:
++            values[name] = value
++    if len(missing) > 0:
++        raise "env: required variables are not set: " + join(missing, ", ")
++    return values
++
++# Pure parsers (also used by the typed getters, testable without env).
++export fn env_parse_int(text, fallback):
++    let value = trim(text)
++    if value == "":
++        return fallback
++    let digits = codepoints(value)
++    let start = 0
++    let sign = 1
++    if digits[0] == 45:
++        sign = -1
++        start = 1
++    if start >= len(digits):
++        return fallback
++    let result = 0
++    let index = start
++    while index < len(digits):
++        let digit = digits[index]
++        if digit < 48 or digit > 57:
++            return fallback
++        result = result * 10 + digit - 48
++        index = index + 1
++    return sign * result
++
++export fn env_parse_bool(text, fallback):
++    let value = lower(trim(text))
++    if value == "true" or value == "1" or value == "yes" or value == "on":
++        return true
++    if value == "false" or value == "0" or value == "no" or value == "off":
++        return false
++    return fallback
++
++export fn env_parse_list(text, separator):
++    if trim(text) == "":
++        return []
++    let items = []
++    for part in split(text, separator):
++        let item = trim(part)
++        if item != "":
++            items = append(items, item)
++    return items
++
++export fn env_int(name, fallback):
++    return env_parse_int(env_get(name, ""), fallback)
++
++export fn env_bool(name, fallback):
++    return env_parse_bool(env_get(name, ""), fallback)
++
++export fn env_list(name, separator):
++    return env_parse_list(env_get(name, ""), separator)
++
++fn env_unquote(value):
++    if len(value) >= 2 and starts_with(value, "\"") and ends_with(value, "\""):
++        return substring(value, 1, len(value) - 1)
++    if len(value) >= 2 and starts_with(value, "'") and ends_with(value, "'"):
++        return substring(value, 1, len(value) - 1)
++    return value
++
++# Parse .env file TEXT into a map. Pure: this package never reads a
++# file itself (no filesystem permission). Blank lines and # comments
++# are skipped, an optional "export " prefix is accepted, values may be
++# single/double quoted. A line without "=" raises. Later keys win.
++# No variable expansion, no inline-comment stripping (a # inside an
++# unquoted value is data) - keep secrets out of committed .env files.
++export fn env_parse_dotenv(text):
++    let values = {}
++    for raw_line in split(text, "\n"):
++        let line = trim(raw_line)
++        if line == "" or starts_with(line, "#"):
++            continue
++        if starts_with(line, "export "):
++            line = trim(substring(line, 7, len(line)))
++        let parts = split(line, "=")
++        if len(parts) < 2:
++            raise "env: dotenv line has no = : " + line
++        let key = trim(parts[0])
++        if key == "":
++            raise "env: dotenv line has an empty key"
++        let value = trim(substring(line, len(parts[0]) + 1, len(line)))
++        values[key] = env_unquote(value)
++    return values
+diff --git a/packages/env/tests/main_test.zp b/packages/env/tests/main_test.zp
+new file mode 100644
+index 0000000..007db52
+--- /dev/null
++++ b/packages/env/tests/main_test.zp
+@@ -0,0 +1,48 @@
++import "src/main"
++
++# Missing variable: fallback, not a crash (name chosen to not exist).
++assert(env_get_or("ZEPA_ENV_PACKAGE_TEST_MISSING_XYZ", "def") == "def", "missing fallback")
++assert(env_has("ZEPA_ENV_PACKAGE_TEST_MISSING_XYZ") == false, "missing has")
++assert(env_int("ZEPA_ENV_PACKAGE_TEST_MISSING_XYZ", 42) == 42, "missing int fallback")
++assert(env_bool("ZEPA_ENV_PACKAGE_TEST_MISSING_XYZ", true) == true, "missing bool fallback")
++assert(len(env_list("ZEPA_ENV_PACKAGE_TEST_MISSING_XYZ", ",")) == 0, "missing list empty")
++
++fn require_missing():
++    return env_require("ZEPA_ENV_PACKAGE_TEST_MISSING_XYZ")
++let caught = ""
++try:
++    require_missing()
++except error:
++    caught = str(error)
++assert(contains(caught, "ZEPA_ENV_PACKAGE_TEST_MISSING_XYZ"), "require names the variable")
++
++# When the harness sets it, the real read path is exercised too.
++if env_has("ZEPA_ENV_PACKAGE_TEST"):
++    assert(env_require("ZEPA_ENV_PACKAGE_TEST") != "", "set variable reads")
++
++assert(env_parse_int(" -17 ", 0) == -17, "parse int negative")
++assert(env_parse_int("12x", 7) == 7, "parse int invalid fallback")
++assert(env_parse_int("", 7) == 7, "parse int empty fallback")
++assert(env_parse_bool("YES", false) == true, "parse bool yes")
++assert(env_parse_bool("off", true) == false, "parse bool off")
++assert(env_parse_bool("maybe", true) == true, "parse bool invalid fallback")
++let items = env_parse_list(" a, b ,,c ", ",")
++assert(len(items) == 3 and items[1] == "b", "parse list trims and drops empty")
++
++let parsed = env_parse_dotenv("# comment\nAPP_NAME=zepa\nexport PORT=8080\nQUOTED=\"hello world\"\nSINGLE='x=y'\nEMPTY=\n")
++assert(parsed["APP_NAME"] == "zepa", "dotenv plain")
++assert(parsed["PORT"] == "8080", "dotenv export prefix")
++assert(parsed["QUOTED"] == "hello world", "dotenv double quotes")
++assert(parsed["SINGLE"] == "x=y", "dotenv single quotes keep =")
++assert(parsed["EMPTY"] == "", "dotenv empty value")
++
++fn bad_dotenv():
++    return env_parse_dotenv("NO_EQUALS_HERE")
++caught = ""
++try:
++    bad_dotenv()
++except error:
++    caught = str(error)
++assert(contains(caught, "no ="), "dotenv bad line raises")
++
++say "env package: all tests passed"
+diff --git a/packages/env/zepa.toml b/packages/env/zepa.toml
+new file mode 100644
+index 0000000..ec5ca44
+--- /dev/null
++++ b/packages/env/zepa.toml
+@@ -0,0 +1,13 @@
++[package]
++name = "env"
++version = "0.1.0"
++main = "src/main.zp"
++description = "Typed environment config: require, int/bool/list getters, .env text parse."
++license = "MIT"
++repository = "https://github.com/ZepaLang-Dev/zepa-packages"
++authors = ["ZepaLang-Dev"]
++
++[dependencies]
++
++[permissions]
++env = ["ZEPA_ENV"]
+diff --git a/packages/http/0.1.0/http-0.1.0.pkg b/packages/http/0.1.0/http-0.1.0.pkg
+new file mode 100644
+index 0000000000000000000000000000000000000000..7dfa3c5171de10a98e3ca4cd7578ce73126b62c0
+GIT binary patch
+literal 20480
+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
+V1abs&1abs&1abs&1itGC{2Q$Y$g%(c
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/http/0.1.0/metadata.json b/packages/http/0.1.0/metadata.json
+new file mode 100644
+index 0000000..59d6e8a
+--- /dev/null
++++ b/packages/http/0.1.0/metadata.json
+@@ -0,0 +1,56 @@
++{
++  "artifact": "http-0.1.0.pkg",
++  "checksum": "448262ab85e304d49e6dca12f9a9fa0c6732fdf99bf7279d8e104df163e36fec",
++  "dependencies": {},
++  "description": "HTTP client helpers over http_request: get/post/JSON, query strings.",
++  "files": [
++    {
++      "path": "LICENSE",
++      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
++      "size": 1082
++    },
++    {
++      "path": "README.md",
++      "sha256": "6098f628eec135f20003f5e6758bdad00ece30bf913af70a5221bc3aff36bfed",
++      "size": 892
++    },
++    {
++      "path": "README_MM.md",
++      "sha256": "71bd22f88b6fc233974fc6d33fd9e5412b370e236d7bbd43eb2f4a2abf124d16",
++      "size": 826
++    },
++    {
++      "path": "src/main.zp",
++      "sha256": "5c0b3b94ea4127fe4cea37ecc30471dbaf4a9b8687fe3eaba4485d3da2559671",
++      "size": 2371
++    },
++    {
++      "path": "tests/main_test.zp",
++      "sha256": "5eaa8b7407e6c5d616a6ac3af37d0cb40753af17e41539079f9fd5c005d57c99",
++      "size": 1412
++    },
++    {
++      "path": "zepa.toml",
++      "sha256": "256062208995931795616aecc86836303fdeb6182ad0750d5946fdbdf67b637d",
++      "size": 298
++    }
++  ],
++  "format": "ustar-tar-v1",
++  "keywords": [
++    "http",
++    "client",
++    "network"
++  ],
++  "kind": "library",
++  "license": "MIT",
++  "name": "http",
++  "official": true,
++  "permissions": [
++    "network"
++  ],
++  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
++  "source": "https://zepalang-dev.github.io/zepa-packages/packages/http/0.1.0/http-0.1.0.pkg",
++  "version": "0.1.0",
++  "yanked": false,
++  "zepa": ">=2.13.0"
++}
+diff --git a/packages/http/LICENSE b/packages/http/LICENSE
+new file mode 100644
+index 0000000..15c415d
+--- /dev/null
++++ b/packages/http/LICENSE
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2026 ZepaLang-Dev contributors
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/packages/http/README.md b/packages/http/README.md
+new file mode 100644
+index 0000000..62f4b23
+--- /dev/null
++++ b/packages/http/README.md
+@@ -0,0 +1,23 @@
++# http
++
++HTTP client helpers over the `http_request` builtin. Official
++package, version 0.1.0, MIT. Permission: `network`. Core limits
++apply (timeouts, response size, http/https only, redirects not
++followed). Custom headers are not supported by the core builtin
++in v1, so this package does not offer them.
++
++```zepa
++import "http"
++
++let response = http_client_get("https://example.com")
++say response["status"]
++let data = http_client_get_json("https://example.com/api")
++let url = http_with_query("https://example.com/search", {"q": "zepa lang"})
++```
++
++Exports: `http_client_request` (method checked), `http_client_get`,
++`http_client_post`, `http_client_post_json`, `http_client_get_json`
++(raises with status only on failure), `http_is_success`,
++`http_query_string` (sorted, percent-encoded), `http_with_query`.
++Response map: `{"status", "success", "body"}` where success means
++200 <= status < 400.
+diff --git a/packages/http/README_MM.md b/packages/http/README_MM.md
+new file mode 100644
+index 0000000..19dce65
+--- /dev/null
++++ b/packages/http/README_MM.md
+@@ -0,0 +1,20 @@
++# http
++
++`http_request` builtin ပေါ်က HTTP client helper များ။ Official
++package, version 0.1.0, MIT. Permission: `network`။ Core limit
++များ သက်ရောက်သည် (timeout, response size, http/https သာ,
++redirect မလိုက်)။ Custom header ကို core builtin v1 တွင်
++မရသေးသဖြင့် ဒီ package ကလည်း မပေးပါ။
++
++```zepa
++import "http"
++
++let response = http_client_get("https://example.com")
++say response["status"]
++let data = http_client_get_json("https://example.com/api")
++```
++
++Export များ: `http_client_request`, `http_client_get`,
++`http_client_post`, `http_client_post_json`, `http_client_get_json`,
++`http_is_success`, `http_query_string`, `http_with_query`။
++Response map: `{"status", "success", "body"}`။
+diff --git a/packages/http/src/main.zp b/packages/http/src/main.zp
+new file mode 100644
+index 0000000..d25edc8
+--- /dev/null
++++ b/packages/http/src/main.zp
+@@ -0,0 +1,61 @@
++# http 0.1.0 - client helpers over the http_request builtin.
++# Flat namespace: exports carry http_client_/http_ prefix and never
++# shadow builtin names (http_get/http_request stay the core builtins).
++# Permission: network. Core limits apply (timeouts, response size,
++# http/https only, redirects not followed by the builtin).
++# Custom headers are NOT supported by the core builtin in v1, so this
++# package does not pretend to offer them.
++
++fn http_check_url(url):
++    if not starts_with(url, "http://") and not starts_with(url, "https://"):
++        raise "http: url must start with http:// or https://"
++
++fn http_check_method(method):
++    if method != "GET" and method != "POST" and method != "PUT" and method != "PATCH" and method != "DELETE" and method != "HEAD":
++        raise "http: unsupported method: " + method
++
++# Raw response map from the builtin: {"status", "success", "body"}.
++# success means 200 <= status < 400. Network errors raise.
++export fn http_client_request(method, url, body):
++    http_check_method(method)
++    http_check_url(url)
++    return http_request(method, url, body)
++
++export fn http_client_get(url):
++    http_check_url(url)
++    return http_request("GET", url)
++
++export fn http_client_post(url, body):
++    http_check_url(url)
++    return http_request("POST", url, body)
++
++# POST a value as JSON; returns the raw response map.
++export fn http_client_post_json(url, value):
++    http_check_url(url)
++    return http_request("POST", url, json(value))
++
++# GET and decode a JSON body. Raises on non-success status or bad JSON;
++# the error carries the status only, never the response body.
++export fn http_client_get_json(url):
++    let response = http_client_get(url)
++    if not response["success"]:
++        raise "http: GET failed with status " + str(response["status"])
++    return from_json(response["body"])
++
++export fn http_is_success(status):
++    return status >= 200 and status < 400
++
++# Map -> "a=1&b=two%20words" with sorted keys, percent-encoded.
++export fn http_query_string(params):
++    let pairs = []
++    for key in keys(params):
++        pairs = append(pairs, url_encode(key) + "=" + url_encode(str(params[key])))
++    return join(pairs, "&")
++
++export fn http_with_query(url, params):
++    let query = http_query_string(params)
++    if query == "":
++        return url
++    if contains(url, "?"):
++        return url + "&" + query
++    return url + "?" + query
+diff --git a/packages/http/tests/main_test.zp b/packages/http/tests/main_test.zp
+new file mode 100644
+index 0000000..3ea0db7
+--- /dev/null
++++ b/packages/http/tests/main_test.zp
+@@ -0,0 +1,35 @@
++import "src/main"
++
++# Offline tests only: no real network in package CI. The request
++# functions are exercised through their validation errors, which
++# raise before any network access happens.
++assert(http_is_success(200) == true, "200 success")
++assert(http_is_success(302) == true, "302 success per builtin")
++assert(http_is_success(404) == false, "404 not success")
++assert(http_is_success(500) == false, "500 not success")
++
++assert(http_query_string({"b": "two words", "a": "1"}) == "a=1&b=two%20words", "query sorted and encoded")
++assert(http_query_string({}) == "", "query empty")
++assert(http_with_query("https://example.com/p", {"q": "x"}) == "https://example.com/p?q=x", "with query")
++assert(http_with_query("https://example.com/p?a=1", {"q": "x"}) == "https://example.com/p?a=1&q=x", "with query appends")
++assert(http_with_query("https://example.com/p", {}) == "https://example.com/p", "with empty query unchanged")
++
++fn bad_url():
++    return http_client_get("ftp://example.com/file")
++let caught = ""
++try:
++    bad_url()
++except error:
++    caught = str(error)
++assert(contains(caught, "http://"), "non-http url raises before network")
++
++fn bad_method():
++    return http_client_request("FETCH", "https://example.com", "")
++caught = ""
++try:
++    bad_method()
++except error:
++    caught = str(error)
++assert(contains(caught, "unsupported method"), "bad method raises before network")
++
++say "http package: all tests passed"
+diff --git a/packages/http/zepa.toml b/packages/http/zepa.toml
+new file mode 100644
+index 0000000..3ee8080
+--- /dev/null
++++ b/packages/http/zepa.toml
+@@ -0,0 +1,13 @@
++[package]
++name = "http"
++version = "0.1.0"
++main = "src/main.zp"
++description = "HTTP client helpers over http_request: get/post/JSON, query strings."
++license = "MIT"
++repository = "https://github.com/ZepaLang-Dev/zepa-packages"
++authors = ["ZepaLang-Dev"]
++
++[dependencies]
++
++[permissions]
++network = true
+diff --git a/packages/markdown/0.1.0/markdown-0.1.0.pkg b/packages/markdown/0.1.0/markdown-0.1.0.pkg
+new file mode 100644
+index 0000000000000000000000000000000000000000..3f67d5f071dd57d81f3c2b7fbe8a508255e2222b
+GIT binary patch
+literal 51200
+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
+Kf&+iB9Qc2!IT-8!
+
+literal 0
+HcmV?d00001
+
+diff --git a/packages/markdown/0.1.0/metadata.json b/packages/markdown/0.1.0/metadata.json
+new file mode 100644
+index 0000000..79af91b
+--- /dev/null
++++ b/packages/markdown/0.1.0/metadata.json
+@@ -0,0 +1,54 @@
++{
++  "artifact": "markdown-0.1.0.pkg",
++  "checksum": "20576ef8e1eaac77f5f49d7ee65633fb536a29f50ae59225cd7e1d4d1ab359fd",
++  "dependencies": {},
++  "description": "Markdown builders with escaping, headings/links extraction, safe HTML subset render.",
++  "files": [
++    {
++      "path": "LICENSE",
++      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
++      "size": 1082
++    },
++    {
++      "path": "README.md",
++      "sha256": "0b2d51a63343d835aa66315e3d69b78a07942849481a18302738fb66191c4d92",
++      "size": 1628
++    },
++    {
++      "path": "README_MM.md",
++      "sha256": "5bc99870726cee1d80b33d7c44a9db1892eb34187ecf8068760bc83156af2dc0",
++      "size": 2200
++    },
++    {
++      "path": "src/main.zp",
++      "sha256": "ff9d5eb5ea6ff8c783991a71b14c7a2f96b941d192d54caff61e3fe735622de9",
++      "size": 26898
++    },
++    {
++      "path": "tests/main_test.zp",
++      "sha256": "444fa2b32c48c8519d9a0c0a4f0e2c92d53f58fe5bd47e4fb4380a98838103dd",
++      "size": 6107
++    },
++    {
++      "path": "zepa.toml",
++      "sha256": "b9dae27e7b067a54ad3c1444cf3b3bf0e8fcd95d47eaf49337bd08a9b2736862",
++      "size": 303
++    }
++  ],
++  "format": "ustar-tar-v1",
++  "keywords": [
++    "markdown",
++    "html",
++    "text"
++  ],
++  "kind": "library",
++  "license": "MIT",
++  "name": "markdown",
++  "official": true,
++  "permissions": [],
++  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
++  "source": "https://zepalang-dev.github.io/zepa-packages/packages/markdown/0.1.0/markdown-0.1.0.pkg",
++  "version": "0.1.0",
++  "yanked": false,
++  "zepa": ">=2.13.0"
++}
+diff --git a/packages/markdown/LICENSE b/packages/markdown/LICENSE
+new file mode 100644
+index 0000000..15c415d
+--- /dev/null
++++ b/packages/markdown/LICENSE
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2026 ZepaLang-Dev contributors
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/packages/markdown/README.md b/packages/markdown/README.md
+new file mode 100644
+index 0000000..2521e85
+--- /dev/null
++++ b/packages/markdown/README.md
+@@ -0,0 +1,42 @@
++# markdown
++
++Markdown builders, extraction, and a safe HTML renderer.
++Official package, version 0.1.0, MIT, no permissions: text in,
++text out — callers read/write files themselves, so no filesystem
++grant is needed.
++
++Builder inputs are **plain text** and are escaped, so user content
++cannot inject markup. `markdown_to_html` escapes raw HTML in the
++source and only links `http`/`https`/`mailto`/relative URLs;
++`javascript:`, `data:` and other schemes render as plain text.
++
++```zepa
++import "markdown"
++
++let doc = markdown_document([
++    markdown_heading(1, "Release notes"),
++    markdown_list(["fast", "safe *by default*"]),
++    markdown_link("Zepa", "https://example.com"),
++])
++say doc
++say markdown_to_html(doc)
++say markdown_headings(doc)[0]["text"]
++```
++
++Exports (`markdown_` prefix):
++
++- Escape: `markdown_escape`, `markdown_escape_html`
++- Build: `markdown_heading` (1–6), `markdown_link`,
++  `markdown_image` (unsafe URL schemes raise), `markdown_bold`,
++  `markdown_italic`, `markdown_code`, `markdown_code_block`
++  (fence grows past backticks in the code), `markdown_list`,
++  `markdown_ordered_list`, `markdown_checklist`
++  (`{"text": ..., "done": true}` items), `markdown_quote`,
++  `markdown_hr`, `markdown_table`, `markdown_document`
++- Read: `markdown_headings` (ATX, fenced code skipped),
++  `markdown_links` (links + images, code skipped)
++- Render: `markdown_to_html` — documented subset only: ATX
++  headings, paragraphs, lists (incl. checklists), blockquotes,
++  fenced code, rules; inline code/bold/italic/strikethrough/
++  links/images. Tables, setext headings, reference links and
++  nested lists are not rendered in v1.
+diff --git a/packages/markdown/README_MM.md b/packages/markdown/README_MM.md
+new file mode 100644
+index 0000000..6278ce9
+--- /dev/null
++++ b/packages/markdown/README_MM.md
+@@ -0,0 +1,43 @@
++# markdown
++
++Markdown builder, extraction နှင့် safe HTML renderer။
++Official package, version 0.1.0, MIT, permission မလိုပါ:
++စာသားဝင်၊ စာသားထွက် — file ကို caller ကိုယ်တိုင် ဖတ်/ရေးရသဖြင့်
++filesystem grant မလိုပါ။
++
++Builder input များသည် **plain text** ဖြစ်ပြီး escape လုပ်ပေးသဖြင့်
++user content က markup ထိုးထည့်လို့ မရပါ။ `markdown_to_html` က
++source ထဲက raw HTML ကို escape လုပ်ပြီး `http`/`https`/`mailto`/
++relative URL များကိုသာ link လုပ်သည်; `javascript:`, `data:`
++စသည့် scheme များသည် plain text အဖြစ်သာ ထွက်သည်။
++
++```zepa
++import "markdown"
++
++let doc = markdown_document([
++    markdown_heading(1, "Release notes"),
++    markdown_list(["fast", "safe *by default*"]),
++    markdown_link("Zepa", "https://example.com"),
++])
++say doc
++say markdown_to_html(doc)
++say markdown_headings(doc)[0]["text"]
++```
++
++Export များ (`markdown_` prefix):
++
++- Escape: `markdown_escape`, `markdown_escape_html`
++- Build: `markdown_heading` (1–6), `markdown_link`,
++  `markdown_image` (unsafe URL scheme ဆိုလျှင် raise),
++  `markdown_bold`, `markdown_italic`, `markdown_code`,
++  `markdown_code_block` (code ထဲက backtick ထက် fence ရှည်သည်),
++  `markdown_list`, `markdown_ordered_list`, `markdown_checklist`
++  (`{"text": ..., "done": true}` item များ), `markdown_quote`,
++  `markdown_hr`, `markdown_table`, `markdown_document`
++- Read: `markdown_headings` (ATX, fenced code ကျော်သည်),
++  `markdown_links` (link + image, code ကျော်သည်)
++- Render: `markdown_to_html` — သတ်မှတ်ထားသော subset သာ:
++  ATX heading, paragraph, list (checklist အပါအဝင်), blockquote,
++  fenced code, rule; inline code/bold/italic/strikethrough/
++  link/image။ Table, setext heading, reference link, nested list
++  တို့ကို v1 တွင် render မလုပ်သေးပါ။
+diff --git a/packages/markdown/src/main.zp b/packages/markdown/src/main.zp
+new file mode 100644
+index 0000000..df3b998
+--- /dev/null
++++ b/packages/markdown/src/main.zp
+@@ -0,0 +1,605 @@
++# markdown 0.1.0 - build Markdown safely and render a documented
++# subset back to HTML. Flat namespace: markdown_ prefix.
++# No permissions and no file access: text in, text out. Callers read
++# or write files themselves, so this package needs no grant.
++#
++# Builder inputs are PLAIN text: they are escaped, so user content
++# cannot inject markup. Only markdown_document takes ready-made
++# Markdown blocks. markdown_to_html escapes raw HTML in the source
++# and only links http/https/mailto/relative URLs, so javascript:,
++# data: and friends render as plain text, never as an href.
++
++fn markdown_coerce(value):
++    if type(value) == "none":
++        return ""
++    if type(value) == "text":
++        return value
++    return str(value)
++
++fn markdown_char(text, index):
++    return substring(text, index, index + 1)
++
++fn markdown_is_digit(ch):
++    if ch == "":
++        return false
++    let code = codepoints(ch)[0]
++    return code >= 48 and code <= 57
++
++fn markdown_find(text, needle, start):
++    let index = start
++    while index + len(needle) <= len(text):
++        if substring(text, index, index + len(needle)) == needle:
++            return index
++        index = index + 1
++    return -1
++
++# ---- escaping -----------------------------------------------------
++
++export fn markdown_escape_html(value):
++    let text = markdown_coerce(value)
++    text = replace(text, "&", "&amp;")
++    text = replace(text, "<", "&lt;")
++    text = replace(text, ">", "&gt;")
++    text = replace(text, "\"", "&quot;")
++    text = replace(text, "'", "&#39;")
++    return text
++
++# Escape the Markdown punctuation that would change meaning in
++# running text: backslash, backtick, emphasis, link brackets,
++# angle brackets (raw HTML / autolinks) and the table pipe.
++export fn markdown_escape(value):
++    let text = markdown_coerce(value)
++    let result = ""
++    let index = 0
++    while index < len(text):
++        let ch = markdown_char(text, index)
++        if contains("\\`*_[]<>|", ch):
++            result = result + "\\" + ch
++        else:
++            result = result + ch
++        index = index + 1
++    return result
++
++# ---- URLs -----------------------------------------------------------
++
++fn markdown_url_is_safe(url):
++    let value = trim(url)
++    if value == "":
++        return false
++    if contains(value, " ") or contains(value, "\t") or contains(value, "\n"):
++        return false
++    if contains(value, "\"") or contains(value, "<") or contains(value, ">"):
++        return false
++    let lowered = lower(value)
++    if starts_with(lowered, "http://") or starts_with(lowered, "https://"):
++        return true
++    if starts_with(lowered, "mailto:"):
++        return true
++    if starts_with(value, "#") or starts_with(value, "/"):
++        return true
++    if starts_with(value, "./") or starts_with(value, "../"):
++        return true
++    # Relative reference: no scheme colon before the first /, ? or #.
++    let index = 0
++    while index < len(value):
++        let ch = markdown_char(value, index)
++        if ch == ":":
++            return false
++        if ch == "/" or ch == "?" or ch == "#":
++            return true
++        index = index + 1
++    return true
++
++fn markdown_check_url(url):
++    let value = trim(markdown_coerce(url))
++    if value == "":
++        raise "markdown: url must not be empty"
++    let lowered = lower(value)
++    if starts_with(lowered, "javascript:") or starts_with(lowered, "data:") or starts_with(lowered, "vbscript:") or starts_with(lowered, "file:"):
++        raise "markdown: unsafe url scheme: " + value
++    if contains(value, " ") or contains(value, "\n") or contains(value, "(") or contains(value, ")"):
++        raise "markdown: url must not contain spaces or parentheses"
++    if not markdown_url_is_safe(value):
++        raise "markdown: unsafe url scheme: " + value
++    return value
++
++# ---- builders (plain text in, escaped Markdown out) -----------------
++
++export fn markdown_heading(level, text):
++    if level < 1 or level > 6:
++        raise "markdown: heading level must be 1 to 6"
++    let hashes = ""
++    let index = 0
++    while index < level:
++        hashes = hashes + "#"
++        index = index + 1
++    let body = trim(replace(markdown_coerce(text), "\n", " "))
++    if body == "":
++        return hashes
++    return hashes + " " + markdown_escape(body)
++
++export fn markdown_link(text, url):
++    return "[" + markdown_escape(text) + "](" + markdown_check_url(url) + ")"
++
++export fn markdown_image(alt, url):
++    return "![" + markdown_escape(alt) + "](" + markdown_check_url(url) + ")"
++
++export fn markdown_bold(text):
++    return "**" + markdown_escape(text) + "**"
++
++export fn markdown_italic(text):
++    return "*" + markdown_escape(text) + "*"
++
++# Inline code. Content is literal (no escaping); a double-backtick
++# fence is used when the content itself contains a backtick.
++export fn markdown_code(text):
++    let body = replace(markdown_coerce(text), "\n", " ")
++    if contains(body, "`"):
++        return "`` " + body + " ``"
++    return "`" + body + "`"
++
++# Fenced code block. The fence grows past the longest backtick run
++# in the code, so code containing ``` cannot break out of the block.
++export fn markdown_code_block(code, language):
++    let lang = trim(markdown_coerce(language))
++    let index = 0
++    while index < len(lang):
++        let ch = markdown_char(lang, index)
++        let code_point = codepoints(ch)[0]
++        let letter = code_point >= 97 and code_point <= 122
++        let upper = code_point >= 65 and code_point <= 90
++        if not letter and not upper and not markdown_is_digit(ch) and ch != "-" and ch != "_" and ch != "+" and ch != "#" and ch != ".":
++            raise "markdown: invalid code block language: " + lang
++        index = index + 1
++    let body = markdown_coerce(code)
++    let longest = 0
++    let run = 0
++    index = 0
++    while index < len(body):
++        if markdown_char(body, index) == "`":
++            run = run + 1
++            if run > longest:
++                longest = run
++        else:
++            run = 0
++        index = index + 1
++    let fence = "```"
++    while len(fence) <= longest:
++        fence = fence + "`"
++    if not ends_with(body, "\n"):
++        body = body + "\n"
++    return fence + lang + "\n" + body + fence
++
++fn markdown_list_item(text):
++    return replace(markdown_escape(text), "\n", "\n  ")
++
++export fn markdown_list(items):
++    let lines = []
++    for item in items:
++        lines = append(lines, "- " + markdown_list_item(item))
++    return join(lines, "\n")
++
++export fn markdown_ordered_list(items):
++    let lines = []
++    let number = 1
++    for item in items:
++        lines = append(lines, str(number) + ". " + markdown_list_item(item))
++        number = number + 1
++    return join(lines, "\n")
++
++# Items are maps {"text": ..., "done": true/false}; a plain text
++# item counts as not done.
++export fn markdown_checklist(items):
++    let lines = []
++    for item in items:
++        if type(item) == "text":
++            lines = append(lines, "- [ ] " + markdown_list_item(item))
++        else:
++            let text = ""
++            if contains(item, "text"):
++                text = item["text"]
++            let mark = " "
++            if contains(item, "done") and item["done"] == true:
++                mark = "x"
++            lines = append(lines, "- [" + mark + "] " + markdown_list_item(text))
++    return join(lines, "\n")
++
++export fn markdown_quote(text):
++    let lines = []
++    for line in split(markdown_coerce(text), "\n"):
++        if trim(line) == "":
++            lines = append(lines, ">")
++        else:
++            lines = append(lines, "> " + markdown_escape(line))
++    return join(lines, "\n")
++
++export fn markdown_hr():
++    return "---"
++
++fn markdown_table_cell(value):
++    return markdown_escape(replace(markdown_coerce(value), "\n", " "))
++
++# GitHub-style table. Every row must match the header width.
++export fn markdown_table(headers, rows):
++    if len(headers) == 0:
++        raise "markdown: table needs at least one header"
++    let header_cells = []
++    let separators = []
++    for header in headers:
++        header_cells = append(header_cells, markdown_table_cell(header))
++        separators = append(separators, "---")
++    let lines = []
++    lines = append(lines, "| " + join(header_cells, " | ") + " |")
++    lines = append(lines, "| " + join(separators, " | ") + " |")
++    for row in rows:
++        if len(row) != len(headers):
++            raise "markdown: table row width does not match the header"
++        let cells = []
++        for cell in row:
++            cells = append(cells, markdown_table_cell(cell))
++        lines = append(lines, "| " + join(cells, " | ") + " |")
++    return join(lines, "\n")
++
++# Join ready-made Markdown blocks with one blank line between them
++# and a single trailing newline. Empty blocks are skipped.
++export fn markdown_document(blocks):
++    let kept = []
++    for block in blocks:
++        let text = trim(markdown_coerce(block))
++        if text != "":
++            kept = append(kept, text)
++    if len(kept) == 0:
++        return ""
++    return join(kept, "\n\n") + "\n"
++
++# ---- reading Markdown back ------------------------------------------
++
++fn markdown_heading_parts(line):
++    let index = 0
++    while index < len(line) and markdown_char(line, index) == " ":
++        index = index + 1
++    if index > 3:
++        return none
++    let level = 0
++    while index + level < len(line) and markdown_char(line, index + level) == "#":
++        level = level + 1
++    if level < 1 or level > 6:
++        return none
++    let rest = substring(line, index + level, len(line))
++    if rest != "" and not starts_with(rest, " ") and not starts_with(rest, "\t"):
++        return none
++    let text = trim(rest)
++    # Drop an optional closing run of hashes: "## Title ##".
++    let run_start = len(text)
++    while run_start > 0 and markdown_char(text, run_start - 1) == "#":
++        run_start = run_start - 1
++    if run_start < len(text):
++        if run_start == 0:
++            text = ""
++        else:
++            if markdown_char(text, run_start - 1) == " ":
++                text = trim(substring(text, 0, run_start))
++    return {"level": level, "text": text}
++
++# ATX headings (# to ######) outside fenced code blocks, as a list
++# of {"level": n, "text": raw inline text}. Setext (===/---)
++# headings are not read in v1.
++export fn markdown_headings(text):
++    let result = []
++    let in_fence = false
++    for raw_line in split(markdown_coerce(text), "\n"):
++        let line = replace(raw_line, "\r", "")
++        if starts_with(trim(line), "```"):
++            in_fence = not in_fence
++        else:
++            if not in_fence:
++                let heading = markdown_heading_parts(line)
++                if type(heading) != "none":
++                    result = append(result, heading)
++    return result
++
++# Parse [text](url) starting at the "[" index. Returns a map with
++# text/url/end (index just past ")"), or none. A "(url \"title\")"
++# title part is ignored.
++fn markdown_parse_link_at(text, start):
++    let close = markdown_find(text, "](", start)
++    if close < 0:
++        return none
++    let end = markdown_find(text, ")", close + 2)
++    if end < 0:
++        return none
++    let label = substring(text, start + 1, close)
++    let target = trim(substring(text, close + 2, end))
++    let parts = split(target, " ")
++    let url = parts[0]
++    if starts_with(url, "<") and ends_with(url, ">") and len(url) > 2:
++        url = substring(url, 1, len(url) - 1)
++    return {"text": label, "url": url, "end": end + 1}
++
++# Links and images outside fenced code blocks and inline code, as
++# {"text": ..., "url": ..., "image": true/false} maps.
++export fn markdown_links(text):
++    let source = markdown_coerce(text)
++    let result = []
++    let in_fence = false
++    for raw_line in split(source, "\n"):
++        let line = replace(raw_line, "\r", "")
++        if starts_with(trim(line), "```"):
++            in_fence = not in_fence
++        else:
++            if not in_fence:
++                let index = 0
++                let in_code = false
++                while index < len(line):
++                    let ch = markdown_char(line, index)
++                    if ch == "`":
++                        in_code = not in_code
++                        index = index + 1
++                    else:
++                        if not in_code and ch == "[":
++                            let link = markdown_parse_link_at(line, index)
++                            if type(link) == "none":
++                                index = index + 1
++                            else:
++                                let image = index > 0 and markdown_char(line, index - 1) == "!"
++                                result = append(result, {"text": link["text"], "url": link["url"], "image": image})
++                                index = link["end"]
++                        else:
++                            index = index + 1
++    return result
++
++# ---- HTML rendering (documented subset) ------------------------------
++# Blocks: ATX headings, paragraphs, unordered/ordered lists,
++# blockquotes, fenced code, horizontal rules. Inline: code, bold
++# (**), italic (*), strikethrough (~~), links, images, backslash
++# escapes. Raw HTML is escaped, unsafe link schemes lose the href.
++# Tables, setext headings, reference links and nested lists are
++# not rendered in v1; they come out as paragraph text.
++
++fn markdown_inline_html(text):
++    let result = ""
++    let index = 0
++    while index < len(text):
++        let ch = markdown_char(text, index)
++        if ch == "\\" and index + 1 < len(text) and contains("\\`*_[]<>|#.!-+", markdown_char(text, index + 1)):
++            result = result + markdown_escape_html(markdown_char(text, index + 1))
++            index = index + 2
++        else:
++            if ch == "`":
++                let close = markdown_find(text, "`", index + 1)
++                if close < 0:
++                    result = result + "`"
++                    index = index + 1
++                else:
++                    result = result + "<code>" + markdown_escape_html(substring(text, index + 1, close)) + "</code>"
++                    index = close + 1
++            else:
++                if ch == "!" and index + 1 < len(text) and markdown_char(text, index + 1) == "[":
++                    let link = markdown_parse_link_at(text, index + 1)
++                    if type(link) == "none":
++                        result = result + "!"
++                        index = index + 1
++                    else:
++                        if markdown_url_is_safe(link["url"]):
++                            result = result + "<img src=\"" + markdown_escape_html(link["url"]) + "\" alt=\"" + markdown_escape_html(link["text"]) + "\">"
++                        else:
++                            result = result + markdown_escape_html(link["text"])
++                        index = link["end"]
++                else:
++                    if ch == "[":
++                        let link = markdown_parse_link_at(text, index)
++                        if type(link) == "none":
++                            result = result + "["
++                            index = index + 1
++                        else:
++                            if markdown_url_is_safe(link["url"]):
++                                result = result + "<a href=\"" + markdown_escape_html(link["url"]) + "\">" + markdown_inline_html(link["text"]) + "</a>"
++                            else:
++                                result = result + markdown_inline_html(link["text"])
++                            index = link["end"]
++                    else:
++                        if substring(text, index, index + 2) == "**" or substring(text, index, index + 2) == "~~":
++                            let marker = substring(text, index, index + 2)
++                            let close = markdown_find(text, marker, index + 2)
++                            if close < 0 or close == index + 2:
++                                result = result + markdown_escape_html(marker)
++                                index = index + 2
++                            else:
++                                let tag = "strong"
++                                if marker == "~~":
++                                    tag = "del"
++                                result = result + "<" + tag + ">" + markdown_inline_html(substring(text, index + 2, close)) + "</" + tag + ">"
++                                index = close + 2
++                        else:
++                            if ch == "*":
++                                let close = markdown_find(text, "*", index + 1)
++                                if close < 0 or close == index + 1:
++                                    result = result + "*"
++                                    index = index + 1
++                                else:
++                                    result = result + "<em>" + markdown_inline_html(substring(text, index + 1, close)) + "</em>"
++                                    index = close + 1
++                            else:
++                                result = result + markdown_escape_html(ch)
++                                index = index + 1
++    return result
++
++fn markdown_is_hr(line):
++    let text = replace(trim(line), " ", "")
++    if len(text) < 3:
++        return false
++    let first = markdown_char(text, 0)
++    if first != "-" and first != "*" and first != "_":
++        return false
++    let index = 0
++    while index < len(text):
++        if markdown_char(text, index) != first:
++            return false
++        index = index + 1
++    return true
++
++# Returns the item text for "- x" / "* x" / "+ x", else none.
++fn markdown_ul_item(line):
++    let text = trim(line)
++    if len(text) >= 2 and contains("-*+", markdown_char(text, 0)) and markdown_char(text, 1) == " ":
++        return trim(substring(text, 2, len(text)))
++    return none
++
++# Returns the item text for "1. x" / "2) x", else none.
++fn markdown_ol_item(line):
++    let text = trim(line)
++    let index = 0
++    while index < len(text) and markdown_is_digit(markdown_char(text, index)):
++        index = index + 1
++    if index == 0 or index > 9 or index + 1 >= len(text):
++        return none
++    let marker = markdown_char(text, index)
++    if marker != "." and marker != ")":
++        return none
++    if markdown_char(text, index + 1) != " ":
++        return none
++    return trim(substring(text, index + 2, len(text)))
++
++export fn markdown_to_html(text):
++    let blocks = []
++    let paragraph = []
++    let list_tag = ""
++    let list_items = []
++    let quote = []
++    let in_fence = false
++    let fence_lang = ""
++    let fence_lines = []
++    for raw_line in split(markdown_coerce(text), "\n"):
++        let line = replace(raw_line, "\r", "")
++        let trimmed = trim(line)
++        if in_fence:
++            if starts_with(trimmed, "```"):
++                let code = join(fence_lines, "\n")
++                if len(fence_lines) > 0:
++                    code = code + "\n"
++                if fence_lang == "":
++                    blocks = append(blocks, "<pre><code>" + markdown_escape_html(code) + "</code></pre>")
++                else:
++                    blocks = append(blocks, "<pre><code class=\"language-" + markdown_escape_html(fence_lang) + "\">" + markdown_escape_html(code) + "</code></pre>")
++                in_fence = false
++                fence_lines = []
++            else:
++                fence_lines = append(fence_lines, line)
++        else:
++            if starts_with(trimmed, "```"):
++                if len(paragraph) > 0:
++                    blocks = append(blocks, "<p>" + markdown_inline_html(join(paragraph, " ")) + "</p>")
++                    paragraph = []
++                if list_tag != "":
++                    blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
++                    list_tag = ""
++                    list_items = []
++                if len(quote) > 0:
++                    blocks = append(blocks, "<blockquote><p>" + markdown_inline_html(join(quote, " ")) + "</p></blockquote>")
++                    quote = []
++                in_fence = true
++                fence_lang = trim(substring(trimmed, 3, len(trimmed)))
++                fence_lines = []
++            else:
++                if trimmed == "":
++                    if len(paragraph) > 0:
++                        blocks = append(blocks, "<p>" + markdown_inline_html(join(paragraph, " ")) + "</p>")
++                        paragraph = []
++                    if list_tag != "":
++                        blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
++                        list_tag = ""
++                        list_items = []
++                    if len(quote) > 0:
++                        blocks = append(blocks, "<blockquote><p>" + markdown_inline_html(join(quote, " ")) + "</p></blockquote>")
++                        quote = []
++                else:
++                    let heading = markdown_heading_parts(line)
++                    let ul = markdown_ul_item(line)
++                    let ol = markdown_ol_item(line)
++                    if type(heading) != "none":
++                        if len(paragraph) > 0:
++                            blocks = append(blocks, "<p>" + markdown_inline_html(join(paragraph, " ")) + "</p>")
++                            paragraph = []
++                        if list_tag != "":
++                            blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
++                            list_tag = ""
++                            list_items = []
++                        if len(quote) > 0:
++                            blocks = append(blocks, "<blockquote><p>" + markdown_inline_html(join(quote, " ")) + "</p></blockquote>")
++                            quote = []
++                        let tag = "h" + str(heading["level"])
++                        blocks = append(blocks, "<" + tag + ">" + markdown_inline_html(heading["text"]) + "</" + tag + ">")
++                    else:
++                        if markdown_is_hr(line):
++                            if len(paragraph) > 0:
++                                blocks = append(blocks, "<p>" + markdown_inline_html(join(paragraph, " ")) + "</p>")
++                                paragraph = []
++                            if list_tag != "":
++                                blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
++                                list_tag = ""
++                                list_items = []
++                            if len(quote) > 0:
++                                blocks = append(blocks, "<blockquote><p>" + markdown_inline_html(join(quote, " ")) + "</p></blockquote>")
++                                quote = []
++                            blocks = append(blocks, "<hr>")
++                        else:
++                            if starts_with(trimmed, ">"):
++                                if len(paragraph) > 0:
++                                    blocks = append(blocks, "<p>" + markdown_inline_html(join(paragraph, " ")) + "</p>")
++                                    paragraph = []
++                                if list_tag != "":
++                                    blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
++                                    list_tag = ""
++                                    list_items = []
++                                let quoted = trim(substring(trimmed, 1, len(trimmed)))
++                                if quoted != "":
++                                    quote = append(quote, quoted)
++                            else:
++                                if type(ul) != "none" or type(ol) != "none":
++                                    if len(paragraph) > 0:
++                                        blocks = append(blocks, "<p>" + markdown_inline_html(join(paragraph, " ")) + "</p>")
++                                        paragraph = []
++                                    if len(quote) > 0:
++                                        blocks = append(blocks, "<blockquote><p>" + markdown_inline_html(join(quote, " ")) + "</p></blockquote>")
++                                        quote = []
++                                    let wanted = "ul"
++                                    let item = ul
++                                    if type(ul) == "none":
++                                        wanted = "ol"
++                                        item = ol
++                                    if list_tag != "" and list_tag != wanted:
++                                        blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
++                                        list_items = []
++                                    list_tag = wanted
++                                    # Checklist items render with a disabled box.
++                                    if starts_with(item, "[ ] "):
++                                        list_items = append(list_items, "<li><input type=\"checkbox\" disabled> " + markdown_inline_html(substring(item, 4, len(item))) + "</li>")
++                                    else:
++                                        if starts_with(item, "[x] ") or starts_with(item, "[X] "):
++                                            list_items = append(list_items, "<li><input type=\"checkbox\" checked disabled> " + markdown_inline_html(substring(item, 4, len(item))) + "</li>")
++                                        else:
++                                            list_items = append(list_items, "<li>" + markdown_inline_html(item) + "</li>")
++                                else:
++                                    if list_tag != "":
++                                        blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
++                                        list_tag = ""
++                                        list_items = []
++                                    if len(quote) > 0:
++                                        blocks = append(blocks, "<blockquote><p>" + markdown_inline_html(join(quote, " ")) + "</p></blockquote>")
++                                        quote = []
++                                    paragraph = append(paragraph, trimmed)
++    if in_fence:
++        let code = join(fence_lines, "\n")
++        if len(fence_lines) > 0:
++            code = code + "\n"
++        if fence_lang == "":
++            blocks = append(blocks, "<pre><code>" + markdown_escape_html(code) + "</code></pre>")
++        else:
++            blocks = append(blocks, "<pre><code class=\"language-" + markdown_escape_html(fence_lang) + "\">" + markdown_escape_html(code) + "</code></pre>")
++    if len(paragraph) > 0:
++        blocks = append(blocks, "<p>" + markdown_inline_html(join(paragraph, " ")) + "</p>")
++    if list_tag != "":
++        blocks = append(blocks, "<" + list_tag + ">" + join(list_items, "") + "</" + list_tag + ">")
++    if len(quote) > 0:
++        blocks = append(blocks, "<blockquote><p>" + markdown_inline_html(join(quote, " ")) + "</p></blockquote>")
++    return join(blocks, "\n")
+diff --git a/packages/markdown/tests/main_test.zp b/packages/markdown/tests/main_test.zp
+new file mode 100644
+index 0000000..73ef378
+--- /dev/null
++++ b/packages/markdown/tests/main_test.zp
+@@ -0,0 +1,99 @@
++import "src/main"
++
++# Escaping: plain text cannot inject markup or raw HTML.
++assert(markdown_escape("a *b* [x](y) <tag> | pipe") == "a \\*b\\* \\[x\\](y) \\<tag\\> \\| pipe", "escape punctuation")
++assert(markdown_escape("back\\slash `tick`") == "back\\\\slash \\`tick\\`", "escape backslash and backtick")
++assert(markdown_escape_html("<a href=\"x\">&'</a>") == "&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;", "escape html")
++assert(markdown_escape(none) == "", "escape none")
++assert(markdown_escape(42) == "42", "escape number")
++
++# Builders.
++assert(markdown_heading(1, "Title") == "# Title", "heading 1")
++assert(markdown_heading(3, "A *star*") == "### A \\*star\\*", "heading escapes")
++assert(markdown_heading(2, "မြန်မာ ခေါင်းစဉ်") == "## မြန်မာ ခေါင်းစဉ်", "heading myanmar")
++assert(markdown_link("Zepa", "https://example.com/zepa") == "[Zepa](https://example.com/zepa)", "link")
++assert(markdown_link("a [b]", "/local/page") == "[a \\[b\\]](/local/page)", "link escapes text")
++assert(markdown_image("logo", "img/logo.png") == "![logo](img/logo.png)", "image")
++assert(markdown_bold("hi") == "**hi**", "bold")
++assert(markdown_italic("hi") == "*hi*", "italic")
++assert(markdown_code("x = 1") == "`x = 1`", "inline code")
++assert(markdown_code("a `b` c") == "`` a `b` c ``", "inline code with backtick")
++assert(markdown_code_block("say 1", "zepa") == "```zepa\nsay 1\n```", "code block")
++assert(markdown_code_block("```\ninner\n```", "") == "````\n```\ninner\n```\n````", "code block fence grows")
++assert(markdown_list(["one", "two *x*"]) == "- one\n- two \\*x\\*", "list")
++assert(markdown_ordered_list(["a", "b", "c"]) == "1. a\n2. b\n3. c", "ordered list")
++assert(markdown_checklist([{"text": "done thing", "done": true}, "open thing"]) == "- [x] done thing\n- [ ] open thing", "checklist")
++assert(markdown_quote("line one\n\nline *two*") == "> line one\n>\n> line \\*two\\*", "quote")
++assert(markdown_hr() == "---", "hr")
++assert(markdown_table(["Name", "Note"], [["Smith", "a|b"], ["Aye", "ok"]]) == "| Name | Note |\n| --- | --- |\n| Smith | a\\|b |\n| Aye | ok |", "table")
++assert(markdown_document(["# T", "", "body", "  "]) == "# T\n\nbody\n", "document joins blocks")
++assert(markdown_document([]) == "", "document empty")
++
++fn bad_level():
++    return markdown_heading(7, "x")
++let caught = ""
++try:
++    bad_level()
++except error:
++    caught = str(error)
++assert(contains(caught, "1 to 6"), "heading level raises")
++
++fn bad_url():
++    return markdown_link("x", "javascript:alert(1)")
++caught = ""
++try:
++    bad_url()
++except error:
++    caught = str(error)
++assert(contains(caught, "unsafe url"), "javascript url raises")
++
++fn spaced_url():
++    return markdown_link("x", "https://example.com/a b")
++caught = ""
++try:
++    spaced_url()
++except error:
++    caught = str(error)
++assert(contains(caught, "spaces"), "spaced url raises")
++
++fn wide_row():
++    return markdown_table(["A"], [["1", "2"]])
++caught = ""
++try:
++    wide_row()
++except error:
++    caught = str(error)
++assert(contains(caught, "width"), "table width raises")
++
++# Reading back: headings and links skip fenced/inline code.
++let doc = "# Title\n\n```\n# not a heading\n[x](https://code.example)\n```\n\n## Section ##\n\nSee [Zepa](https://example.com) and ![logo](logo.png) and `[fake](https://fake.example)`.\n"
++let headings = markdown_headings(doc)
++assert(len(headings) == 2, "headings count skips fence")
++assert(headings[0]["level"] == 1 and headings[0]["text"] == "Title", "heading one")
++assert(headings[1]["level"] == 2 and headings[1]["text"] == "Section", "heading closing hashes")
++let links = markdown_links(doc)
++assert(len(links) == 2, "links count skips code")
++assert(links[0]["text"] == "Zepa" and links[0]["url"] == "https://example.com" and links[0]["image"] == false, "link parsed")
++assert(links[1]["image"] == true and links[1]["url"] == "logo.png", "image parsed")
++
++# HTML rendering of the documented subset.
++assert(markdown_to_html("# Title\n\nHello **bold** and *italic* and `code` and ~~gone~~.") == "<h1>Title</h1>\n<p>Hello <strong>bold</strong> and <em>italic</em> and <code>code</code> and <del>gone</del>.</p>", "html heading and inline")
++assert(markdown_to_html("- one\n- two\n\n1. first\n2. second") == "<ul><li>one</li><li>two</li></ul>\n<ol><li>first</li><li>second</li></ol>", "html lists")
++assert(markdown_to_html("- [x] done\n- [ ] open") == "<ul><li><input type=\"checkbox\" checked disabled> done</li><li><input type=\"checkbox\" disabled> open</li></ul>", "html checklist")
++assert(markdown_to_html("[Zepa](https://example.com) ![logo](logo.png)") == "<p><a href=\"https://example.com\">Zepa</a> <img src=\"logo.png\" alt=\"logo\"></p>", "html link and image")
++assert(markdown_to_html("```zepa\nsay \"<hi>\"\n```") == "<pre><code class=\"language-zepa\">say &quot;&lt;hi&gt;&quot;\n</code></pre>", "html code block escapes")
++assert(markdown_to_html("> quoted *text*\n\n---") == "<blockquote><p>quoted <em>text</em></p></blockquote>\n<hr>", "html quote and hr")
++assert(markdown_to_html("line one\nline two") == "<p>line one line two</p>", "html paragraph joins lines")
++assert(markdown_to_html("") == "", "html empty")
++
++# Safety: raw HTML is escaped, unsafe schemes lose the href.
++assert(markdown_to_html("<script>alert(1)</script>") == "<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>", "html raw script escaped")
++assert(markdown_to_html("[click](javascript:alert) and [ok](/safe)") == "<p>click and <a href=\"/safe\">ok</a></p>", "html unsafe link neutralised")
++assert(markdown_to_html("![x](data:text/html;base64,AAAA)") == "<p>x</p>", "html data image neutralised")
++assert(markdown_to_html("a \\*not italic\\* b") == "<p>a *not italic* b</p>", "html backslash escape")
++
++# Builder output renders back to the same plain text.
++let built = markdown_document([markdown_heading(1, "A *title*"), markdown_list(["one", "two"]), markdown_link("site", "https://example.com")])
++assert(markdown_to_html(built) == "<h1>A *title*</h1>\n<ul><li>one</li><li>two</li></ul>\n<p><a href=\"https://example.com\">site</a></p>", "builder round-trip")
++
++say "markdown package: all tests passed"
+diff --git a/packages/markdown/zepa.toml b/packages/markdown/zepa.toml
+new file mode 100644
+index 0000000..b0681e3
+--- /dev/null
++++ b/packages/markdown/zepa.toml
+@@ -0,0 +1,12 @@
++[package]
++name = "markdown"
++version = "0.1.0"
++main = "src/main.zp"
++description = "Markdown builders with escaping, headings/links extraction, safe HTML subset render."
++license = "MIT"
++repository = "https://github.com/ZepaLang-Dev/zepa-packages"
++authors = ["ZepaLang-Dev"]
++
++[dependencies]
++
++[permissions]
+diff --git a/tools/pack.py b/tools/pack.py
+index 4144670..6384903 100644
+--- a/tools/pack.py
++++ b/tools/pack.py
+@@ -60,6 +60,46 @@ PACKAGES = [
+         "keywords": ["testing"],
+         "permissions": [],
+     },
++    {
++        "name": "csv",
++        "version": "0.1.0",
++        "description": "RFC 4180 CSV parse/write, header maps, quoted cells. Text in, rows out.",
++        "keywords": ["csv", "data"],
++        "permissions": [],
++        "zepa": ">=2.13.0",
++    },
++    {
++        "name": "datetime",
++        "version": "0.1.0",
++        "description": "UTC date/time: ISO-8601 parse/format, civil parts, add/diff, durations.",
++        "keywords": ["datetime", "time", "iso8601"],
++        "permissions": [],
++        "zepa": ">=2.13.0",
++    },
++    {
++        "name": "env",
++        "version": "0.1.0",
++        "description": "Typed environment config: require, int/bool/list getters, .env text parse.",
++        "keywords": ["env", "config"],
++        "permissions": ["env"],
++        "zepa": ">=2.13.0",
++    },
++    {
++        "name": "http",
++        "version": "0.1.0",
++        "description": "HTTP client helpers over http_request: get/post/JSON, query strings.",
++        "keywords": ["http", "client", "network"],
++        "permissions": ["network"],
++        "zepa": ">=2.13.0",
++    },
++    {
++        "name": "markdown",
++        "version": "0.1.0",
++        "description": "Markdown builders with escaping, headings/links extraction, safe HTML subset render.",
++        "keywords": ["markdown", "html", "text"],
++        "permissions": [],
++        "zepa": ">=2.13.0",
++    },
+ ]
+ 
+ PACKAGE_FILES = [
