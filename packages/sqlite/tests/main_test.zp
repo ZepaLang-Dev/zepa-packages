@@ -1,0 +1,20 @@
+import "src/main"
+
+let db = sqlite_memory()
+sqlite_exec(db, "CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT, done INTEGER)", [])
+let r = sqlite_exec(db, "INSERT INTO tasks (title, done) VALUES (?, ?)", ["learn", false])
+assert(r["changes"] == 1, "insert changes")
+sqlite_exec(db, "INSERT INTO tasks (title, done) VALUES (?, ?)", ["ship", true])
+let rows = sqlite_query(db, "SELECT id, title FROM tasks WHERE done = ?", [false])
+assert(len(rows) == 1, "one open task")
+assert(rows[0]["title"] == "learn", "row title")
+assert(sqlite_count(db, "tasks") == 2, "count")
+let one = sqlite_query_one(db, "SELECT title FROM tasks WHERE id = ?", [99], {"title": "none"})
+assert(one["title"] == "none", "fallback row")
+sqlite_begin(db)
+sqlite_exec(db, "DELETE FROM tasks", [])
+sqlite_rollback(db)
+assert(sqlite_count(db, "tasks") == 2, "rollback restores")
+assert(sqlite_close(db) == true, "close")
+assert(sqlite_close(db) == false, "second close false")
+say "sqlite package: all tests passed"
