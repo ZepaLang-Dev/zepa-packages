@@ -3,6 +3,7 @@ name: Validate registry
 on:
   push:
   pull_request:
+  
 
 permissions:
   contents: read
