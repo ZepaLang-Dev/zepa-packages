@@ -21,6 +21,26 @@
       "zepa": ">=2.12.0"
     },
     {
+      "checksum": "04098951c55129495fb3aeb93f3323e59234d66c56495575c9dfb9c2c85eda74",
+      "dependencies": {},
+      "description": "JWT HS256 sign and verify over guest crypto builtins, fail-closed.",
+      "keywords": [
+        "jwt",
+        "auth",
+        "crypto"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "jwt",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/jwt/0.1.0/jwt-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
       "checksum": "d1ed40d5683fbf23a2e73ee486a4300557bb3f817169d87f7f1256256853c6b3",
       "dependencies": {},
       "description": "Leveled structured logging in text and JSON lines, no permissions.",
@@ -37,6 +57,27 @@
       "version": "0.1.0",
       "yanked": false,
       "zepa": ">=2.12.0"
+    },
+    {
+      "checksum": "4c9ae17f31c09841e9e38b2e33f1a3e2b51319f210b7bd4347c164492210712c",
+      "dependencies": {},
+      "description": "SQLite helpers over guest db_* builtins: open, exec, query, transactions.",
+      "keywords": [
+        "sqlite",
+        "database"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "sqlite",
+      "official": true,
+      "permissions": [
+        "filesystem:write"
+      ],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/sqlite/0.1.0/sqlite-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
     },
     {
       "checksum": "b2314addb85e0e5a6ae0b3e264786ab0682f1abb1ce5b29f8cf5fe6b07d92ab0",
