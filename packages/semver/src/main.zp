@@ -1,0 +1,263 @@
+# semver 0.1.0 - Semantic Versioning 2.0.0 parse/compare/require.
+# Flat namespace: exports carry semver_ prefix. No permissions.
+# Requirement syntax matches the Zepa CLI: ^ ~ >= <= > < and a bare
+# exact version, comma-separated for AND (">=1.2.0, <2.0.0").
+# There is no "=" or "*" form, same as the CLI resolver.
+
+fn semver_is_digit(ch):
+    let code = codepoints(ch)[0]
+    return code >= 48 and code <= 57
+
+fn semver_is_ident_char(ch):
+    let code = codepoints(ch)[0]
+    return (code >= 48 and code <= 57) or (code >= 65 and code <= 90) or (code >= 97 and code <= 122) or ch == "-"
+
+# Numeric core part: digits only, no leading zero unless "0" itself.
+fn semver_number(text, whole):
+    if text == "":
+        raise "semver: empty number in: " + whole
+    if len(text) > 1 and starts_with(text, "0"):
+        raise "semver: leading zero in: " + whole
+    let value = 0
+    let index = 0
+    while index < len(text):
+        let ch = substring(text, index, index + 1)
+        if not semver_is_digit(ch):
+            raise "semver: invalid number in: " + whole
+        value = value * 10 + codepoints(ch)[0] - 48
+        index = index + 1
+    return value
+
+fn semver_check_idents(text, whole, numeric_no_leading_zero):
+    if text == "":
+        raise "semver: empty identifier list in: " + whole
+    for ident in split(text, "."):
+        if ident == "":
+            raise "semver: empty identifier in: " + whole
+        let all_digits = true
+        let index = 0
+        while index < len(ident):
+            let ch = substring(ident, index, index + 1)
+            if not semver_is_ident_char(ch):
+                raise "semver: invalid character in: " + whole
+            if not semver_is_digit(ch):
+                all_digits = false
+            index = index + 1
+        if numeric_no_leading_zero and all_digits and len(ident) > 1 and starts_with(ident, "0"):
+            raise "semver: leading zero in prerelease: " + whole
+
+# Parse "1.2.3", "v1.2.3", "1.2.3-beta.1+build.5" into a map with
+# major/minor/patch numbers and prerelease/build text ("" absent).
+# Partial versions ("1", "1.2") raise here; requirements accept them.
+export fn semver_parse(text):
+    let value = trim(text)
+    if starts_with(value, "v") or starts_with(value, "V"):
+        value = substring(value, 1, len(value))
+    let build = ""
+    let plus_parts = split(value, "+")
+    if len(plus_parts) > 2:
+        raise "semver: invalid version: " + text
+    if len(plus_parts) == 2:
+        build = plus_parts[1]
+        semver_check_idents(build, text, false)
+        value = plus_parts[0]
+    let prerelease = ""
+    let dash = -1
+    let index = 0
+    while index < len(value):
+        if substring(value, index, index + 1) == "-":
+            dash = index
+            index = len(value)
+        else:
+            index = index + 1
+    if dash >= 0:
+        prerelease = substring(value, dash + 1, len(value))
+        semver_check_idents(prerelease, text, true)
+        value = substring(value, 0, dash)
+    let core = split(value, ".")
+    if len(core) != 3:
+        raise "semver: expected major.minor.patch in: " + text
+    return {"major": semver_number(core[0], text), "minor": semver_number(core[1], text), "patch": semver_number(core[2], text), "prerelease": prerelease, "build": build}
+
+export fn semver_is_valid(text):
+    let ok = true
+    try:
+        semver_parse(text)
+    except error:
+        ok = false
+    return ok
+
+export fn semver_format(parts):
+    let result = str(parts["major"]) + "." + str(parts["minor"]) + "." + str(parts["patch"])
+    if contains(parts, "prerelease") and str(parts["prerelease"]) != "":
+        result = result + "-" + str(parts["prerelease"])
+    if contains(parts, "build") and str(parts["build"]) != "":
+        result = result + "+" + str(parts["build"])
+    return result
+
+fn semver_compare_idents(a, b):
+    let a_parts = split(a, ".")
+    let b_parts = split(b, ".")
+    let index = 0
+    while index < len(a_parts) and index < len(b_parts):
+        let left = a_parts[index]
+        let right = b_parts[index]
+        if left != right:
+            let left_numeric = true
+            let right_numeric = true
+            let scan = 0
+            while scan < len(left):
+                if not semver_is_digit(substring(left, scan, scan + 1)):
+                    left_numeric = false
+                scan = scan + 1
+            scan = 0
+            while scan < len(right):
+                if not semver_is_digit(substring(right, scan, scan + 1)):
+                    right_numeric = false
+                scan = scan + 1
+            if left_numeric and right_numeric:
+                if semver_number(left, left) < semver_number(right, right):
+                    return -1
+                return 1
+            if left_numeric:
+                return -1
+            if right_numeric:
+                return 1
+            if left < right:
+                return -1
+            return 1
+        index = index + 1
+    if len(a_parts) == len(b_parts):
+        return 0
+    if len(a_parts) < len(b_parts):
+        return -1
+    return 1
+
+# -1, 0 or 1. Build metadata is ignored, per semver 2.0.0. A
+# prerelease sorts before the same release: 1.0.0-alpha < 1.0.0.
+export fn semver_compare(a, b):
+    let left = semver_parse(a)
+    let right = semver_parse(b)
+    if left["major"] != right["major"]:
+        if left["major"] < right["major"]:
+            return -1
+        return 1
+    if left["minor"] != right["minor"]:
+        if left["minor"] < right["minor"]:
+            return -1
+        return 1
+    if left["patch"] != right["patch"]:
+        if left["patch"] < right["patch"]:
+            return -1
+        return 1
+    if left["prerelease"] == right["prerelease"]:
+        return 0
+    if left["prerelease"] == "":
+        return 1
+    if right["prerelease"] == "":
+        return -1
+    return semver_compare_idents(left["prerelease"], right["prerelease"])
+
+export fn semver_equal(a, b):
+    return semver_compare(a, b) == 0
+
+# Requirement side may be partial: "1", "1.2" pad with zeros and
+# remember how many parts were given (^ and ~ bounds need it).
+fn semver_req_parts(text, whole):
+    let value = trim(text)
+    if starts_with(value, "v") or starts_with(value, "V"):
+        value = substring(value, 1, len(value))
+    if contains(value, "-") or contains(value, "+"):
+        let parsed = semver_parse(value)
+        return [parsed["major"], parsed["minor"], parsed["patch"], 3, parsed["prerelease"]]
+    let core = split(value, ".")
+    if len(core) < 1 or len(core) > 3:
+        raise "semver: invalid requirement: " + whole
+    let numbers = [0, 0, 0, len(core), ""]
+    let index = 0
+    while index < len(core):
+        numbers[index] = semver_number(core[index], whole)
+        index = index + 1
+    return numbers
+
+fn semver_satisfies_one(version, clause, whole):
+    let req = trim(clause)
+    if req == "":
+        raise "semver: empty requirement clause in: " + whole
+    let op = "exact"
+    let rest = req
+    if starts_with(req, ">="):
+        op = ">="
+        rest = substring(req, 2, len(req))
+    else:
+        if starts_with(req, "<="):
+            op = "<="
+            rest = substring(req, 2, len(req))
+        else:
+            if starts_with(req, ">"):
+                op = ">"
+                rest = substring(req, 1, len(req))
+            else:
+                if starts_with(req, "<"):
+                    op = "<"
+                    rest = substring(req, 1, len(req))
+                else:
+                    if starts_with(req, "^"):
+                        op = "^"
+                        rest = substring(req, 1, len(req))
+                    else:
+                        if starts_with(req, "~"):
+                            op = "~"
+                            rest = substring(req, 1, len(req))
+    let bound = semver_req_parts(rest, whole)
+    let bound_text = str(bound[0]) + "." + str(bound[1]) + "." + str(bound[2])
+    if bound[4] != "":
+        bound_text = bound_text + "-" + bound[4]
+    let cmp = semver_compare(version, bound_text)
+    if op == "exact":
+        return cmp == 0
+    if op == ">=":
+        return cmp >= 0
+    if op == "<=":
+        return cmp <= 0
+    if op == ">":
+        return cmp > 0
+    if op == "<":
+        return cmp < 0
+    if cmp < 0:
+        return false
+    let parsed = semver_parse(version)
+    if op == "~":
+        if bound[3] == 1:
+            return parsed["major"] == bound[0]
+        return parsed["major"] == bound[0] and parsed["minor"] == bound[1]
+    # Caret: left-most non-zero core part may not change.
+    if bound[0] > 0:
+        return parsed["major"] == bound[0]
+    if bound[3] == 1:
+        return parsed["major"] == 0
+    if bound[1] > 0:
+        return parsed["major"] == 0 and parsed["minor"] == bound[1]
+    if bound[3] == 2:
+        return parsed["major"] == 0 and parsed["minor"] == 0
+    return parsed["major"] == 0 and parsed["minor"] == 0 and parsed["patch"] == bound[2]
+
+# Does version satisfy every comma-separated clause? Prerelease
+# versions compare by the normal ordering (no npm-style gating).
+export fn semver_satisfies(version, requirement):
+    semver_parse(version)
+    for clause in split(requirement, ","):
+        if not semver_satisfies_one(version, clause, requirement):
+            return false
+    return true
+
+# Bump "major", "minor" or "patch"; prerelease/build are dropped.
+export fn semver_bump(version, part):
+    let parsed = semver_parse(version)
+    if part == "major":
+        return str(parsed["major"] + 1) + ".0.0"
+    if part == "minor":
+        return str(parsed["major"]) + "." + str(parsed["minor"] + 1) + ".0"
+    if part == "patch":
+        return str(parsed["major"]) + "." + str(parsed["minor"]) + "." + str(parsed["patch"] + 1)
+    raise "semver: bump part must be major, minor or patch: " + part
