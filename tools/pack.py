@@ -100,6 +100,55 @@ PACKAGES = [
         "permissions": [],
         "zepa": ">=2.13.0",
     },
+    {
+        "name": "semver",
+        "version": "0.1.0",
+        "description": "Semantic Versioning parse, compare, bump, and CLI-style requirements.",
+        "keywords": ["semver", "versioning"],
+        "permissions": [],
+        "zepa": ">=2.13.0",
+    },
+    {
+        "name": "url",
+        "version": "0.1.0",
+        "description": "URL parse/build, query strings, origin. Text in, parts out, no network.",
+        "keywords": ["url", "query", "web"],
+        "permissions": [],
+        "zepa": ">=2.13.0",
+    },
+    {
+        "name": "validate",
+        "version": "0.1.0",
+        "description": "Input checks: email, URL, Myanmar mobile, slug, UUID, IPv4, required fields.",
+        "keywords": ["validation", "forms", "input"],
+        "permissions": [],
+        "zepa": ">=2.13.0",
+    },
+    {
+        "name": "path",
+        "version": "0.1.0",
+        "description": "Path text helpers: join, basename, dirname, extension, normalize. No filesystem access.",
+        "keywords": ["path", "filesystem"],
+        "permissions": [],
+        "zepa": ">=2.13.0",
+    },
+    {
+        "name": "money",
+        "version": "0.1.0",
+        "description": "Money in minor units: parse, grouped format, add/subtract, split.",
+        "keywords": ["money", "currency"],
+        "permissions": [],
+        "zepa": ">=2.13.0",
+    },
+    {
+        "name": "color",
+        "version": "0.1.0",
+        "description": "Hex/RGB color helpers: parse, format, mix, lighten/darken, luminance.",
+        "keywords": ["color", "ui"],
+        "permissions": [],
+        "zepa": ">=2.13.0",
+    },
+
 ]
 
 PACKAGE_FILES = [
