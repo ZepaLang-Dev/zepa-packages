@@ -2,6 +2,25 @@
   "generated": "2026-12-26T00:00:00Z",
   "packages": [
     {
+      "checksum": "1c5e0f74fb976d5fbc239a8ecf5ea6c1d70c80ca0faeac9262c166a7b7de3e0a",
+      "dependencies": {},
+      "description": "Hex/RGB color helpers: parse, format, mix, lighten/darken, luminance.",
+      "keywords": [
+        "color",
+        "ui"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "color",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/color/0.1.0/color-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
       "checksum": "463be3cf1e45d189ef3916f32c5e219291c2b4f6e38ba60a12af41ced3b86b00",
       "dependencies": {},
       "description": "RFC 4180 CSV parse/write, header maps, quoted cells. Text in, rows out.",
@@ -161,6 +180,63 @@
       "zepa": ">=2.13.0"
     },
     {
+      "checksum": "4cd73cebd1486c66266480cc4712bbfaf79e80ab348bd91c2f1366ec958a14d5",
+      "dependencies": {},
+      "description": "Money in minor units: parse, grouped format, add/subtract, split.",
+      "keywords": [
+        "money",
+        "currency"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "money",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/money/0.1.0/money-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "ab668fc68e06879eaf2ae21284488267fa17ea3837bf0d7804776e3e2b4351c7",
+      "dependencies": {},
+      "description": "Path text helpers: join, basename, dirname, extension, normalize. No filesystem access.",
+      "keywords": [
+        "path",
+        "filesystem"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "path",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/path/0.1.0/path-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "84f72dc5999c96ad0bafa5a76c258211170d3614d632611e20e98aeae73dc21d",
+      "dependencies": {},
+      "description": "Semantic Versioning parse, compare, bump, and CLI-style requirements.",
+      "keywords": [
+        "semver",
+        "versioning"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "semver",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/semver/0.1.0/semver-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
       "checksum": "4c9ae17f31c09841e9e38b2e33f1a3e2b51319f210b7bd4347c164492210712c",
       "dependencies": {},
       "description": "SQLite helpers over guest db_* builtins: open, exec, query, transactions.",
@@ -198,6 +274,46 @@
       "version": "0.1.0",
       "yanked": false,
       "zepa": ">=2.12.0"
+    },
+    {
+      "checksum": "332887736c078eac4dd9563f9906ad278ac3e779e7f1194f3e9ec1cb318085ff",
+      "dependencies": {},
+      "description": "URL parse/build, query strings, origin. Text in, parts out, no network.",
+      "keywords": [
+        "url",
+        "query",
+        "web"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "url",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/url/0.1.0/url-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "36886976bbf459d886e302d87f42e333c6290c3df2f07bedb86c53bc97ab1aee",
+      "dependencies": {},
+      "description": "Input checks: email, URL, Myanmar mobile, slug, UUID, IPv4, required fields.",
+      "keywords": [
+        "validation",
+        "forms",
+        "input"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "validate",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/validate/0.1.0/validate-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
     }
   ],
   "schema": 1

@@ -1,0 +1,300 @@
+# validate 0.1.0 - input checks for forms and APIs.
+# Flat namespace: exports carry validate_ prefix. No permissions.
+# These are pragmatic shape checks, not proof that an address,
+# mailbox or phone number exists. Email/URL checks follow the
+# common subset real forms accept; exotic-but-legal forms
+# (quoted email local parts, IPv6 URL hosts) return false.
+
+fn validate_is_digit(ch):
+    let code = codepoints(ch)[0]
+    return code >= 48 and code <= 57
+
+fn validate_is_alpha(ch):
+    let code = codepoints(ch)[0]
+    return (code >= 65 and code <= 90) or (code >= 97 and code <= 122)
+
+fn validate_is_alnum(ch):
+    return validate_is_alpha(ch) or validate_is_digit(ch)
+
+fn validate_all_digits(text):
+    if text == "":
+        return false
+    let index = 0
+    while index < len(text):
+        if not validate_is_digit(substring(text, index, index + 1)):
+            return false
+        index = index + 1
+    return true
+
+fn validate_host_ok(host):
+    if host == "localhost":
+        return true
+    if starts_with(host, ".") or ends_with(host, ".") or contains(host, ".."):
+        return false
+    let labels = split(host, ".")
+    if len(labels) < 2:
+        return false
+    for label in labels:
+        if label == "" or starts_with(label, "-") or ends_with(label, "-"):
+            return false
+        let index = 0
+        while index < len(label):
+            let ch = substring(label, index, index + 1)
+            if not validate_is_alnum(ch) and ch != "-":
+                return false
+            index = index + 1
+    let tld = labels[len(labels) - 1]
+    if len(tld) < 2:
+        return false
+    let index = 0
+    while index < len(tld):
+        if not validate_is_alpha(substring(tld, index, index + 1)):
+            return false
+        index = index + 1
+    return true
+
+# One "@", dotted host, no spaces or empty/dot-edge local part.
+export fn validate_email(text):
+    let value = trim(text)
+    if value != text or contains(value, " ") or len(value) > 254:
+        return false
+    let parts = split(value, "@")
+    if len(parts) != 2:
+        return false
+    let local = parts[0]
+    if local == "" or len(local) > 64 or starts_with(local, ".") or ends_with(local, ".") or contains(local, ".."):
+        return false
+    let index = 0
+    while index < len(local):
+        let ch = substring(local, index, index + 1)
+        if not validate_is_alnum(ch) and not contains(".!#$%&'*+-/=?^_`{|}~", ch):
+            return false
+        index = index + 1
+    return validate_host_ok(lower(parts[1]))
+
+# http/https URL with a dotted host (or localhost) and a valid
+# port when present. Path/query/fragment may follow the host.
+export fn validate_url(text):
+    let rest = ""
+    if starts_with(text, "https://"):
+        rest = substring(text, 8, len(text))
+    else:
+        if starts_with(text, "http://"):
+            rest = substring(text, 7, len(text))
+        else:
+            return false
+    if rest == "" or contains(rest, " ") or contains(rest, "@"):
+        return false
+    let authority = rest
+    let index = 0
+    while index < len(rest):
+        let ch = substring(rest, index, index + 1)
+        if ch == "/" or ch == "?" or ch == "#":
+            authority = substring(rest, 0, index)
+            index = len(rest)
+        else:
+            index = index + 1
+    let host = authority
+    let colon_parts = split(authority, ":")
+    if len(colon_parts) > 2:
+        return false
+    if len(colon_parts) == 2:
+        host = colon_parts[0]
+        if not validate_all_digits(colon_parts[1]):
+            return false
+        let port = 0
+        let digit_index = 0
+        while digit_index < len(colon_parts[1]):
+            port = port * 10 + codepoints(substring(colon_parts[1], digit_index, digit_index + 1))[0] - 48
+            digit_index = digit_index + 1
+        if port < 1 or port > 65535:
+            return false
+    return validate_host_ok(lower(host))
+
+# Myanmar mobile: 09 followed by 7-9 digits, or the same number
+# in +959 / 959 international form. Spaces and dashes are ignored.
+export fn validate_phone_mm(text):
+    let digits = replace(replace(replace(trim(text), " ", ""), "-", ""), "(", "")
+    digits = replace(digits, ")", "")
+    if starts_with(digits, "+959"):
+        digits = "09" + substring(digits, 4, len(digits))
+    else:
+        if starts_with(digits, "959") and len(digits) >= 11:
+            digits = "09" + substring(digits, 3, len(digits))
+    if not starts_with(digits, "09"):
+        return false
+    if len(digits) < 9 or len(digits) > 11:
+        return false
+    return validate_all_digits(digits)
+
+# Canonical +959... form. Raises when the number is not a valid
+# Myanmar mobile, so callers cannot store a half-normalized value.
+export fn validate_normalize_phone_mm(text):
+    if not validate_phone_mm(text):
+        raise "validate: not a Myanmar mobile number: " + text
+    let digits = replace(replace(replace(trim(text), " ", ""), "-", ""), "(", "")
+    digits = replace(digits, ")", "")
+    if starts_with(digits, "+"):
+        return digits
+    if starts_with(digits, "959"):
+        return "+" + digits
+    return "+959" + substring(digits, 2, len(digits))
+
+# Lowercase ascii slug: a-z, 0-9 and single inner dashes.
+export fn validate_slug(text):
+    if text == "" or starts_with(text, "-") or ends_with(text, "-") or contains(text, "--"):
+        return false
+    let index = 0
+    while index < len(text):
+        let ch = substring(text, index, index + 1)
+        let code = codepoints(ch)[0]
+        if not ((code >= 97 and code <= 122) or validate_is_digit(ch) or ch == "-"):
+            return false
+        index = index + 1
+    return true
+
+# Text -> slug. ASCII letters/digits are kept (lowercased), every
+# other run of characters becomes one dash. Non-ASCII text (for
+# example Myanmar script) is dropped, so it can return "".
+export fn validate_slugify(text):
+    let result = ""
+    let last_dash = true
+    let index = 0
+    while index < len(text):
+        let ch = lower(substring(text, index, index + 1))
+        let code = codepoints(ch)[0]
+        if (code >= 97 and code <= 122) or validate_is_digit(ch):
+            result = result + ch
+            last_dash = false
+        else:
+            if not last_dash:
+                result = result + "-"
+                last_dash = true
+        index = index + 1
+    if ends_with(result, "-"):
+        result = substring(result, 0, len(result) - 1)
+    return result
+
+# Canonical 8-4-4-4-12 hex UUID shape. Version/variant nibbles
+# are not enforced; this checks shape, not provenance.
+export fn validate_uuid(text):
+    let groups = split(lower(text), "-")
+    if len(groups) != 5:
+        return false
+    let sizes = [8, 4, 4, 4, 12]
+    let group_index = 0
+    while group_index < 5:
+        let group = groups[group_index]
+        if len(group) != sizes[group_index]:
+            return false
+        let index = 0
+        while index < len(group):
+            let ch = substring(group, index, index + 1)
+            let code = codepoints(ch)[0]
+            if not (validate_is_digit(ch) or (code >= 97 and code <= 102)):
+                return false
+            index = index + 1
+        group_index = group_index + 1
+    return true
+
+# "#rgb", "#rrggbb" or "#rrggbbaa" hex color.
+export fn validate_hex_color(text):
+    if not starts_with(text, "#"):
+        return false
+    let body = lower(substring(text, 1, len(text)))
+    if len(body) != 3 and len(body) != 6 and len(body) != 8:
+        return false
+    let index = 0
+    while index < len(body):
+        let ch = substring(body, index, index + 1)
+        let code = codepoints(ch)[0]
+        if not (validate_is_digit(ch) or (code >= 97 and code <= 102)):
+            return false
+        index = index + 1
+    return true
+
+export fn validate_ipv4(text):
+    let parts = split(text, ".")
+    if len(parts) != 4:
+        return false
+    for part in parts:
+        if not validate_all_digits(part) or len(part) > 3:
+            return false
+        if len(part) > 1 and starts_with(part, "0"):
+            return false
+        let value = 0
+        let index = 0
+        while index < len(part):
+            value = value * 10 + codepoints(substring(part, index, index + 1))[0] - 48
+            index = index + 1
+        if value > 255:
+            return false
+    return true
+
+# 3-32 chars: lowercase letters, digits, "_", "." or "-", and it
+# must start with a letter or digit. Uppercase returns false so
+# stored usernames stay canonical.
+export fn validate_username(text):
+    if len(text) < 3 or len(text) > 32:
+        return false
+    if not validate_is_alnum(substring(text, 0, 1)):
+        return false
+    if lower(text) != text:
+        return false
+    let index = 0
+    while index < len(text):
+        let ch = substring(text, index, index + 1)
+        if not validate_is_alnum(ch) and ch != "_" and ch != "." and ch != "-":
+            return false
+        index = index + 1
+    return true
+
+# 0-4: one point each for length >= 8, length >= 12, mixed case
+# plus a digit, and a symbol. A guide for UI meters, not a
+# security guarantee; pair it with a real minimum length.
+export fn validate_password_strength(text):
+    let score = 0
+    if len(text) >= 8:
+        score = score + 1
+    if len(text) >= 12:
+        score = score + 1
+    let has_lower = false
+    let has_upper = false
+    let has_digit = false
+    let has_symbol = false
+    let index = 0
+    while index < len(text):
+        let ch = substring(text, index, index + 1)
+        let code = codepoints(ch)[0]
+        if code >= 97 and code <= 122:
+            has_lower = true
+        else:
+            if code >= 65 and code <= 90:
+                has_upper = true
+            else:
+                if validate_is_digit(ch):
+                    has_digit = true
+                else:
+                    has_symbol = true
+        index = index + 1
+    if has_lower and has_upper and has_digit:
+        score = score + 1
+    if has_symbol:
+        score = score + 1
+    return score
+
+# Names of fields that are missing, none, or blank text, in the
+# order given. Empty list means the record is complete.
+export fn validate_required(record, fields):
+    let missing = []
+    for field in fields:
+        if not contains(record, field):
+            missing = append(missing, field)
+        else:
+            let value = record[field]
+            if type(value) == "none":
+                missing = append(missing, field)
+            else:
+                if type(value) == "text" and trim(value) == "":
+                    missing = append(missing, field)
+    return missing

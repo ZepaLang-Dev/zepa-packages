@@ -1,0 +1,80 @@
+import "src/main"
+
+assert(validate_email("smith@example.com"), "email plain")
+assert(validate_email("first.last+tag@sub.example.co.uk"), "email plus and subdomain")
+assert(not validate_email("smith.example.com"), "email missing at")
+assert(not validate_email("smith@@example.com"), "email double at")
+assert(not validate_email(".smith@example.com"), "email leading dot")
+assert(not validate_email("smith@example"), "email host needs dot")
+assert(not validate_email("smith @example.com"), "email space")
+assert(not validate_email("smith@example.c"), "email tld too short")
+
+assert(validate_url("https://example.com/path?q=1#top"), "url full")
+assert(validate_url("http://localhost:8080/x"), "url localhost port")
+assert(not validate_url("ftp://example.com"), "url scheme")
+assert(not validate_url("https://example"), "url host needs dot")
+assert(not validate_url("https://example.com:99999/"), "url port range")
+assert(not validate_url("https://user@example.com/"), "url userinfo rejected")
+
+assert(validate_phone_mm("09123456789"), "mm phone local")
+assert(validate_phone_mm("+959123456789"), "mm phone international")
+assert(validate_phone_mm("09 123 456 789"), "mm phone spaces")
+assert(not validate_phone_mm("08123456789"), "mm phone wrong prefix")
+assert(not validate_phone_mm("09123"), "mm phone too short")
+assert(not validate_phone_mm("+441234567890"), "mm phone wrong country")
+assert(validate_normalize_phone_mm("09123456789") == "+959123456789", "normalize local")
+assert(validate_normalize_phone_mm("959123456789") == "+959123456789", "normalize bare country")
+assert(validate_normalize_phone_mm("+959123456789") == "+959123456789", "normalize already canonical")
+
+fn bad_phone():
+    return validate_normalize_phone_mm("12345")
+let caught = ""
+try:
+    bad_phone()
+except error:
+    caught = str(error)
+assert(contains(caught, "Myanmar mobile"), "normalize invalid raises")
+
+assert(validate_slug("hello-world-2"), "slug ok")
+assert(not validate_slug("Hello"), "slug uppercase")
+assert(not validate_slug("-hello"), "slug leading dash")
+assert(not validate_slug("hello--world"), "slug double dash")
+assert(validate_slugify("Hello, Zepa World!") == "hello-zepa-world", "slugify basic")
+assert(validate_slugify("  Multiple   spaces  ") == "multiple-spaces", "slugify spaces")
+assert(validate_slugify("!!!") == "", "slugify symbols only")
+
+assert(validate_uuid("550e8400-e29b-41d4-a716-446655440000"), "uuid ok")
+assert(validate_uuid("550E8400-E29B-41D4-A716-446655440000"), "uuid uppercase")
+assert(not validate_uuid("550e8400e29b41d4a716446655440000"), "uuid missing dashes")
+assert(not validate_uuid("550e8400-e29b-41d4-a716-44665544000g"), "uuid bad hex")
+
+assert(validate_hex_color("#fff"), "hex short")
+assert(validate_hex_color("#1a2B3c"), "hex six mixed case")
+assert(validate_hex_color("#1a2b3c4d"), "hex eight with alpha")
+assert(not validate_hex_color("fff"), "hex missing hash")
+assert(not validate_hex_color("#ffff"), "hex bad length")
+assert(not validate_hex_color("#ggg"), "hex bad digits")
+
+assert(validate_ipv4("192.168.1.1"), "ipv4 ok")
+assert(validate_ipv4("0.0.0.0"), "ipv4 zeros")
+assert(not validate_ipv4("256.1.1.1"), "ipv4 range")
+assert(not validate_ipv4("192.168.01.1"), "ipv4 leading zero")
+assert(not validate_ipv4("192.168.1"), "ipv4 parts")
+
+assert(validate_username("smith_09"), "username ok")
+assert(not validate_username("ab"), "username too short")
+assert(not validate_username("Smith"), "username uppercase")
+assert(not validate_username("_smith"), "username leading underscore")
+assert(not validate_username("smith!"), "username symbol")
+
+assert(validate_password_strength("abc") == 0, "password weak")
+assert(validate_password_strength("abcdefgh") == 1, "password length only")
+assert(validate_password_strength("Abcdefg12345") == 3, "password mixed long")
+assert(validate_password_strength("Abcdefg12345!") == 4, "password full")
+
+let missing = validate_required({"name": "Smith", "city": "  ", "age": none}, ["name", "city", "age", "phone"])
+assert(len(missing) == 3, "required count")
+assert(missing[0] == "city" and missing[1] == "age" and missing[2] == "phone", "required order")
+assert(len(validate_required({"name": "Smith"}, ["name"])) == 0, "required complete")
+
+say "validate package: all tests passed"

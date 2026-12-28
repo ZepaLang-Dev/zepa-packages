@@ -1,0 +1,65 @@
+import "src/main"
+
+let parsed = semver_parse("v1.2.3-beta.1+build.5")
+assert(parsed["major"] == 1 and parsed["minor"] == 2 and parsed["patch"] == 3, "parse core")
+assert(parsed["prerelease"] == "beta.1" and parsed["build"] == "build.5", "parse pre/build")
+assert(semver_format(parsed) == "1.2.3-beta.1+build.5", "format round-trip")
+assert(semver_format(semver_parse("0.1.0")) == "0.1.0", "format plain")
+
+assert(semver_is_valid("2.13.0"), "valid release")
+assert(not semver_is_valid("1.2"), "partial is not a version")
+assert(not semver_is_valid("01.2.3"), "leading zero invalid")
+assert(not semver_is_valid("1.2.3-01"), "prerelease leading zero invalid")
+assert(not semver_is_valid("1.2.x"), "wildcard invalid")
+assert(not semver_is_valid(""), "empty invalid")
+
+assert(semver_compare("1.0.0", "2.0.0") == -1, "compare major")
+assert(semver_compare("1.2.0", "1.10.0") == -1, "compare numeric not text")
+assert(semver_compare("1.0.0-alpha", "1.0.0") == -1, "prerelease before release")
+assert(semver_compare("1.0.0-alpha", "1.0.0-alpha.1") == -1, "shorter prerelease first")
+assert(semver_compare("1.0.0-alpha.1", "1.0.0-alpha.beta") == -1, "numeric ident before text")
+assert(semver_compare("1.0.0-beta", "1.0.0-beta.2") == -1, "beta ordering")
+assert(semver_compare("1.0.0-rc.1", "1.0.0") == -1, "rc before release")
+assert(semver_compare("1.0.0+build1", "1.0.0+build2") == 0, "build ignored")
+assert(semver_equal("v1.2.3", "1.2.3"), "equal with v prefix")
+
+assert(semver_satisfies("1.2.3", "1.2.3"), "bare exact")
+assert(not semver_satisfies("1.2.4", "1.2.3"), "bare exact rejects")
+assert(semver_satisfies("1.9.0", "^1.2.3"), "caret allows minor")
+assert(not semver_satisfies("2.0.0", "^1.2.3"), "caret blocks major")
+assert(not semver_satisfies("1.2.2", "^1.2.3"), "caret blocks below")
+assert(semver_satisfies("0.2.9", "^0.2.3"), "caret 0.x allows patch")
+assert(not semver_satisfies("0.3.0", "^0.2.3"), "caret 0.x blocks minor")
+assert(semver_satisfies("0.0.3", "^0.0.3"), "caret 0.0.x exact patch")
+assert(not semver_satisfies("0.0.4", "^0.0.3"), "caret 0.0.x blocks patch")
+assert(semver_satisfies("1.2.9", "~1.2.3"), "tilde allows patch")
+assert(not semver_satisfies("1.3.0", "~1.2.3"), "tilde blocks minor")
+assert(semver_satisfies("1.9.0", "~1"), "tilde partial major")
+assert(semver_satisfies("1.2.0", ">=1.2.0, <2.0.0"), "range lower edge")
+assert(not semver_satisfies("2.0.0", ">=1.2.0, <2.0.0"), "range upper edge")
+assert(semver_satisfies("2.13.0", ">=2.13.0"), "registry style requirement")
+assert(not semver_satisfies("2.12.0", ">=2.13.0"), "registry style rejects old")
+
+assert(semver_bump("1.2.3", "major") == "2.0.0", "bump major")
+assert(semver_bump("1.2.3-beta.1", "minor") == "1.3.0", "bump minor drops prerelease")
+assert(semver_bump("0.1.0", "patch") == "0.1.1", "bump patch")
+
+fn bad_bump():
+    return semver_bump("1.2.3", "epoch")
+let caught = ""
+try:
+    bad_bump()
+except error:
+    caught = str(error)
+assert(contains(caught, "major, minor or patch"), "bad bump raises")
+
+fn bad_req():
+    return semver_satisfies("1.2.3", "=1.2.3")
+caught = ""
+try:
+    bad_req()
+except error:
+    caught = str(error)
+assert(caught != "", "equals form raises like the CLI")
+
+say "semver package: all tests passed"

@@ -1,0 +1,12 @@
+[package]
+name = "money"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Money amounts in minor units: parse, format with grouping, add/subtract, split. No currency conversion."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

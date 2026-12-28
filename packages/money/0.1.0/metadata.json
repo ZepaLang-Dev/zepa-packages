@@ -1,0 +1,53 @@
+{
+  "artifact": "money-0.1.0.pkg",
+  "checksum": "4cd73cebd1486c66266480cc4712bbfaf79e80ab348bd91c2f1366ec958a14d5",
+  "dependencies": {},
+  "description": "Money in minor units: parse, grouped format, add/subtract, split.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "8189338993d8f798d72b747d78f5d5ce03de468e79f802e3dcde93a39ddd7b8d",
+      "size": 195
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "d373bfc5ba5dbc71a9bbe824f5fccfdcadd354f76b12a75b16438a9f71c61f4e",
+      "size": 175
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "7c1297dfde6f358acbd78b3a83ce2d015457ddff70e4ba95e660d2d40d15ed8a",
+      "size": 2154
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "f0fd1ddd39dd3ace12a40f6661eaddf1adc072e12cc15e714ed2d1972ce7bf75",
+      "size": 443
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "31874ce3c18a764219d635b1a25a69d5c5f022135b8b8ec90cc63fca48ca0f27",
+      "size": 319
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "money",
+    "currency"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "money",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/money/0.1.0/money-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

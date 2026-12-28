@@ -1,0 +1,76 @@
+# money 0.1.0 - integer minor units (kyat/pya, cents). No conversion, no permissions.
+fn money_digits(s):
+    let i = 0
+    while i < len(s):
+        let c = codepoints(substring(s, i, i+1))[0]
+        if c < 48 or c > 57:
+            return false
+        i = i + 1
+    return len(s) > 0
+export fn money_parse(text):
+    let s = trim(replace(text, ",", ""))
+    let neg = starts_with(s, "-")
+    if neg:
+        s = substring(s, 1, len(s))
+    let parts = split(s, ".")
+    if len(parts) > 2 or not money_digits(parts[0]):
+        raise "money: invalid amount: " + text
+    let frac = "00"
+    if len(parts) == 2:
+        if len(parts[1]) > 2 or not money_digits(parts[1]):
+            raise "money: invalid fraction: " + text
+        frac = parts[1]
+        if len(frac) == 1:
+            frac = frac + "0"
+    let whole = 0
+    let i = 0
+    while i < len(parts[0]):
+        whole = whole * 10 + codepoints(substring(parts[0], i, i+1))[0] - 48
+        i = i + 1
+    let cents = codepoints(substring(frac,0,1))[0]-48
+    cents = cents * 10 + codepoints(substring(frac,1,2))[0]-48
+    let v = whole * 100 + cents
+    if neg:
+        return 0 - v
+    return v
+export fn money_format(minor):
+    let neg = minor < 0
+    let v = minor
+    if neg:
+        v = 0 - v
+    let whole = str(v / 100)
+    let frac = v % 100
+    let grouped = ""
+    let i = len(whole)
+    let count = 0
+    while i > 0:
+        grouped = substring(whole, i-1, i) + grouped
+        count = count + 1
+        i = i - 1
+        if count == 3 and i > 0:
+            grouped = "," + grouped
+            count = 0
+    let fs = str(frac)
+    if frac < 10:
+        fs = "0" + fs
+    if neg:
+        return "-" + grouped + "." + fs
+    return grouped + "." + fs
+export fn money_add(a, b):
+    return a + b
+export fn money_sub(a, b):
+    return a - b
+export fn money_split(minor, n):
+    if n <= 0:
+        raise "money: split count must be positive"
+    let base = minor / n
+    let rem = minor % n
+    let out = []
+    let i = 0
+    while i < n:
+        if i < rem:
+            out = append(out, base + 1)
+        else:
+            out = append(out, base)
+        i = i + 1
+    return out

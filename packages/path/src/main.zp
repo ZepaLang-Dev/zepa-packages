@@ -1,0 +1,68 @@
+# path 0.1.0 - path TEXT helpers only, no filesystem access/permissions.
+export fn path_normalize(p):
+    let s = replace(p, "\\", "/")
+    let abs = starts_with(s, "/")
+    let out = []
+    for part in split(s, "/"):
+        if part == "" or part == ".":
+            continue
+        if part == "..":
+            if len(out) > 0 and out[len(out)-1] != "..":
+                let kept = []
+                let i = 0
+                while i < len(out) - 1:
+                    kept = append(kept, out[i])
+                    i = i + 1
+                out = kept
+            elif not abs:
+                out = append(out, part)
+        else:
+            out = append(out, part)
+    let joined = join(out, "/")
+    if abs:
+        return "/" + joined
+    if joined == "":
+        return "."
+    return joined
+export fn path_join(a, b):
+    if b == "":
+        return path_normalize(a)
+    if starts_with(b, "/"):
+        return path_normalize(b)
+    return path_normalize(a + "/" + b)
+export fn path_basename(p):
+    let n = path_normalize(p)
+    let parts = split(n, "/")
+    return parts[len(parts)-1]
+export fn path_dirname(p):
+    let n = path_normalize(p)
+    let parts = split(n, "/")
+    if len(parts) <= 1:
+        if starts_with(n, "/"):
+            return "/"
+        return "."
+    let kept = []
+    let i = 0
+    while i < len(parts) - 1:
+        kept = append(kept, parts[i])
+        i = i + 1
+    let d = join(kept, "/")
+    if starts_with(n, "/") and not starts_with(d, "/"):
+        d = "/" + d
+    if d == "":
+        return "/"
+    return d
+export fn path_extension(p):
+    let base = path_basename(p)
+    let parts = split(base, ".")
+    if len(parts) < 2 or parts[0] == "" and len(parts) == 2:
+        return ""
+    return parts[len(parts)-1]
+export fn path_stem(p):
+    let base = path_basename(p)
+    let ext = path_extension(p)
+    if ext == "":
+        return base
+    return substring(base, 0, len(base) - len(ext) - 1)
+export fn path_is_absolute(p):
+    return starts_with(p, "/") or starts_with(p, "\\")

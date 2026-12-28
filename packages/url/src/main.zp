@@ -1,0 +1,172 @@
+# url 0.1.0 - parse/build absolute URLs and query strings.
+# Flat namespace: exports carry url_ prefix and never shadow the
+# core url_encode/url_decode builtins (percent coding stays core).
+# No permissions and no network: text in, parts out. Relative URLs,
+# userinfo (user:pass@host) and IPv6 literals are NOT supported in
+# v1 and raise instead of being guessed at.
+
+fn url_find(text, needle, start):
+    let index = start
+    while index + len(needle) <= len(text):
+        if substring(text, index, index + len(needle)) == needle:
+            return index
+        index = index + 1
+    return -1
+
+fn url_is_digit(ch):
+    let code = codepoints(ch)[0]
+    return code >= 48 and code <= 57
+
+fn url_is_alpha(ch):
+    let code = codepoints(ch)[0]
+    return (code >= 65 and code <= 90) or (code >= 97 and code <= 122)
+
+# Query text ("a=1&b=two+words") -> map. A bare key gets "".
+# "+" means space, "%2B" stays a literal plus. Repeated keys:
+# the last value wins. Empty query -> empty map.
+export fn url_query_parse(query):
+    let params = {}
+    if query == "":
+        return params
+    for pair in split(query, "&"):
+        if pair == "":
+            continue
+        let eq = url_find(pair, "=", 0)
+        if eq < 0:
+            params[url_decode(replace(pair, "+", " "))] = ""
+        else:
+            let key = url_decode(replace(substring(pair, 0, eq), "+", " "))
+            let value = url_decode(replace(substring(pair, eq + 1, len(pair)), "+", " "))
+            params[key] = value
+    return params
+
+# Map -> "a=1&b=two%20words" with sorted keys, percent-encoded.
+# Values are stringified; none becomes "".
+export fn url_query_string(params):
+    let pairs = []
+    for key in keys(params):
+        let value = params[key]
+        if type(value) == "none":
+            value = ""
+        pairs = append(pairs, url_encode(key) + "=" + url_encode(str(value)))
+    return join(pairs, "&")
+
+# Parse an absolute URL into a map:
+#   scheme, host (lowercase), port (number, 0 when absent),
+#   path ("/" when absent), query (raw text, "" when absent),
+#   fragment ("" when absent), params (decoded query map).
+# Raises on a missing scheme, empty host, bad port, spaces,
+# userinfo, or an IPv6 literal host.
+export fn url_parse(text):
+    if contains(text, " ") or contains(text, "\t") or contains(text, "\n"):
+        raise "url: whitespace is not allowed, percent-encode it first"
+    let scheme_end = url_find(text, "://", 0)
+    if scheme_end <= 0:
+        raise "url: expected scheme://host, got: " + text
+    let scheme = lower(substring(text, 0, scheme_end))
+    let index = 0
+    while index < len(scheme):
+        let ch = substring(scheme, index, index + 1)
+        if not url_is_alpha(ch) and not url_is_digit(ch) and ch != "+" and ch != "-" and ch != ".":
+            raise "url: invalid scheme: " + scheme
+        index = index + 1
+    if not url_is_alpha(substring(scheme, 0, 1)):
+        raise "url: scheme must start with a letter: " + scheme
+    let rest = substring(text, scheme_end + 3, len(text))
+    let fragment = ""
+    let hash = url_find(rest, "#", 0)
+    if hash >= 0:
+        fragment = substring(rest, hash + 1, len(rest))
+        rest = substring(rest, 0, hash)
+    let query = ""
+    let qmark = url_find(rest, "?", 0)
+    if qmark >= 0:
+        query = substring(rest, qmark + 1, len(rest))
+        rest = substring(rest, 0, qmark)
+    let path = "/"
+    let slash = url_find(rest, "/", 0)
+    let authority = rest
+    if slash >= 0:
+        authority = substring(rest, 0, slash)
+        path = substring(rest, slash, len(rest))
+    if contains(authority, "@"):
+        raise "url: userinfo is not supported in v1"
+    if starts_with(authority, "["):
+        raise "url: IPv6 literal hosts are not supported in v1"
+    let host = authority
+    let port = 0
+    let colon = url_find(authority, ":", 0)
+    if colon >= 0:
+        host = substring(authority, 0, colon)
+        let port_text = substring(authority, colon + 1, len(authority))
+        if port_text == "":
+            raise "url: empty port in: " + text
+        let digit_index = 0
+        while digit_index < len(port_text):
+            if not url_is_digit(substring(port_text, digit_index, digit_index + 1)):
+                raise "url: invalid port in: " + text
+            port = port * 10 + codepoints(substring(port_text, digit_index, digit_index + 1))[0] - 48
+            digit_index = digit_index + 1
+        if port < 1 or port > 65535:
+            raise "url: port out of range in: " + text
+    if host == "":
+        raise "url: empty host in: " + text
+    return {"scheme": scheme, "host": lower(host), "port": port, "path": path, "query": query, "fragment": fragment, "params": url_query_parse(query)}
+
+# Parts map (as from url_parse) -> URL text. "query" raw text wins
+# when non-empty, otherwise "params" is encoded with sorted keys.
+# Path defaults to "/" and gains a leading "/" when missing.
+export fn url_build(parts):
+    if not contains(parts, "scheme") or not contains(parts, "host"):
+        raise "url: build needs scheme and host"
+    let result = lower(str(parts["scheme"])) + "://" + lower(str(parts["host"]))
+    if contains(parts, "port") and type(parts["port"]) == "number" and parts["port"] > 0:
+        result = result + ":" + str(parts["port"])
+    let path = "/"
+    if contains(parts, "path") and str(parts["path"]) != "":
+        path = str(parts["path"])
+    if not starts_with(path, "/"):
+        path = "/" + path
+    result = result + path
+    let query = ""
+    if contains(parts, "query"):
+        query = str(parts["query"])
+    if query == "" and contains(parts, "params"):
+        query = url_query_string(parts["params"])
+    if query != "":
+        result = result + "?" + query
+    if contains(parts, "fragment") and str(parts["fragment"]) != "":
+        result = result + "#" + str(parts["fragment"])
+    return result
+
+# Merge params into a URL: new keys replace existing ones, the
+# fragment is kept, and the query is re-encoded with sorted keys.
+export fn url_with_params(text, params):
+    let parts = url_parse(text)
+    let merged = parts["params"]
+    for key in keys(params):
+        merged[key] = params[key]
+    parts["params"] = merged
+    parts["query"] = ""
+    return url_build(parts)
+
+# True only for a parseable http:// or https:// URL. Never raises.
+export fn url_is_http(text):
+    let ok = true
+    let parts = {}
+    try:
+        parts = url_parse(text)
+    except error:
+        ok = false
+    if not ok:
+        return false
+    return parts["scheme"] == "http" or parts["scheme"] == "https"
+
+# "scheme://host[:port]" with the default port left out.
+export fn url_origin(text):
+    let parts = url_parse(text)
+    let result = parts["scheme"] + "://" + parts["host"]
+    let is_default = (parts["scheme"] == "http" and parts["port"] == 80) or (parts["scheme"] == "https" and parts["port"] == 443)
+    if parts["port"] > 0 and not is_default:
+        result = result + ":" + str(parts["port"])
+    return result
