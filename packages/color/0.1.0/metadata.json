@@ -1,0 +1,53 @@
+{
+  "artifact": "color-0.1.0.pkg",
+  "checksum": "1c5e0f74fb976d5fbc239a8ecf5ea6c1d70c80ca0faeac9262c166a7b7de3e0a",
+  "dependencies": {},
+  "description": "Hex/RGB color helpers: parse, format, mix, lighten/darken, luminance.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "f65f2ae542537c2745ad6aa8615611e1b57c210f8a95eac5e6ec88d38a5ee6ff",
+      "size": 176
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "95c609ba01a35e6da1a8f65bbfa9eb7ed5ef1ae82057af64a112facd43625a26",
+      "size": 156
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "d2452e1e12195dd3e0266266737c314f8f57f7515f3412ad5c5e0d58327508ac",
+      "size": 1629
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "4f35206088ab689e9b6abb57cca6ee015200566101d99bd79352f476b04545aa",
+      "size": 535
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "6c8d940714ec383293d4fe9503312b2d21ef35a2d2a4a85754c1d4a2fc8fd888",
+      "size": 300
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "color",
+    "ui"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "color",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/color/0.1.0/color-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}
