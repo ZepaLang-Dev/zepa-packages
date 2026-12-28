@@ -1,0 +1,54 @@
+{
+  "artifact": "url-0.1.0.pkg",
+  "checksum": "332887736c078eac4dd9563f9906ad278ac3e779e7f1194f3e9ec1cb318085ff",
+  "dependencies": {},
+  "description": "URL parse/build, query strings, origin. Text in, parts out, no network.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "cb0240d2bb4eb45163b7be2c16488dbb971e6dd79c67e39d091d73826725e2fe",
+      "size": 868
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "437317018a95ec2e888c865769615051692a4cab970599379f0f848fec52c063",
+      "size": 998
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "d8b1063cc1c0df0d19999226515bfbd397e7b36ec8129dc7ad4b3fd473884594",
+      "size": 6985
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "a7ed08a5a7e73cd08cbee71d1eae91de49ba3828d5c02d414eb69cd4b1fa55ed",
+      "size": 2966
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "5d81092c2fb304bcfd9251dd2fe8390f46e8bba7773a42f7379b532e5a3213d5",
+      "size": 285
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "url",
+    "query",
+    "web"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "url",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/url/0.1.0/url-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}
