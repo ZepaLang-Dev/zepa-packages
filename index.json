@@ -1026,6 +1026,30 @@
       "zepa": ">=2.13.0"
     },
     {
+      "checksum": "7331377bc773b1655f2b4ee694e35e45a30af5bc21a82271dbae81fd3a668708",
+      "dependencies": {},
+      "description": "Django/Laravel-style web framework core: routing, ORM/migrations, admin, auth/session/CSRF, templates, forms. Dispatch core; HTTP server builtin pending.",
+      "keywords": [
+        "web",
+        "framework",
+        "django",
+        "laravel",
+        "orm",
+        "admin",
+        "auth"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "web",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/web/0.1.0/web-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
       "checksum": "8e9fe3bc8e1b4ac789f8eea9bae96371726585f41eb003e84738f6617c10b6a7",
       "dependencies": {},
       "description": "Webhook helpers: HMAC-SHA256 sign/verify payloads, event envelope.",

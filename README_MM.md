@@ -76,6 +76,7 @@ file သက်သက်၊ server မလိုပါ။
 | `iot` | 0.1.0 | မရှိ | IoT helpers: temperature x10, sensor ranges/alerts, telemetry, battery percent. (needs Zepa >=2.13.0) |
 | `mqtt` | 0.1.0 | မရှိ | MQTT helpers: topic build/validate, +/# wildcard match, QoS, message envelope. (needs Zepa >=2.13.0) |
 | `geojson` | 0.1.0 | မရှိ | GeoJSON helpers: scaled-integer points/features/collections, bbox, validation. (needs Zepa >=2.13.0) |
+| `web` | 0.1.0 | မရှိ | Django/Laravel-style framework core: routing, ORM/migrations, admin, auth, templates, forms (dispatch core; server pending) (needs Zepa >=2.13.0) |
 
 ## အခြေအနေ အမှန်
 

@@ -188,6 +188,7 @@ PACKAGES = [
     {"name": "iot", "version": "0.1.0", "description": "IoT helpers: temperature x10, sensor ranges/alerts, telemetry, battery percent.", "keywords": ["iot", "sensor", "telemetry", "embedded"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "mqtt", "version": "0.1.0", "description": "MQTT helpers: topic build/validate, +/# wildcard match, QoS, message envelope.", "keywords": ["mqtt", "iot", "messaging"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "geojson", "version": "0.1.0", "description": "GeoJSON helpers: scaled-integer points/features/collections, bbox, validation.", "keywords": ["geojson", "geo", "maps", "web"], "permissions": [], "zepa": ">=2.13.0"},
+    {"name": "web", "version": "0.1.0", "description": "Django/Laravel-style web framework core: routing, ORM/migrations, admin, auth/session/CSRF, templates, forms. Dispatch core; HTTP server builtin pending.", "keywords": ["web", "framework", "django", "laravel", "orm", "admin", "auth"], "permissions": [], "zepa": ">=2.13.0"},
 ]
 
 PACKAGE_FILES = [

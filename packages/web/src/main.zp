@@ -1,0 +1,440 @@
+# web 0.1.0 - Django-like batteries-included framework core for Zepa.
+# Pure dispatch core (WSGI-style): request map in, response map out.
+# No socket builtin exists yet, so serving needs the planned
+# http_serve builtin (see DESIGN.md); everything here is testable
+# today and the starter runs handlers through web_dispatch.
+# Flat namespace: exports carry web_ prefix. No permissions.
+# Integrates registry packages by convention: router patterns,
+# template {{key}} escaped rendering, validate-style forms,
+# sqlite parameterized SQL, jwt/hmac auth, cookies/headers maps.
+
+# ---------- routing ----------
+fn web_segments(path):
+    let p = path
+    if starts_with(p, "/"):
+        p = substring(p, 1, len(p))
+    if ends_with(p, "/") and len(p) > 0:
+        p = substring(p, 0, len(p) - 1)
+    if p == "":
+        return []
+    return split(p, "/")
+
+export fn web_route(method, pattern, name, handler):
+    return {"method": method, "pattern": pattern, "name": name, "handler": handler}
+
+fn web_match_pattern(pattern, path):
+    let wanted = web_segments(pattern)
+    let actual = web_segments(path)
+    if len(wanted) != len(actual):
+        return {"matched": false, "params": {}}
+    let params = {}
+    let i = 0
+    while i < len(wanted):
+        if starts_with(wanted[i], ":"):
+            params[substring(wanted[i], 1, len(wanted[i]))] = actual[i]
+        elif wanted[i] != actual[i]:
+            return {"matched": false, "params": {}}
+        i = i + 1
+    return {"matched": true, "params": params}
+
+# Returns {matched, name, params, handler, allowed:[methods]}.
+# allowed non-empty + matched false means 405, empty means 404.
+export fn web_match(routes, method, path):
+    let allowed = []
+    for route in routes:
+        let result = web_match_pattern(route["pattern"], path)
+        if result["matched"]:
+            if route["method"] == method:
+                return {"matched": true, "name": route["name"], "params": result["params"], "handler": route["handler"], "allowed": allowed}
+            allowed = append(allowed, route["method"])
+    return {"matched": false, "name": "", "params": {}, "handler": "", "allowed": allowed}
+
+export fn web_reverse(routes, name, params):
+    for route in routes:
+        if route["name"] == name:
+            let parts = []
+            for seg in web_segments(route["pattern"]):
+                if starts_with(seg, ":"):
+                    let key = substring(seg, 1, len(seg))
+                    let found = false
+                    for k in keys(params):
+                        if k == key:
+                            parts = append(parts, str(params[k]))
+                            found = true
+                    if not found:
+                        raise "web: missing param " + key
+                else:
+                    parts = append(parts, seg)
+            return "/" + join(parts, "/")
+    raise "web: unknown route " + name
+
+# ---------- request / response ----------
+export fn web_parse_query(query):
+    let out = {}
+    if query == "":
+        return out
+    for pair in split(query, "&"):
+        if pair == "":
+            continue
+        let kv = split(pair, "=")
+        if len(kv) >= 2:
+            out[kv[0]] = url_decode(substring(pair, len(kv[0]) + 1, len(pair)))
+        else:
+            out[kv[0]] = ""
+    return out
+
+export fn web_request(method, path, query, headers, body):
+    let clean = {}
+    for k in keys(headers):
+        clean[lower(trim(k))] = headers[k]
+    return {"method": method, "path": path, "query": web_parse_query(query), "headers": clean, "body": body, "params": {}, "user": ""}
+
+export fn web_form_data(request):
+    return web_parse_query(request["body"])
+
+export fn web_json_data(request):
+    if trim(request["body"]) == "":
+        return {}
+    return from_json(request["body"])
+
+export fn web_response(status, body, content_type):
+    return {"status": status, "body": body, "headers": {"content-type": content_type}}
+
+export fn web_html(body):
+    return web_response(200, body, "text/html; charset=utf-8")
+
+export fn web_json_response(value):
+    return web_response(200, json(value), "application/json")
+
+export fn web_redirect(location):
+    let r = web_response(302, "", "text/html; charset=utf-8")
+    r["headers"]["location"] = location
+    return r
+
+export fn web_not_found():
+    return web_response(404, "Not Found", "text/plain; charset=utf-8")
+
+export fn web_method_not_allowed(allowed):
+    let r = web_response(405, "Method Not Allowed", "text/plain; charset=utf-8")
+    r["headers"]["allow"] = join(allowed, ", ")
+    return r
+
+export fn web_security_headers(response):
+    response["headers"]["x-content-type-options"] = "nosniff"
+    response["headers"]["x-frame-options"] = "DENY"
+    response["headers"]["referrer-policy"] = "same-origin"
+    return response
+
+# Middleware = list of fn(request) -> request or response map with
+# "status". Returning a response short-circuits (Django-style).
+export fn web_dispatch(routes, middleware, request):
+    let req = request
+    for mw in middleware:
+        let out = mw(req)
+        for k in keys(out):
+            if k == "status":
+                return web_security_headers(out)
+        req = out
+    let matched = web_match(routes, req["method"], req["path"])
+    if not matched["matched"]:
+        if len(matched["allowed"]) > 0:
+            return web_security_headers(web_method_not_allowed(matched["allowed"]))
+        return web_security_headers(web_not_found())
+    req["params"] = matched["params"]
+    let handler = matched["handler"]
+    return web_security_headers(handler(req))
+
+# ---------- templates (escaped {{key}}, no code execution) ----------
+export fn web_escape(text):
+    let out = replace(text, "&", "&amp;")
+    out = replace(out, "<", "&lt;")
+    out = replace(out, ">", "&gt;")
+    out = replace(out, "\"", "&quot;")
+    return out
+
+export fn web_render(text, values):
+    let out = text
+    for k in keys(values):
+        out = replace(out, "{{" + k + "}}", web_escape(str(values[k])))
+        out = replace(out, "{{ " + k + " }}", web_escape(str(values[k])))
+    return out
+
+# ---------- forms ----------
+fn web_to_int(text):
+    let sign = 1
+    let i = 0
+    if starts_with(text, "-"):
+        sign = 0 - 1
+        i = 1
+    let n = 0
+    while i < len(text):
+        n = n * 10 + codepoints(substring(text, i, i + 1))[0] - 48
+        i = i + 1
+    return sign * n
+
+fn web_is_int(text):
+    if text == "":
+        return false
+    let i = 0
+    if starts_with(text, "-"):
+        i = 1
+    if i >= len(text):
+        return false
+    while i < len(text):
+        let code = codepoints(substring(text, i, i + 1))[0]
+        if code < 48 or code > 57:
+            return false
+        i = i + 1
+    return true
+
+# fields: [{name, type: text|email|int|bool, required, min, max}]
+# min/max = length bounds for text, value bounds for int (0 = none).
+export fn web_form_validate(fields, data):
+    let errors = {}
+    let cleaned = {}
+    for field in fields:
+        let name = field["name"]
+        let value = ""
+        for k in keys(data):
+            if k == name:
+                value = trim(str(data[k]))
+        if value == "":
+            if field["required"]:
+                errors[name] = "required"
+            continue
+        if field["type"] == "email":
+            if not contains(value, "@") or not contains(value, ".") or contains(value, " "):
+                errors[name] = "invalid email"
+                continue
+        elif field["type"] == "int":
+            if not web_is_int(value):
+                errors[name] = "invalid integer"
+                continue
+            let n = web_to_int(value)
+            if field["min"] != 0 and n < field["min"]:
+                errors[name] = "too small"
+                continue
+            if field["max"] != 0 and n > field["max"]:
+                errors[name] = "too large"
+                continue
+            cleaned[name] = n
+            continue
+        elif field["type"] == "bool":
+            cleaned[name] = value == "true" or value == "on" or value == "1"
+            continue
+        if field["min"] != 0 and len(value) < field["min"]:
+            errors[name] = "too short"
+            continue
+        if field["max"] != 0 and len(value) > field["max"]:
+            errors[name] = "too long"
+            continue
+        cleaned[name] = value
+    return {"valid": len(keys(errors)) == 0, "errors": errors, "cleaned": cleaned}
+
+export fn web_form_html(fields, action, csrf):
+    let out = "<form method=\"post\" action=\"" + web_escape(action) + "\">"
+    out = out + "<input type=\"hidden\" name=\"csrf\" value=\"" + web_escape(csrf) + "\">"
+    for field in fields:
+        let input_type = "text"
+        if field["type"] == "email":
+            input_type = "email"
+        elif field["type"] == "int":
+            input_type = "number"
+        out = out + "<label>" + web_escape(field["name"]) + "<input type=\"" + input_type + "\" name=\"" + web_escape(field["name"]) + "\"></label>"
+    return out + "<button type=\"submit\">Save</button></form>"
+
+# ---------- ORM models / migrations (SQLite dialect) ----------
+fn web_ident_ok(name):
+    if name == "":
+        return false
+    let i = 0
+    while i < len(name):
+        let code = codepoints(substring(name, i, i + 1))[0]
+        let ok = code == 95 or (code >= 48 and code <= 57) or (code >= 65 and code <= 90) or (code >= 97 and code <= 122)
+        if not ok:
+            return false
+        i = i + 1
+    return true
+
+fn web_check_ident(name):
+    if not web_ident_ok(name):
+        raise "web: invalid identifier " + name
+    return name
+
+# field: {name, type: text|int|real|bool, required, unique}
+export fn web_field(name, field_type, required, unique):
+    return {"name": name, "type": field_type, "required": required, "unique": unique}
+
+export fn web_model(table, fields):
+    web_check_ident(table)
+    for field in fields:
+        web_check_ident(field["name"])
+    return {"table": table, "fields": fields}
+
+fn web_sql_type(field_type):
+    if field_type == "int" or field_type == "bool":
+        return "INTEGER"
+    if field_type == "real":
+        return "REAL"
+    return "TEXT"
+
+fn web_column_sql(field):
+    let out = field["name"] + " " + web_sql_type(field["type"])
+    if field["required"]:
+        out = out + " NOT NULL"
+    if field["unique"]:
+        out = out + " UNIQUE"
+    return out
+
+export fn web_ddl(model):
+    let cols = ["id INTEGER PRIMARY KEY"]
+    for field in model["fields"]:
+        cols = append(cols, web_column_sql(field))
+    return "CREATE TABLE IF NOT EXISTS " + model["table"] + " (" + join(cols, ", ") + ")"
+
+# Migration plan old -> new: added columns only (safe, additive).
+# Removed/changed columns are reported, never auto-dropped.
+export fn web_migration(old_model, new_model):
+    let statements = []
+    let warnings = []
+    for field in new_model["fields"]:
+        let exists = false
+        for old in old_model["fields"]:
+            if old["name"] == field["name"]:
+                exists = true
+                if old["type"] != field["type"]:
+                    warnings = append(warnings, "type changed: " + field["name"])
+        if not exists:
+            statements = append(statements, "ALTER TABLE " + new_model["table"] + " ADD COLUMN " + web_column_sql(field))
+    for old in old_model["fields"]:
+        let exists = false
+        for field in new_model["fields"]:
+            if field["name"] == old["name"]:
+                exists = true
+        if not exists:
+            warnings = append(warnings, "column removed (not dropped): " + old["name"])
+    return {"statements": statements, "warnings": warnings}
+
+# Parameterized query builders: values always bound with ? params,
+# identifiers validated against the model. Returns {sql, params}.
+export fn web_insert(model, values):
+    let cols = []
+    let marks = []
+    let params = []
+    for field in model["fields"]:
+        for k in keys(values):
+            if k == field["name"]:
+                cols = append(cols, field["name"])
+                marks = append(marks, "?")
+                params = append(params, values[k])
+    return {"sql": "INSERT INTO " + model["table"] + " (" + join(cols, ", ") + ") VALUES (" + join(marks, ", ") + ")", "params": params}
+
+export fn web_select(model, where):
+    let clauses = []
+    let params = []
+    for field in model["fields"]:
+        for k in keys(where):
+            if k == field["name"]:
+                clauses = append(clauses, field["name"] + " = ?")
+                params = append(params, where[k])
+    let sql = "SELECT * FROM " + model["table"]
+    if len(clauses) > 0:
+        sql = sql + " WHERE " + join(clauses, " AND ")
+    return {"sql": sql + " ORDER BY id", "params": params}
+
+export fn web_update(model, id, values):
+    let sets = []
+    let params = []
+    for field in model["fields"]:
+        for k in keys(values):
+            if k == field["name"]:
+                sets = append(sets, field["name"] + " = ?")
+                params = append(params, values[k])
+    params = append(params, id)
+    return {"sql": "UPDATE " + model["table"] + " SET " + join(sets, ", ") + " WHERE id = ?", "params": params}
+
+export fn web_delete(model, id):
+    return {"sql": "DELETE FROM " + model["table"] + " WHERE id = ?", "params": [id]}
+
+# ---------- auth / sessions / csrf ----------
+# Iterated SHA-256 with per-user salt. Honest limit: not bcrypt/
+# argon2; swap when a password-hash builtin lands (DESIGN.md).
+export fn web_password_hash(password, salt):
+    let out = salt + ":" + password
+    let i = 0
+    while i < 10000:
+        out = sha256(out)
+        i = i + 1
+    return salt + "$" + out
+
+export fn web_password_verify(password, stored):
+    let parts = split(stored, "$")
+    if len(parts) != 2:
+        return false
+    return web_password_hash(password, parts[0]) == stored
+
+export fn web_session_token(secret, user, expiry):
+    let payload = user + "." + str(expiry)
+    return payload + "." + hmac_sha256(secret, payload)
+
+export fn web_session_verify(secret, token, now):
+    let parts = split(token, ".")
+    if len(parts) != 3:
+        return {"valid": false, "user": ""}
+    let payload = parts[0] + "." + parts[1]
+    if hmac_sha256(secret, payload) != parts[2]:
+        return {"valid": false, "user": ""}
+    if web_to_int(parts[1]) < now:
+        return {"valid": false, "user": ""}
+    return {"valid": true, "user": parts[0]}
+
+export fn web_csrf_token(secret, session):
+    return hmac_sha256(secret, "csrf:" + session)
+
+export fn web_csrf_verify(secret, session, token):
+    return web_csrf_token(secret, session) == token
+
+# Middleware factory: cookie "session" must verify, else 302 /login.
+export fn web_login_required(secret, now):
+    fn guard(request):
+        let cookie = ""
+        for k in keys(request["headers"]):
+            if k == "cookie":
+                cookie = request["headers"][k]
+        for part in split(cookie, ";"):
+            let item = trim(part)
+            if starts_with(item, "session="):
+                let result = web_session_verify(secret, substring(item, 8, len(item)), now)
+                if result["valid"]:
+                    request["user"] = result["user"]
+                    return request
+        return web_redirect("/login")
+    return guard
+
+# ---------- admin (auto CRUD pages from a model) ----------
+export fn web_admin_list_html(model, rows):
+    let out = "<h1>" + web_escape(model["table"]) + "</h1><table><tr><th>id</th>"
+    for field in model["fields"]:
+        out = out + "<th>" + web_escape(field["name"]) + "</th>"
+    out = out + "</tr>"
+    for row in rows:
+        out = out + "<tr><td>" + web_escape(str(row["id"])) + "</td>"
+        for field in model["fields"]:
+            let value = ""
+            for k in keys(row):
+                if k == field["name"]:
+                    value = str(row[k])
+            out = out + "<td>" + web_escape(value) + "</td>"
+        out = out + "</tr>"
+    return out + "</table>"
+
+export fn web_admin_form_fields(model):
+    let fields = []
+    for field in model["fields"]:
+        let form_type = "text"
+        if field["type"] == "int":
+            form_type = "int"
+        elif field["type"] == "bool":
+            form_type = "bool"
+        fields = append(fields, {"name": field["name"], "type": form_type, "required": field["required"], "min": 0, "max": 0})
+    return fields

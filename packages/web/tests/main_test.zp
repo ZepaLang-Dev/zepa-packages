@@ -1,0 +1,50 @@
+import "src/main"
+
+fn home(request):
+    return web_html(web_render("<h1>{{title}}</h1>", {"title": "Hi <b>"}))
+
+fn user_page(request):
+    return web_json_response({"id": request["params"]["id"], "q": request["query"]["tab"]})
+
+let routes = [web_route("GET", "/", "home", home), web_route("GET", "/users/:id", "user", user_page)]
+let r1 = web_dispatch(routes, [], web_request("GET", "/", "", {}, ""))
+assert(r1["status"] == 200, "home status")
+assert(contains(r1["body"], "Hi &lt;b&gt;"), "escaped")
+assert(r1["headers"]["x-frame-options"] == "DENY", "security header")
+let r2 = web_dispatch(routes, [], web_request("GET", "/users/7", "tab=posts", {}, ""))
+assert(contains(r2["body"], "posts"), "query")
+assert(web_dispatch(routes, [], web_request("GET", "/nope", "", {}, ""))["status"] == 404, "404")
+assert(web_dispatch(routes, [], web_request("POST", "/", "", {}, ""))["status"] == 405, "405")
+assert(web_reverse(routes, "user", {"id": 9}) == "/users/9", "reverse")
+
+let fields = [{"name": "email", "type": "email", "required": true, "min": 0, "max": 0}, {"name": "age", "type": "int", "required": true, "min": 1, "max": 150}]
+let ok = web_form_validate(fields, {"email": "a@b.mm", "age": "30"})
+assert(ok["valid"] and ok["cleaned"]["age"] == 30, "form ok")
+assert(not web_form_validate(fields, {"email": "bad", "age": "x"})["valid"], "form bad")
+
+let post = web_model("posts", [web_field("title", "text", true, false), web_field("views", "int", true, false)])
+assert(contains(web_ddl(post), "CREATE TABLE IF NOT EXISTS posts"), "ddl")
+let ins = web_insert(post, {"title": "x'); DROP TABLE posts;--", "views": 3})
+assert(not contains(ins["sql"], "DROP"), "parameterized")
+assert(ins["params"][1] == 3, "params")
+let post2 = web_model("posts", [web_field("title", "text", true, false), web_field("views", "int", true, false), web_field("slug", "text", false, true)])
+let mig = web_migration(post, post2)
+assert(len(mig["statements"]) == 1 and contains(mig["statements"][0], "ADD COLUMN slug"), "migration")
+
+let stored = web_password_hash("secret123", "salt1")
+assert(web_password_verify("secret123", stored), "password ok")
+assert(not web_password_verify("wrong", stored), "password bad")
+let token = web_session_token("key", "smith", 2000)
+assert(web_session_verify("key", token, 1000)["user"] == "smith", "session ok")
+assert(not web_session_verify("key", token, 3000)["valid"], "session expired")
+assert(web_csrf_verify("key", token, web_csrf_token("key", token)), "csrf")
+
+let guard = web_login_required("key", 1000)
+let denied = web_dispatch(routes, [guard], web_request("GET", "/", "", {}, ""))
+assert(denied["status"] == 302, "login redirect")
+let allowed = web_dispatch(routes, [guard], web_request("GET", "/", "", {"cookie": "session=" + token}, ""))
+assert(allowed["status"] == 200, "login allowed")
+
+let admin = web_admin_list_html(post, [{"id": 1, "title": "<x>", "views": 5}])
+assert(contains(admin, "&lt;x&gt;"), "admin escaped")
+say "web package: all tests passed"
