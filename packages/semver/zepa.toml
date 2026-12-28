@@ -1,0 +1,12 @@
+[package]
+name = "semver"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Semantic Versioning parse, compare, bump, and CLI-style requirements."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]
