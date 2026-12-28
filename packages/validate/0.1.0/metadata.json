@@ -1,0 +1,54 @@
+{
+  "artifact": "validate-0.1.0.pkg",
+  "checksum": "36886976bbf459d886e302d87f42e333c6290c3df2f07bedb86c53bc97ab1aee",
+  "dependencies": {},
+  "description": "Input checks: email, URL, Myanmar mobile, slug, UUID, IPv4, required fields.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "5337a483d0a00963d8c2e617bf22fbb9b2e508243da459f7fbfc62cb0c8a464d",
+      "size": 1002
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "427af00b7c27387baee6981e20f5732c42f61c7d5c972f0ae4be20c2814bc829",
+      "size": 1138
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "dadbdb69d499d2645e6fed08904a26e368b3d4830329b2c2730d075b1a99eade",
+      "size": 10581
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "1f9106b08d22fb9ab9cbc912471ea70f9844197320692cb8854dffec1f1f3679",
+      "size": 4257
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "e64894baa0d3da833855a3e3088aad00233d482d0217f63f7950b9d63369b466",
+      "size": 295
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "validation",
+    "forms",
+    "input"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "validate",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/validate/0.1.0/validate-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}
