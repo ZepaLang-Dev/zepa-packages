@@ -1,0 +1,12 @@
+[package]
+name = "push"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Push helpers: FCM/APNs/WebPush payload builders and token validation. Sending needs a network driver."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

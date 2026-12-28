@@ -1,0 +1,164 @@
+import "src/main"
+
+# info: honest builder-only scope
+let info = mysql_info()
+assert(info["default_port"] == 3306, "default port")
+assert(info["driver"] == "none", "no driver yet")
+
+# DSN URL parse + build round trip
+let dsn = mysql_dsn_parse("mariadb://app:s%40cret@DB.Example.com/shop?parseTime=true&loc=UTC")
+assert(dsn["scheme"] == "mysql", "scheme normalized")
+assert(dsn["host"] == "db.example.com", "host lowercased")
+assert(dsn["port"] == 3306, "default port filled")
+assert(dsn["user"] == "app", "user")
+assert(dsn["password"] == "s@cret", "password percent-decoded")
+assert(dsn["database"] == "shop", "database")
+assert(dsn["params"]["parseTime"] == "true", "param parseTime")
+assert(mysql_dsn_build(dsn) == "mysql://app:s%40cret@db.example.com:3306/shop?loc=UTC&parseTime=true", "build round trip, params sorted")
+
+# DSN defaults, IPv6, redact
+let bare = mysql_dsn_parse("mysql:///shop")
+assert(bare["host"] == "localhost" and bare["port"] == 3306, "empty host defaults localhost")
+assert(mysql_dsn_build(bare) == "mysql://localhost:3306/shop", "build bare")
+let v6 = mysql_dsn_parse("mysql://app@[::1]:3307/shop")
+assert(v6["host"] == "::1" and v6["port"] == 3307, "ipv6 host and port")
+assert(mysql_dsn_build(v6) == "mysql://app@[::1]:3307/shop", "ipv6 build")
+assert(mysql_dsn_redact("mysql://app:secret@db:3306/shop") == "mysql://app:****@db:3306/shop", "redact masks password")
+assert(mysql_dsn_build({"database": "shop"}) == "mysql://localhost:3306/shop", "build defaults")
+
+# DSN Go-driver form
+let go = mysql_dsn_parse("app:secret@tcp(db.internal:3307)/shop?parseTime=true")
+assert(go["host"] == "db.internal" and go["port"] == 3307, "go host/port")
+assert(go["user"] == "app" and go["password"] == "secret", "go user/password")
+assert(go["database"] == "shop" and go["params"]["parseTime"] == "true", "go db/params")
+assert(mysql_dsn_build(go) == "mysql://app:secret@db.internal:3307/shop?parseTime=true", "go builds to URL")
+let go_bare = mysql_dsn_parse("app:secret@/shop")
+assert(go_bare["host"] == "localhost" and go_bare["port"] == 3306, "go bare defaults")
+
+# DSN errors raise
+let raised = false
+try:
+    mysql_dsn_parse("postgres://app@db/shop")
+except error:
+    raised = true
+assert(raised, "wrong scheme raises")
+raised = false
+try:
+    mysql_dsn_parse("app@unix(/tmp/mysql.sock)/shop")
+except error:
+    raised = true
+assert(raised, "unix socket raises")
+raised = false
+try:
+    mysql_dsn_parse("mysql://app@db:notaport/shop")
+except error:
+    raised = true
+assert(raised, "bad port raises")
+
+# placeholders
+assert(mysql_placeholder(3) == "?", "placeholder")
+assert(mysql_placeholders(3) == "?, ?, ?", "placeholder list")
+assert(mysql_placeholders(0) == "", "placeholder list empty")
+assert(mysql_convert_placeholders("SELECT * FROM t WHERE a = $1 AND b = $12") == "SELECT * FROM t WHERE a = ? AND b = ?", "convert basic")
+assert(mysql_convert_placeholders("SELECT 'cost $5', $1 -- note $2\n, $2") == "SELECT 'cost $5', ? -- note $2\n, ?", "convert skips string/comment")
+assert(mysql_convert_placeholders("SELECT `a$1b`, $1 # note $9\n, $2") == "SELECT `a$1b`, ? # note $9\n, ?", "convert skips ident and hash comment")
+assert(mysql_convert_placeholders("SELECT $1 /* $2 */ , 'it\\'s $3', $2") == "SELECT ? /* $2 */ , 'it\\'s $3', ?", "convert skips block comment and escaped quote")
+assert(mysql_convert_placeholders("SELECT $") == "SELECT $", "trailing dollar left alone")
+
+# identifier quoting
+assert(mysql_quote_ident("users") == "`users`", "quote ident")
+assert(mysql_quote_ident("shop.users") == "`shop`.`users`", "quote dotted")
+assert(mysql_quote_ident("we`ird") == "`we``ird`", "quote doubles embedded backtick")
+assert(mysql_quote_idents(["id", "name"]) == "`id`, `name`", "quote idents")
+raised = false
+try:
+    mysql_quote_ident("a..b")
+except error:
+    raised = true
+assert(raised, "empty ident part raises")
+raised = false
+try:
+    mysql_quote_ident("name ")
+except error:
+    raised = true
+assert(raised, "trailing space ident raises")
+
+# DDL types
+assert(mysql_type("bool") == "BOOLEAN", "type bool")
+assert(mysql_type("int") == "INT", "type int")
+assert(mysql_type("bigint") == "BIGINT", "type bigint")
+assert(mysql_type("uint") == "INT UNSIGNED", "type uint")
+assert(mysql_type("ubigint") == "BIGINT UNSIGNED", "type ubigint")
+assert(mysql_type("bigserial") == "BIGINT UNSIGNED AUTO_INCREMENT", "type bigserial")
+assert(mysql_type("float") == "FLOAT", "type float")
+assert(mysql_type("double") == "DOUBLE", "type double")
+assert(mysql_type("varchar") == "VARCHAR(255)", "type varchar default")
+assert(mysql_type("varchar(120)") == "VARCHAR(120)", "type varchar size")
+assert(mysql_type("decimal(10,2)") == "DECIMAL(10, 2)", "type decimal")
+assert(mysql_type("datetime") == "DATETIME", "type datetime")
+assert(mysql_type("timestamptz") == "TIMESTAMP", "type timestamptz lossy")
+assert(mysql_type("json") == "JSON", "type json")
+assert(mysql_type("uuid") == "CHAR(36)", "type uuid")
+assert(mysql_type("blob") == "BLOB", "type blob")
+raised = false
+try:
+    mysql_type("geometry")
+except error:
+    raised = true
+assert(raised, "unknown type raises")
+
+# create table
+let ddl = mysql_create_table("shop.users", [{"name": "id", "type": "bigserial", "primary_key": true}, {"name": "name", "type": "varchar(120)", "not_null": true}, {"name": "email", "type": "text", "unique": true}, {"name": "active", "type": "bool", "default": "1"}], {"if_not_exists": true})
+assert(ddl == "CREATE TABLE IF NOT EXISTS `shop`.`users` (`id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, `name` VARCHAR(120) NOT NULL, `email` TEXT UNIQUE, `active` BOOLEAN DEFAULT 1) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4", "create table defaults")
+let ddl_plain = mysql_create_table("t", [{"name": "id", "type": "int"}], {"engine": "", "charset": ""})
+assert(ddl_plain == "CREATE TABLE `t` (`id` INT)", "create table engine/charset omitted")
+raised = false
+try:
+    mysql_create_table("t", [{"name": "id", "type": "int"}], {"engine": "RocksDB; DROP"})
+except error:
+    raised = true
+assert(raised, "unknown engine raises")
+
+# insert / upsert
+assert(mysql_insert("users", ["name", "email"]) == "INSERT INTO `users` (`name`, `email`) VALUES (?, ?)", "insert")
+assert(mysql_upsert("users", ["id", "name"], ["name"], "") == "INSERT INTO `users` (`id`, `name`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `name` = VALUES(`name`)", "upsert values style")
+assert(mysql_upsert("users", ["id", "name"], ["name"], "alias") == "INSERT INTO `users` (`id`, `name`) VALUES (?, ?) AS new ON DUPLICATE KEY UPDATE `name` = new.`name`", "upsert alias style")
+assert(mysql_upsert("users", ["id", "name"], [], "") == "INSERT INTO `users` (`id`, `name`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `id` = VALUES(`id`)", "upsert empty update is no-op")
+raised = false
+try:
+    mysql_upsert("users", ["id"], ["name"], "")
+except error:
+    raised = true
+assert(raised, "upsert update outside columns raises")
+
+# limit / offset
+assert(mysql_limit_offset(10, 20) == "LIMIT 10 OFFSET 20", "limit offset")
+assert(mysql_limit_offset(10, 0) == "LIMIT 10", "limit only")
+assert(mysql_limit_offset(-1, 5) == "LIMIT 18446744073709551615 OFFSET 5", "offset only idiom")
+assert(mysql_limit_offset(-1, 0) == "", "neither")
+assert(mysql_limit_offset(0, 0) == "LIMIT 0", "limit zero")
+assert(mysql_limit_offset_params() == "LIMIT ? OFFSET ?", "limit offset params")
+raised = false
+try:
+    mysql_limit_offset(10, -1)
+except error:
+    raised = true
+assert(raised, "bad offset raises")
+
+# transactions
+assert(mysql_begin() == "START TRANSACTION", "begin")
+assert(mysql_set_isolation("read committed") == "SET TRANSACTION ISOLATION LEVEL READ COMMITTED", "set isolation")
+assert(mysql_commit() == "COMMIT", "commit")
+assert(mysql_rollback() == "ROLLBACK", "rollback")
+assert(mysql_savepoint("step1") == "SAVEPOINT `step1`", "savepoint")
+assert(mysql_release_savepoint("step1") == "RELEASE SAVEPOINT `step1`", "release savepoint")
+assert(mysql_rollback_to_savepoint("step1") == "ROLLBACK TO SAVEPOINT `step1`", "rollback to savepoint")
+assert(mysql_ping_sql() == "SELECT 1", "ping")
+raised = false
+try:
+    mysql_set_isolation("snapshot")
+except error:
+    raised = true
+assert(raised, "bad isolation raises")
+
+say "mysql package: all tests passed"

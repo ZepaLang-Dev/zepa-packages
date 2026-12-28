@@ -1,0 +1,150 @@
+import "src/main"
+
+# info: honest builder-only scope
+let info = postgres_info()
+assert(info["default_port"] == 5432, "default port")
+assert(info["driver"] == "none", "no driver yet")
+
+# DSN URL parse + build round trip
+let dsn = postgres_dsn_parse("postgresql://app:s%40cret@DB.Example.com/shop?sslmode=require&application_name=pos")
+assert(dsn["scheme"] == "postgres", "scheme normalized")
+assert(dsn["host"] == "db.example.com", "host lowercased")
+assert(dsn["port"] == 5432, "default port filled")
+assert(dsn["user"] == "app", "user")
+assert(dsn["password"] == "s@cret", "password percent-decoded")
+assert(dsn["database"] == "shop", "database")
+assert(dsn["params"]["sslmode"] == "require", "param sslmode")
+assert(postgres_dsn_build(dsn) == "postgres://app:s%40cret@db.example.com:5432/shop?application_name=pos&sslmode=require", "build round trip, params sorted")
+
+# DSN defaults, IPv6, redact
+let bare = postgres_dsn_parse("postgres://localhost/app")
+assert(bare["user"] == "" and bare["password"] == "", "no userinfo")
+assert(postgres_dsn_build(bare) == "postgres://localhost:5432/app", "build bare")
+let v6 = postgres_dsn_parse("postgres://app@[::1]:5433/app")
+assert(v6["host"] == "::1" and v6["port"] == 5433, "ipv6 host and port")
+assert(postgres_dsn_build(v6) == "postgres://app@[::1]:5433/app", "ipv6 build")
+assert(postgres_dsn_redact("postgres://app:secret@db:5432/shop") == "postgres://app:****@db:5432/shop", "redact masks password")
+assert(postgres_dsn_build({"database": "app"}) == "postgres://localhost:5432/app", "build defaults")
+
+# DSN keyword/value form
+let kv = postgres_dsn_parse("host=db.internal port=5433 dbname=shop user=app password='a b\\'c' sslmode=require")
+assert(kv["host"] == "db.internal" and kv["port"] == 5433, "kv host/port")
+assert(kv["database"] == "shop" and kv["user"] == "app", "kv db/user")
+assert(kv["password"] == "a b'c", "kv quoted password")
+assert(kv["params"]["sslmode"] == "require", "kv extra param")
+assert(postgres_dsn_build(kv) == "postgres://app:a%20b%27c@db.internal:5433/shop?sslmode=require", "kv builds to URL")
+
+# DSN errors raise
+let raised = false
+try:
+    postgres_dsn_parse("mysql://app@db/shop")
+except error:
+    raised = true
+assert(raised, "wrong scheme raises")
+raised = false
+try:
+    postgres_dsn_parse("postgres:///shop")
+except error:
+    raised = true
+assert(raised, "empty host (socket) raises")
+raised = false
+try:
+    postgres_dsn_parse("postgres://app@db:notaport/shop")
+except error:
+    raised = true
+assert(raised, "bad port raises")
+
+# placeholders
+assert(postgres_placeholder(3) == "$3", "placeholder")
+assert(postgres_placeholders(3, 1) == "$1, $2, $3", "placeholder list")
+assert(postgres_placeholders(2, 4) == "$4, $5", "placeholder list offset")
+assert(postgres_placeholders(0, 1) == "", "placeholder list empty")
+assert(postgres_convert_placeholders("SELECT * FROM t WHERE a = ? AND b = ?") == "SELECT * FROM t WHERE a = $1 AND b = $2", "convert basic")
+assert(postgres_convert_placeholders("SELECT 'why?', ? -- really?\n, ??") == "SELECT 'why?', $1 -- really?\n, ?", "convert skips string/comment, ?? literal")
+assert(postgres_convert_placeholders("SELECT \"a?b\", ? /* outer /* inner ? */ still ? */ , ?") == "SELECT \"a?b\", $1 /* outer /* inner ? */ still ? */ , $2", "convert skips ident and nested block comment")
+assert(postgres_convert_placeholders("SELECT $body$ ? $body$, ?") == "SELECT $body$ ? $body$, $1", "convert skips dollar-quoted body")
+assert(postgres_convert_placeholders("SELECT E'it\\'s ?', ?") == "SELECT E'it\\'s ?', $1", "convert skips E-string escape")
+
+# identifier quoting
+assert(postgres_quote_ident("users") == "\"users\"", "quote ident")
+assert(postgres_quote_ident("public.users") == "\"public\".\"users\"", "quote dotted")
+assert(postgres_quote_ident("we\"ird") == "\"we\"\"ird\"", "quote doubles embedded quote")
+assert(postgres_quote_idents(["id", "name"]) == "\"id\", \"name\"", "quote idents")
+raised = false
+try:
+    postgres_quote_ident("a..b")
+except error:
+    raised = true
+assert(raised, "empty ident part raises")
+
+# DDL types
+assert(postgres_type("bool") == "BOOLEAN", "type bool")
+assert(postgres_type("int") == "INTEGER", "type int")
+assert(postgres_type("bigint") == "BIGINT", "type bigint")
+assert(postgres_type("uint") == "BIGINT", "type uint widens")
+assert(postgres_type("ubigint") == "NUMERIC(20)", "type ubigint")
+assert(postgres_type("bigserial") == "BIGSERIAL", "type bigserial")
+assert(postgres_type("float") == "DOUBLE PRECISION", "type float")
+assert(postgres_type("varchar") == "VARCHAR(255)", "type varchar default")
+assert(postgres_type("varchar(120)") == "VARCHAR(120)", "type varchar size")
+assert(postgres_type("decimal(10,2)") == "NUMERIC(10, 2)", "type decimal")
+assert(postgres_type("datetime") == "TIMESTAMP", "type datetime")
+assert(postgres_type("timestamptz") == "TIMESTAMPTZ", "type timestamptz")
+assert(postgres_type("json") == "JSONB", "type json")
+assert(postgres_type("uuid") == "UUID", "type uuid")
+assert(postgres_type("blob") == "BYTEA", "type blob")
+raised = false
+try:
+    postgres_type("geometry")
+except error:
+    raised = true
+assert(raised, "unknown type raises")
+
+# create table
+let ddl = postgres_create_table("public.users", [{"name": "id", "type": "bigserial", "primary_key": true}, {"name": "name", "type": "varchar(120)", "not_null": true}, {"name": "email", "type": "text", "unique": true}, {"name": "active", "type": "bool", "default": "true"}], {"if_not_exists": true})
+assert(ddl == "CREATE TABLE IF NOT EXISTS \"public\".\"users\" (\"id\" BIGSERIAL PRIMARY KEY, \"name\" VARCHAR(120) NOT NULL, \"email\" TEXT UNIQUE, \"active\" BOOLEAN DEFAULT true)", "create table")
+
+# insert / upsert
+assert(postgres_insert("users", ["name", "email"], []) == "INSERT INTO \"users\" (\"name\", \"email\") VALUES ($1, $2)", "insert")
+assert(postgres_insert("users", ["name"], ["id"]) == "INSERT INTO \"users\" (\"name\") VALUES ($1) RETURNING \"id\"", "insert returning")
+assert(postgres_upsert("users", ["id", "name"], ["id"], ["name"]) == "INSERT INTO \"users\" (\"id\", \"name\") VALUES ($1, $2) ON CONFLICT (\"id\") DO UPDATE SET \"name\" = EXCLUDED.\"name\"", "upsert update")
+assert(postgres_upsert("users", ["id", "name"], ["id"], []) == "INSERT INTO \"users\" (\"id\", \"name\") VALUES ($1, $2) ON CONFLICT (\"id\") DO NOTHING", "upsert do nothing")
+assert(postgres_upsert("users", ["id"], [], []) == "INSERT INTO \"users\" (\"id\") VALUES ($1) ON CONFLICT DO NOTHING", "upsert any conflict")
+raised = false
+try:
+    postgres_upsert("users", ["id"], ["id"], ["name"])
+except error:
+    raised = true
+assert(raised, "upsert update outside columns raises")
+
+# limit / offset
+assert(postgres_limit_offset(10, 20) == "LIMIT 10 OFFSET 20", "limit offset")
+assert(postgres_limit_offset(10, 0) == "LIMIT 10", "limit only")
+assert(postgres_limit_offset(-1, 5) == "OFFSET 5", "offset only")
+assert(postgres_limit_offset(-1, 0) == "", "neither")
+assert(postgres_limit_offset(0, 0) == "LIMIT 0", "limit zero")
+assert(postgres_limit_offset_params(3) == "LIMIT $3 OFFSET $4", "limit offset params")
+raised = false
+try:
+    postgres_limit_offset(-2, 0)
+except error:
+    raised = true
+assert(raised, "bad limit raises")
+
+# transactions
+assert(postgres_begin("", false) == "BEGIN", "begin")
+assert(postgres_begin("serializable", true) == "BEGIN ISOLATION LEVEL SERIALIZABLE READ ONLY", "begin isolation read only")
+assert(postgres_commit() == "COMMIT", "commit")
+assert(postgres_rollback() == "ROLLBACK", "rollback")
+assert(postgres_savepoint("step1") == "SAVEPOINT \"step1\"", "savepoint")
+assert(postgres_release_savepoint("step1") == "RELEASE SAVEPOINT \"step1\"", "release savepoint")
+assert(postgres_rollback_to_savepoint("step1") == "ROLLBACK TO SAVEPOINT \"step1\"", "rollback to savepoint")
+assert(postgres_ping_sql() == "SELECT 1", "ping")
+raised = false
+try:
+    postgres_begin("snapshot", false)
+except error:
+    raised = true
+assert(raised, "bad isolation raises")
+
+say "postgres package: all tests passed"

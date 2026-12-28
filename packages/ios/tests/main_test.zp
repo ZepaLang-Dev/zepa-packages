@@ -1,0 +1,9 @@
+import "src/main"
+assert(ios_bundle_id_valid("net.arkaryan.app"), "bundle")
+assert(not ios_bundle_id_valid("bad bundle"), "bad bundle")
+assert(ios_version_compare("1.10.0", "1.9.9") == 1, "version")
+assert(ios_version_compare("2.0", "2.0.0") == 0, "equal")
+assert(contains(ios_plist({"CFBundleName": "Zepa"}), "<key>CFBundleName</key>"), "plist")
+assert(ios_universal_link("example.com", "post/1") == "https://example.com/post/1", "link")
+assert(ios_apns_payload("Hi", "Body", 3)["aps"]["badge"] == 3, "apns")
+say "ios package: all tests passed"

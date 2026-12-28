@@ -1,0 +1,11 @@
+import "src/main"
+let frame = modbus_read_holding(1, 0, 2)
+assert(len(frame) == 8, "frame len")
+assert(modbus_crc_ok(frame), "crc ok")
+assert(not modbus_crc_ok([1, 3, 0, 0, 0, 2, 0, 0]), "crc bad")
+let response = modbus_with_crc([1, 3, 4, 0, 10, 0, 20])
+assert(modbus_parse_registers(response) == [10, 20], "registers")
+assert(modbus_int16(65535) == -1, "int16")
+assert(modbus_uint32(1, 2) == 65538, "uint32")
+assert(modbus_hex([1, 255]) == "01 ff", "hex")
+say "modbus package: all tests passed"

@@ -1,0 +1,55 @@
+{
+  "artifact": "dataset-0.1.0.pkg",
+  "checksum": "0a68bd0e4513d88b3e03aa6b1e726060f8eee117812141db31dde050c41edcb7",
+  "dependencies": {},
+  "description": "Dataset helpers: schema validation, deterministic split, dedupe, JSONL encode/decode, label counts.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "2883c3c033e124f8f7af62337cbafa6dc4197aa68b502bb83b868e345e276d6a",
+      "size": 216
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "e8585c0e6c74428414ea38e1fd844d958a6da5a3e09827fac0ff6010f5c8ed7c",
+      "size": 224
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "3bf60df7edb28ec9bf6003e2e56b913e0d69ab3bfbc6aba609c79cb9c67b04b8",
+      "size": 1958
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "39a65a62d377ac82c2779bfd022bb894ae8b2f4a320673a76af3300e5b220454",
+      "size": 696
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "8406c509e3574ca9e8568d4ad43d0f20afc646a129708957b1ba382a23408fbd",
+      "size": 317
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "dataset",
+    "data",
+    "ml",
+    "jsonl"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "dataset",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/dataset/0.1.0/dataset-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

@@ -1,0 +1,55 @@
+{
+  "artifact": "qr-0.1.0.pkg",
+  "checksum": "fa2d024955d17982fe2c7983c54856fbcc1cbbf7fa645d583c7bedb6f15a7418",
+  "dependencies": {},
+  "description": "QR payload helpers: Wi-Fi/vCard/URL/SMS/email/geo payload text and capacity estimate. Matrix rendering not included.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "30cfc258a9a3faee405fa05251f29e6cdcebe7fd716a75d848bdcacfb2229072",
+      "size": 223
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "ca070439996492794e9f518710cb52dfc94a3927ea397d9e34b0efa14dd8b4c1",
+      "size": 221
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "45e491c421aa618f898c9f68009d2b7d4228fddd3564d7ef1e2ccdaa7641c4ee",
+      "size": 1883
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "7ff262ae245319bff06ace61a83f4fd3e771c9d2d2597169ce46c15662544a90",
+      "size": 576
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "e425642542ad1fd84019845a80af7a128a81afd4703b9bf1a92cd82a4363e9f3",
+      "size": 329
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "qr",
+    "payload",
+    "wifi",
+    "vcard"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "qr",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/qr/0.1.0/qr-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

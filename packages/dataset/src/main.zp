@@ -1,0 +1,68 @@
+# dataset 0.1.0 - pure dataset helpers. No permissions.
+export fn dataset_validate(rows, required):
+    let errors = []
+    let i = 0
+    for row in rows:
+        for field in required:
+            if not contains(row, field):
+                errors = append(errors, "row " + str(i) + ": missing " + field)
+        i = i + 1
+    return errors
+fn dataset_bucket(seed, index):
+    let h = sha256(seed + ":" + str(index))
+    let v = 0
+    let i = 0
+    while i < 8:
+        let c = codepoints(substring(h, i, i + 1))[0]
+        let d = c - 48
+        if c >= 97:
+            d = c - 87
+        v = v * 16 + d
+        i = i + 1
+    return v % 1000
+export fn dataset_split(rows, seed, test_permille):
+    if test_permille < 0 or test_permille > 1000:
+        raise "dataset: test_permille 0..1000"
+    let train = []
+    let test = []
+    let i = 0
+    for row in rows:
+        if dataset_bucket(seed, i) < test_permille:
+            test = append(test, row)
+        else:
+            train = append(train, row)
+        i = i + 1
+    return {"train": train, "test": test}
+export fn dataset_dedupe(rows, key):
+    let seen = []
+    let out = []
+    for row in rows:
+        let v = str(row[key])
+        let dup = false
+        for s in seen:
+            if s == v:
+                dup = true
+        if not dup:
+            seen = append(seen, v)
+            out = append(out, row)
+    return out
+export fn dataset_label_counts(rows, key):
+    let counts = {}
+    for row in rows:
+        let v = str(row[key])
+        if contains(counts, v):
+            counts[v] = counts[v] + 1
+        else:
+            counts[v] = 1
+    return counts
+export fn dataset_to_jsonl(rows):
+    let lines = []
+    for row in rows:
+        lines = append(lines, json(row))
+    return join(lines, "\n")
+export fn dataset_from_jsonl(text):
+    let out = []
+    for line in split(text, "\n"):
+        if trim(line) != "":
+            out = append(out, from_json(line))
+    return out

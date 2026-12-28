@@ -1,0 +1,55 @@
+{
+  "artifact": "cors-0.1.0.pkg",
+  "checksum": "f4d3c4f7aa405d7e15fe92e193ef0113452e4af9e850ec508529ecd0ad5417ae",
+  "dependencies": {},
+  "description": "CORS helpers: origin policy check, response headers, preflight validation. Fail-closed by default.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "b828437369c988cd162ce9b4f13e888c315134e9dc1b4a355efa62474c4ea481",
+      "size": 209
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "5e1cfe753158824e09ebf86c7ccd4f47bf77b6f4b0ca925d66bd52e185631b0d",
+      "size": 214
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "e519e104bad9c11162e7f7529b7e7793c4df6fc746019fc4eca031435f1fd738",
+      "size": 2097
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "e7d7b05979c69509f77c73ab0710b1d267af06a991be3810aa07e90a7fbb9440",
+      "size": 699
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "79fc03d7efb19df835398e23bc36d4524b7f58e821d784a31e050eaa969f4118",
+      "size": 313
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "cors",
+    "http",
+    "web",
+    "security"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "cors",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/cors/0.1.0/cors-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

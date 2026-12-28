@@ -1,0 +1,11 @@
+import "src/main"
+let verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+assert(oauth_verifier_valid(verifier), "verifier")
+# RFC 7636 appendix B test vector
+assert(oauth_pkce_challenge(verifier) == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", "pkce rfc7636")
+let url = oauth_authorize_url("https://auth.example.com/authorize", "client1", "https://app.example.com/cb", "openid profile", "state123", oauth_pkce_challenge(verifier))
+assert(contains(url, "code_challenge_method=S256"), "url")
+assert(contains(url, "scope=openid%20profile"), "scope encode")
+assert(oauth_state_ok("abc", "abc") and not oauth_state_ok("abc", "abd"), "state")
+assert(oauth_token_parse("{\"access_token\":\"tok\",\"token_type\":\"Bearer\"}")["access_token"] == "tok", "token")
+say "oauth package: all tests passed"

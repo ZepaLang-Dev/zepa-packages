@@ -1,0 +1,9 @@
+import "src/main"
+let spec = openapi_spec("Shop API", "1.0.0", "Demo")
+spec = openapi_add(spec, "/posts", "GET", "List posts", {"200": openapi_response("OK")})
+spec = openapi_add(spec, "/posts", "POST", "Create post", {"201": openapi_response("Created")})
+assert(len(openapi_validate(spec)) == 0, "valid")
+assert(openapi_paths(spec) == ["/posts"], "paths")
+assert(contains(openapi_json(spec), "3.1.0"), "json")
+assert(len(openapi_validate({"openapi": "3.1.0"})) > 0, "invalid")
+say "openapi package: all tests passed"

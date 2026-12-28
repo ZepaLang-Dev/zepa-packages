@@ -1,0 +1,12 @@
+[package]
+name = "ios"
+version = "0.1.0"
+main = "src/main.zp"
+description = "iOS helpers: bundle id and version checks, Info.plist building, universal links, APNs payload."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

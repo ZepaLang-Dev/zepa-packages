@@ -1,0 +1,24 @@
+# rss 0.1.0 - pure feed building. No network, no permissions.
+fn rss_escape(text):
+    let out = replace(text, "&", "&amp;")
+    out = replace(out, "<", "&lt;")
+    out = replace(out, ">", "&gt;")
+    out = replace(out, "\"", "&quot;")
+    return out
+export fn rss_item(title, link, description, guid, pub_date):
+    return "<item><title>" + rss_escape(title) + "</title><link>" + rss_escape(link) + "</link><description>" + rss_escape(description) + "</description><guid>" + rss_escape(guid) + "</guid><pubDate>" + rss_escape(pub_date) + "</pubDate></item>"
+export fn rss_feed(title, link, description, items):
+    let body = join(items, "\n")
+    return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\"><channel><title>" + rss_escape(title) + "</title><link>" + rss_escape(link) + "</link><description>" + rss_escape(description) + "</description>\n" + body + "\n</channel></rss>"
+export fn rss_atom_entry(title, link, id, updated, summary):
+    return "<entry><title>" + rss_escape(title) + "</title><link href=\"" + rss_escape(link) + "\"/><id>" + rss_escape(id) + "</id><updated>" + rss_escape(updated) + "</updated><summary>" + rss_escape(summary) + "</summary></entry>"
+export fn rss_count_items(feed_xml):
+    return len(split(feed_xml, "<item>")) - 1
+export fn rss_titles(feed_xml):
+    let out = []
+    let parts = split(feed_xml, "<title>")
+    let i = 1
+    while i < len(parts):
+        out = append(out, split(parts[i], "</title>")[0])
+        i = i + 1
+    return out

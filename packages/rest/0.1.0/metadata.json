@@ -1,0 +1,55 @@
+{
+  "artifact": "rest-0.1.0.pkg",
+  "checksum": "d22005500ab08454b3780d44f0ca354232ff992f39cda366b15447c42c101a3f",
+  "dependencies": {},
+  "description": "REST helpers: resource route table, status text, error envelope, content negotiation, pagination links.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "6e35e269ffdf9eec588d635ca4117e9ac50f7dcba96eff7cb44f07c123bca1d4",
+      "size": 214
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "1f4c32048489a73250115e4838d046787cdb5095c5dfc0baced7c3b0fa606834",
+      "size": 203
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "fd46bc25d6921aaa7b4219b77be92474d83a8029e379a652ad773b765975e387",
+      "size": 2112
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "01dfc0afd713d29357fa13c714cd966915f852dc26cafc1807023145c4f9a65d",
+      "size": 515
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "18e4c66142fc37bb17e04a0741dd9741262b9bdd415d2a7f774fc00f00f91de0",
+      "size": 318
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "rest",
+    "api",
+    "http",
+    "web"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "rest",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/rest/0.1.0/rest-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

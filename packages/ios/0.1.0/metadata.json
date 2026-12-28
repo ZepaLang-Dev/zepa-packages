@@ -1,0 +1,55 @@
+{
+  "artifact": "ios-0.1.0.pkg",
+  "checksum": "97be470144e871bcba2a10d4f1040ea9cf6a733fe3631897548812208f5f7e07",
+  "dependencies": {},
+  "description": "iOS helpers: bundle id and version checks, Info.plist building, universal links, APNs payload.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "fba7dc6931bb19f670dfedef50f5bbb9eaa1e78bdd84eaced137b2169d283942",
+      "size": 203
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "6f33fdb9ece039f5884a3bfadc0bb8a8f1f54db57df3d2657f9606aded20c799",
+      "size": 230
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "8c2975dac55bcc90aa9e918d9dc18ad7840a362117c9ce8b39a2bf2fc7993089",
+      "size": 2049
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "796b2f02264fde5a57d6c42f24e1ac2e48ab3735c17918478455b27c83feae5a",
+      "size": 546
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "b4cc50b28ef3d9857dc1d877f227ba9d6c5c20c2f5dc8cd71950f976cdd89820",
+      "size": 308
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "ios",
+    "apple",
+    "mobile",
+    "apns"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "ios",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/ios/0.1.0/ios-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

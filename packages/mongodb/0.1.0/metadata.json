@@ -1,0 +1,53 @@
+{
+  "artifact": "mongodb-0.1.0.pkg",
+  "checksum": "de7f8378adfb4da7c169eee8e78231c48b07088b99ed5a66fbbdfbbb9adfb042",
+  "dependencies": {},
+  "description": "MongoDB pure builders: connection URI, filter/update documents, aggregation pipeline, index spec, BSON-ish JSON. No driver yet.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "33f7e124ad14d216a7e04e514c4e649afb156d7441671d48d0599061442c70ab",
+      "size": 2776
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "bea3a308a954b4f990284aa93865cd40d52d1f9842a06eed25a4484f3606586c",
+      "size": 3116
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "459659b88aea2d2997238852483cc44e6ef3e824962ccd18583038c44796f9a1",
+      "size": 31815
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "0ef571011295d1bdfb8389ad682f1f87715c1fb84196c4b707bc36f37bcf492b",
+      "size": 11508
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "36ace61a0732fa130c4a2b08a84d23a1d21c5b85fc13b0b2ff59f99d5ffdefc9",
+      "size": 345
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "mongodb",
+    "database"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "mongodb",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/mongodb/0.1.0/mongodb-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

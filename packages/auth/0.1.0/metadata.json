@@ -1,0 +1,55 @@
+{
+  "artifact": "auth-0.1.0.pkg",
+  "checksum": "8c2418623d69f595146048368bd1515014053f5965a6c2c9ccac9200b32085b1",
+  "dependencies": {},
+  "description": "Auth helpers: password policy, salted iterated hash, session tokens, RBAC checks, lockout decision.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "b9e808b6fa1f5d0ed7d1bb11fe316a14b72d9271f2f3d3e09494b650e44ab1e3",
+      "size": 210
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "1f62a643ff3c8688bd50c34f0cfba24baa6232a3b387d9a593be145f043d1eef",
+      "size": 208
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "20bea9cee96840aac3eb9da3100d4c959f1539ee0c5f3dac69be1d21df9eaded",
+      "size": 2373
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "e0e4255b588f4f44eb5cc9d1e343150fe863a57c09cc069e52d315ab8180ddde",
+      "size": 760
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "be88c3070545dae7558380c3e4e34ff29ed6c37094d0c1324a30f4625d7261c9",
+      "size": 314
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "auth",
+    "security",
+    "session",
+    "rbac"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "auth",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/auth/0.1.0/auth-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

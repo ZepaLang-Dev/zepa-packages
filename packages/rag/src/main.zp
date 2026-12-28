@@ -1,0 +1,84 @@
+# rag 0.1.0 - pure retrieval helpers. No network, no permissions.
+# Keyword scoring only (no embeddings/model); scores are permille.
+fn rag_words(text):
+    let out = []
+    let cur = ""
+    for c in codepoints(lower(text)):
+        if (c >= 97 and c <= 122) or (c >= 48 and c <= 57):
+            cur = cur + rag_chr(c)
+        elif cur != "":
+            out = append(out, cur)
+            cur = ""
+    if cur != "":
+        out = append(out, cur)
+    return out
+fn rag_chr(c):
+    let table = "0123456789abcdefghijklmnopqrstuvwxyz"
+    if c >= 48 and c <= 57:
+        return substring(table, c - 48, c - 47)
+    return substring(table, c - 87, c - 86)
+export fn rag_chunk(doc_id, text, size, overlap):
+    if size <= 0 or overlap < 0 or overlap >= size:
+        raise "rag: need 0 <= overlap < size"
+    let out = []
+    let start = 0
+    let n = 0
+    while start < len(text):
+        let end = start + size
+        if end > len(text):
+            end = len(text)
+        out = append(out, {"id": doc_id + "#" + str(n), "doc": doc_id, "text": substring(text, start, end), "start": start})
+        n = n + 1
+        if end == len(text):
+            start = len(text)
+        else:
+            start = end - overlap
+    return out
+export fn rag_score(query, text):
+    let q = rag_words(query)
+    if len(q) == 0:
+        return 0
+    let words = rag_words(text)
+    let hits = 0
+    for w in q:
+        let found = false
+        for t in words:
+            if t == w:
+                found = true
+        if found:
+            hits = hits + 1
+    return hits * 1000 / len(q)
+export fn rag_retrieve(query, chunks, k):
+    let scored = []
+    for c in chunks:
+        let s = rag_score(query, c["text"])
+        if s > 0:
+            scored = append(scored, {"id": c["id"], "doc": c["doc"], "text": c["text"], "score": s})
+    let a = 0
+    while a < len(scored):
+        let b = 0
+        while b + 1 < len(scored) - a:
+            if scored[b]["score"] < scored[b + 1]["score"]:
+                let t = scored[b]
+                scored[b] = scored[b + 1]
+                scored[b + 1] = t
+            b = b + 1
+        a = a + 1
+    let out = []
+    let i = 0
+    while i < k and i < len(scored):
+        out = append(out, scored[i])
+        i = i + 1
+    return out
+export fn rag_context(results):
+    let parts = []
+    let i = 0
+    for r in results:
+        i = i + 1
+        parts = append(parts, "[" + str(i) + "] (" + r["id"] + ") " + r["text"])
+    return join(parts, "\n\n")
+export fn rag_citations(results):
+    let out = []
+    for r in results:
+        out = append(out, r["id"])
+    return out

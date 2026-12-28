@@ -1,0 +1,608 @@
+# mysql 0.1.0 - MySQL dialect SQL builder, pure text in/out.
+# Flat namespace: exports carry mysql_ prefix. No permissions.
+#
+# HONEST SCOPE: builder only. There is no MySQL network driver
+# builtin in Zepa yet (it needs a tcp builtin in the runtime), so
+# this package cannot connect, send queries, or read rows. It builds
+# the DSN text and SQL text a future driver (or another client) will
+# run. Always bind data as parameters (?); never interpolate values
+# into SQL. Identifiers go through mysql_quote_ident.
+
+export fn mysql_info():
+    return {"name": "mysql", "version": "0.1.0", "dialect": "MySQL", "default_port": 3306, "placeholder": "?", "identifier_quote": "`", "driver": "none", "note": "SQL builder only; no network driver builtin yet"}
+
+# ---------- small internal helpers ----------
+
+fn mysql_find(text, needle, start):
+    let index = start
+    while index + len(needle) <= len(text):
+        if substring(text, index, index + len(needle)) == needle:
+            return index
+        index = index + 1
+    return -1
+
+fn mysql_find_last(text, needle):
+    let found = -1
+    let index = 0
+    while index + len(needle) <= len(text):
+        if substring(text, index, index + len(needle)) == needle:
+            found = index
+        index = index + 1
+    return found
+
+fn mysql_is_digit(ch):
+    let code = codepoints(ch)[0]
+    return code >= 48 and code <= 57
+
+fn mysql_is_alpha(ch):
+    let code = codepoints(ch)[0]
+    return (code >= 65 and code <= 90) or (code >= 97 and code <= 122)
+
+# Digits-only text -> number, or -1 when not a plain unsigned integer.
+fn mysql_uint(text):
+    if text == "":
+        return -1
+    let value = 0
+    let index = 0
+    while index < len(text):
+        let ch = substring(text, index, index + 1)
+        if not mysql_is_digit(ch):
+            return -1
+        value = value * 10 + codepoints(ch)[0] - 48
+        index = index + 1
+    return value
+
+fn mysql_is_integer(value):
+    return type(value) == "number" and value % 1 == 0
+
+fn mysql_port(text, whole):
+    let port = mysql_uint(text)
+    if port < 1 or port > 65535:
+        raise "mysql: invalid port in DSN: " + whole
+    return port
+
+fn mysql_query_parse(query):
+    let params = {}
+    if query == "":
+        return params
+    for pair in split(query, "&"):
+        if pair == "":
+            continue
+        let eq = mysql_find(pair, "=", 0)
+        if eq < 0:
+            params[url_decode(pair)] = ""
+        else:
+            params[url_decode(substring(pair, 0, eq))] = url_decode(substring(pair, eq + 1, len(pair)))
+    return params
+
+# host[:port] or [ipv6][:port] -> [host, port]; empty host defaults
+# to localhost, empty port to 3306.
+fn mysql_hostport_parse(hostport, whole):
+    let host = hostport
+    let port = 3306
+    if starts_with(hostport, "["):
+        let close = mysql_find(hostport, "]", 0)
+        if close < 0:
+            raise "mysql: unterminated [IPv6] host in DSN: " + whole
+        host = substring(hostport, 1, close)
+        let tail = substring(hostport, close + 1, len(hostport))
+        if tail != "":
+            if not starts_with(tail, ":"):
+                raise "mysql: expected :port after [IPv6] host in DSN: " + whole
+            port = mysql_port(substring(tail, 1, len(tail)), whole)
+    else:
+        let colon = mysql_find(hostport, ":", 0)
+        if colon >= 0:
+            if mysql_find(hostport, ":", colon + 1) >= 0:
+                raise "mysql: IPv6 hosts need [brackets] in DSN: " + whole
+            host = substring(hostport, 0, colon)
+            let port_text = substring(hostport, colon + 1, len(hostport))
+            if port_text != "":
+                port = mysql_port(port_text, whole)
+    if host == "":
+        host = "localhost"
+    return [lower(host), port]
+
+# ---------- DSN parse / build ----------
+# URL form: mysql://user:password@host:3306/database?parseTime=true
+# ("mariadb://" is accepted and normalized to "mysql").
+# Go-driver form is also parsed: user:password@tcp(host:3306)/db
+# and user:password@/db (localhost:3306). In that form user and
+# password are raw text, not percent-encoded. unix(...) socket DSNs
+# raise: not supported in v1. Build always emits the URL form, with
+# the port explicit and query params sorted by key. Defaults: host
+# "localhost", port 3306, user/password/database "" when absent.
+
+fn mysql_dsn_url_parse(text):
+    let scheme_end = mysql_find(text, "://", 0)
+    let scheme = lower(substring(text, 0, scheme_end))
+    if scheme != "mysql" and scheme != "mariadb":
+        raise "mysql: DSN scheme must be mysql:// or mariadb://, got: " + scheme
+    let rest = substring(text, scheme_end + 3, len(text))
+    let params = {}
+    let qmark = mysql_find(rest, "?", 0)
+    if qmark >= 0:
+        params = mysql_query_parse(substring(rest, qmark + 1, len(rest)))
+        rest = substring(rest, 0, qmark)
+    let database = ""
+    let slash = mysql_find(rest, "/", 0)
+    let authority = rest
+    if slash >= 0:
+        authority = substring(rest, 0, slash)
+        database = url_decode(substring(rest, slash + 1, len(rest)))
+        if contains(database, "/"):
+            raise "mysql: database name must not contain / in DSN: " + text
+    let user = ""
+    let password = ""
+    let hostport = authority
+    let at = mysql_find_last(authority, "@")
+    if at >= 0:
+        let userinfo = substring(authority, 0, at)
+        hostport = substring(authority, at + 1, len(authority))
+        let colon = mysql_find(userinfo, ":", 0)
+        if colon >= 0:
+            user = url_decode(substring(userinfo, 0, colon))
+            password = url_decode(substring(userinfo, colon + 1, len(userinfo)))
+        else:
+            user = url_decode(userinfo)
+    let host_port = mysql_hostport_parse(hostport, text)
+    return {"scheme": "mysql", "host": host_port[0], "port": host_port[1], "user": user, "password": password, "database": database, "params": params}
+
+fn mysql_dsn_go_parse(text):
+    let rest = text
+    let params = {}
+    let qmark = mysql_find(rest, "?", 0)
+    if qmark >= 0:
+        params = mysql_query_parse(substring(rest, qmark + 1, len(rest)))
+        rest = substring(rest, 0, qmark)
+    let head = rest
+    let database = ""
+    let close_paren = mysql_find_last(rest, ")")
+    if close_paren >= 0:
+        head = substring(rest, 0, close_paren + 1)
+        let tail = substring(rest, close_paren + 1, len(rest))
+        if not starts_with(tail, "/"):
+            raise "mysql: expected /database after ) in DSN: " + text
+        database = substring(tail, 1, len(tail))
+    else:
+        let slash = mysql_find(rest, "/", 0)
+        if slash < 0:
+            raise "mysql: DSN must contain /database: " + text
+        head = substring(rest, 0, slash)
+        database = substring(rest, slash + 1, len(rest))
+    if contains(database, "/"):
+        raise "mysql: database name must not contain / in DSN: " + text
+    let user = ""
+    let password = ""
+    let host = "localhost"
+    let port = 3306
+    let open_paren = mysql_find(head, "(", 0)
+    if open_paren >= 0:
+        if not ends_with(head, ")"):
+            raise "mysql: malformed protocol(address) in DSN: " + text
+        let before = substring(head, 0, open_paren)
+        let addr = substring(head, open_paren + 1, len(head) - 1)
+        let at = mysql_find_last(before, "@")
+        let protocol = before
+        if at >= 0:
+            let userinfo = substring(before, 0, at)
+            protocol = substring(before, at + 1, len(before))
+            let colon = mysql_find(userinfo, ":", 0)
+            if colon >= 0:
+                user = substring(userinfo, 0, colon)
+                password = substring(userinfo, colon + 1, len(userinfo))
+            else:
+                user = userinfo
+        if protocol != "tcp" and protocol != "":
+            raise "mysql: protocol " + protocol + " is not supported in v1 (tcp only): " + text
+        let host_port = mysql_hostport_parse(addr, text)
+        host = host_port[0]
+        port = host_port[1]
+    else:
+        let userinfo = head
+        if ends_with(userinfo, "@"):
+            userinfo = substring(userinfo, 0, len(userinfo) - 1)
+        let colon = mysql_find(userinfo, ":", 0)
+        if colon >= 0:
+            user = substring(userinfo, 0, colon)
+            password = substring(userinfo, colon + 1, len(userinfo))
+        else:
+            user = userinfo
+    return {"scheme": "mysql", "host": host, "port": port, "user": user, "password": password, "database": database, "params": params}
+
+export fn mysql_dsn_parse(text):
+    let trimmed = trim(str(text))
+    if trimmed == "":
+        raise "mysql: empty DSN"
+    if contains(trimmed, "://"):
+        return mysql_dsn_url_parse(trimmed)
+    return mysql_dsn_go_parse(trimmed)
+
+# Parts map (as from mysql_dsn_parse) -> URL DSN text.
+# Missing host defaults to "localhost", missing port to 3306.
+export fn mysql_dsn_build(parts):
+    let host = "localhost"
+    if contains(parts, "host") and str(parts["host"]) != "":
+        host = lower(str(parts["host"]))
+    let port = 3306
+    if contains(parts, "port") and type(parts["port"]) == "number" and parts["port"] > 0:
+        if not mysql_is_integer(parts["port"]) or parts["port"] > 65535:
+            raise "mysql: invalid port: " + str(parts["port"])
+        port = parts["port"]
+    let user = ""
+    if contains(parts, "user"):
+        user = str(parts["user"])
+    let password = ""
+    if contains(parts, "password"):
+        password = str(parts["password"])
+    if user == "" and password != "":
+        raise "mysql: password without user in DSN parts"
+    let result = "mysql://"
+    if user != "":
+        result = result + url_encode(user)
+        if password != "":
+            result = result + ":" + url_encode(password)
+        result = result + "@"
+    if contains(host, ":"):
+        result = result + "[" + host + "]"
+    else:
+        result = result + host
+    result = result + ":" + str(port) + "/"
+    if contains(parts, "database"):
+        result = result + url_encode(str(parts["database"]))
+    if contains(parts, "params") and len(keys(parts["params"])) > 0:
+        let pairs = []
+        for key in keys(parts["params"]):
+            pairs = append(pairs, url_encode(key) + "=" + url_encode(str(parts["params"][key])))
+        result = result + "?" + join(pairs, "&")
+    return result
+
+# Same DSN with the password masked, safe to log or show.
+export fn mysql_dsn_redact(text):
+    let parts = mysql_dsn_parse(text)
+    if parts["password"] == "":
+        return mysql_dsn_build(parts)
+    parts["password"] = "****"
+    return replace(mysql_dsn_build(parts), "%2A%2A%2A%2A", "****")
+
+# ---------- placeholders ----------
+# MySQL binds ? for every parameter, in order.
+
+export fn mysql_placeholder(index):
+    if not mysql_is_integer(index) or index < 1:
+        raise "mysql: placeholder index must be a positive integer"
+    return "?"
+
+# "?, ?, ?" for count placeholders.
+export fn mysql_placeholders(count):
+    if not mysql_is_integer(count) or count < 0:
+        raise "mysql: placeholder count must be a non-negative integer"
+    let items = []
+    let index = 0
+    while index < count:
+        items = append(items, "?")
+        index = index + 1
+    return join(items, ", ")
+
+# PostgreSQL-style $1, $2, ... -> ? when porting SQL. Dollar signs
+# inside 'strings' and "strings" (backslash escapes and doubled
+# quotes), `quoted identifiers`, -- and # line comments and
+# /* block comments */ are left alone. Note: executable
+# /*! ... */ conditional comments are treated as plain comments.
+export fn mysql_convert_placeholders(sql):
+    let text = str(sql)
+    let result = ""
+    let index = 0
+    let size = len(text)
+    while index < size:
+        let ch = substring(text, index, index + 1)
+        let next = ""
+        if index + 1 < size:
+            next = substring(text, index + 1, index + 2)
+        if ch == "'" or ch == "\"" or ch == "`":
+            result = result + ch
+            index = index + 1
+            let closed = false
+            while index < size and not closed:
+                let inner = substring(text, index, index + 1)
+                result = result + inner
+                if ch != "`" and inner == "\\" and index + 1 < size:
+                    result = result + substring(text, index + 1, index + 2)
+                    index = index + 2
+                else:
+                    if inner == ch and index + 1 < size and substring(text, index + 1, index + 2) == ch:
+                        result = result + ch
+                        index = index + 2
+                    else:
+                        if inner == ch:
+                            closed = true
+                            index = index + 1
+                        else:
+                            index = index + 1
+        else:
+            if ch == "#" or (ch == "-" and next == "-" and (index + 2 >= size or substring(text, index + 2, index + 3) == " " or substring(text, index + 2, index + 3) == "\t" or substring(text, index + 2, index + 3) == "\n")):
+                while index < size and substring(text, index, index + 1) != "\n":
+                    result = result + substring(text, index, index + 1)
+                    index = index + 1
+            else:
+                if ch == "/" and next == "*":
+                    let end = mysql_find(text, "*/", index + 2)
+                    if end < 0:
+                        result = result + substring(text, index, size)
+                        index = size
+                    else:
+                        result = result + substring(text, index, end + 2)
+                        index = end + 2
+                else:
+                    if ch == "$" and next != "" and mysql_is_digit(next):
+                        result = result + "?"
+                        index = index + 1
+                        while index < size and mysql_is_digit(substring(text, index, index + 1)):
+                            index = index + 1
+                    else:
+                        result = result + ch
+                        index = index + 1
+    return result
+
+# ---------- identifier quoting ----------
+# `name`, dotted `db`.`table`; embedded backticks are doubled.
+# Empty parts, control characters, trailing spaces (MySQL strips
+# them) and parts over MySQL's 64-character limit raise.
+
+export fn mysql_quote_ident(name):
+    let text = str(name)
+    if text == "":
+        raise "mysql: empty identifier"
+    let quoted = []
+    for part in split(text, "."):
+        if part == "":
+            raise "mysql: empty part in identifier: " + text
+        if len(part) > 64:
+            raise "mysql: identifier part over 64 characters: " + part
+        if ends_with(part, " "):
+            raise "mysql: identifier part must not end with a space: " + text
+        let index = 0
+        while index < len(part):
+            if codepoints(substring(part, index, index + 1))[0] < 32:
+                raise "mysql: control character in identifier: " + text
+            index = index + 1
+        quoted = append(quoted, "`" + replace(part, "`", "``") + "`")
+    return join(quoted, ".")
+
+export fn mysql_quote_idents(names):
+    if type(names) != "list" or len(names) == 0:
+        raise "mysql: identifier list must not be empty"
+    let quoted = []
+    for name in names:
+        quoted = append(quoted, mysql_quote_ident(name))
+    return join(quoted, ", ")
+
+fn mysql_check_columns(columns, what):
+    if type(columns) != "list" or len(columns) == 0:
+        raise "mysql: " + what + " column list must not be empty"
+    let seen = {}
+    for column in columns:
+        let key = lower(str(column))
+        if contains(seen, key):
+            raise "mysql: duplicate column in " + what + ": " + str(column)
+        seen[key] = true
+        mysql_quote_ident(column)
+
+fn mysql_column_in(column, columns):
+    for candidate in columns:
+        if lower(str(candidate)) == lower(str(column)):
+            return true
+    return false
+
+# ---------- DDL type mapping ----------
+# Generic type name -> MySQL type. Args in parentheses carry over:
+# varchar(120), decimal(10,2). Unknown names raise. Lossy mappings
+# are deliberate and documented: jsonb -> JSON, timestamptz ->
+# TIMESTAMP (no zone stored), uuid -> CHAR(36), blob -> BLOB.
+
+export fn mysql_type(generic):
+    let text = lower(trim(str(generic)))
+    let base = text
+    let args = []
+    let open = mysql_find(text, "(", 0)
+    if open >= 0:
+        if not ends_with(text, ")"):
+            raise "mysql: malformed type: " + str(generic)
+        base = trim(substring(text, 0, open))
+        let inner = substring(text, open + 1, len(text) - 1)
+        for piece in split(inner, ","):
+            let value = mysql_uint(trim(piece))
+            if value < 1:
+                raise "mysql: type arguments must be positive integers: " + str(generic)
+            args = append(args, value)
+    let simple = {"bool": "BOOLEAN", "boolean": "BOOLEAN", "tinyint": "TINYINT", "smallint": "SMALLINT", "int2": "SMALLINT", "int": "INT", "integer": "INT", "int4": "INT", "bigint": "BIGINT", "int8": "BIGINT", "uint": "INT UNSIGNED", "ubigint": "BIGINT UNSIGNED", "serial": "BIGINT UNSIGNED AUTO_INCREMENT", "bigserial": "BIGINT UNSIGNED AUTO_INCREMENT", "float": "FLOAT", "double": "DOUBLE", "double precision": "DOUBLE", "real": "DOUBLE", "text": "TEXT", "date": "DATE", "time": "TIME", "datetime": "DATETIME", "timestamp": "TIMESTAMP", "timestamptz": "TIMESTAMP", "timestamp with time zone": "TIMESTAMP", "json": "JSON", "jsonb": "JSON", "uuid": "CHAR(36)", "blob": "BLOB", "bytes": "BLOB", "bytea": "BLOB"}
+    if contains(simple, base):
+        if len(args) > 0 and base != "time" and base != "datetime" and base != "timestamp" and base != "timestamptz" and base != "timestamp with time zone":
+            raise "mysql: type takes no arguments: " + str(generic)
+        if len(args) > 1:
+            raise "mysql: type takes at most one argument: " + str(generic)
+        if len(args) == 1:
+            return simple[base] + "(" + str(args[0]) + ")"
+        return simple[base]
+    if base == "varchar" or base == "character varying":
+        if len(args) > 1:
+            raise "mysql: varchar takes at most one argument: " + str(generic)
+        if len(args) == 1:
+            return "VARCHAR(" + str(args[0]) + ")"
+        return "VARCHAR(255)"
+    if base == "char" or base == "character":
+        if len(args) > 1:
+            raise "mysql: char takes at most one argument: " + str(generic)
+        if len(args) == 1:
+            return "CHAR(" + str(args[0]) + ")"
+        return "CHAR(1)"
+    if base == "decimal" or base == "numeric":
+        if len(args) == 0:
+            return "DECIMAL(10, 2)"
+        if len(args) == 1:
+            return "DECIMAL(" + str(args[0]) + ")"
+        if len(args) == 2 and args[1] <= args[0]:
+            return "DECIMAL(" + str(args[0]) + ", " + str(args[1]) + ")"
+        raise "mysql: decimal needs (precision[, scale]) with scale <= precision: " + str(generic)
+    raise "mysql: unknown type: " + str(generic)
+
+# Column map -> definition text. Keys: name, type (generic, see
+# mysql_type), primary_key, not_null, unique (booleans), default
+# (raw SQL literal text, caller-trusted code, never user data).
+export fn mysql_column_def(column):
+    if type(column) != "map" or not contains(column, "name") or not contains(column, "type"):
+        raise "mysql: column needs name and type"
+    let result = mysql_quote_ident(column["name"]) + " " + mysql_type(column["type"])
+    if contains(column, "primary_key") and column["primary_key"] == true:
+        result = result + " PRIMARY KEY"
+    if contains(column, "not_null") and column["not_null"] == true:
+        result = result + " NOT NULL"
+    if contains(column, "unique") and column["unique"] == true:
+        result = result + " UNIQUE"
+    if contains(column, "default") and str(column["default"]) != "":
+        result = result + " DEFAULT " + str(column["default"])
+    return result
+
+# options: {"if_not_exists": bool, "engine": "InnoDB"|"MyISAM"|
+# "MEMORY"|"" to omit, "charset": "utf8mb4"|"" to omit}. Engine and
+# charset default to InnoDB / utf8mb4 when the key is absent.
+export fn mysql_create_table(table, columns, options):
+    if type(columns) != "list" or len(columns) == 0:
+        raise "mysql: create table needs at least one column"
+    let names = []
+    let defs = []
+    for column in columns:
+        defs = append(defs, mysql_column_def(column))
+        names = append(names, column["name"])
+    mysql_check_columns(names, "create table")
+    let result = "CREATE TABLE "
+    if type(options) == "map" and contains(options, "if_not_exists") and options["if_not_exists"] == true:
+        result = result + "IF NOT EXISTS "
+    result = result + mysql_quote_ident(table) + " (" + join(defs, ", ") + ")"
+    let engine = "InnoDB"
+    if type(options) == "map" and contains(options, "engine"):
+        let wanted = lower(str(options["engine"]))
+        if wanted == "":
+            engine = ""
+        else:
+            if wanted == "innodb":
+                engine = "InnoDB"
+            else:
+                if wanted == "myisam":
+                    engine = "MyISAM"
+                else:
+                    if wanted == "memory":
+                        engine = "MEMORY"
+                    else:
+                        raise "mysql: unknown engine: " + str(options["engine"])
+    if engine != "":
+        result = result + " ENGINE=" + engine
+    let charset = "utf8mb4"
+    if type(options) == "map" and contains(options, "charset"):
+        charset = lower(str(options["charset"]))
+        let index = 0
+        while index < len(charset):
+            let ch = substring(charset, index, index + 1)
+            if not mysql_is_alpha(ch) and not mysql_is_digit(ch) and ch != "_":
+                raise "mysql: invalid charset: " + str(options["charset"])
+            index = index + 1
+    if charset != "":
+        result = result + " DEFAULT CHARSET=" + charset
+    return result
+
+# ---------- insert / upsert ----------
+# Values are always bound parameters, one per column, in order.
+# MySQL has no RETURNING (MariaDB does; not emitted here).
+
+export fn mysql_insert(table, columns):
+    mysql_check_columns(columns, "insert")
+    return "INSERT INTO " + mysql_quote_ident(table) + " (" + mysql_quote_idents(columns) + ") VALUES (" + mysql_placeholders(len(columns)) + ")"
+
+# INSERT ... ON DUPLICATE KEY UPDATE col = VALUES(col). style ""
+# or "values" uses VALUES(), which works everywhere but is
+# deprecated since MySQL 8.0.20; style "alias" emits the row-alias
+# form (AS new ... new.col, MySQL 8.0.19+, not MariaDB). Empty
+# update_columns emits a no-op self-assignment of the first column
+# so duplicates are silently kept, like ON CONFLICT DO NOTHING.
+export fn mysql_upsert(table, columns, update_columns, style):
+    mysql_check_columns(columns, "upsert")
+    if type(update_columns) != "list":
+        raise "mysql: upsert update_columns must be a list"
+    for column in update_columns:
+        if not mysql_column_in(column, columns):
+            raise "mysql: upsert update column not in column list: " + str(column)
+    let mode = lower(trim(str(style)))
+    if mode != "" and mode != "values" and mode != "alias":
+        raise "mysql: upsert style must be \"\", \"values\" or \"alias\""
+    let effective = update_columns
+    if len(effective) == 0:
+        effective = [columns[0]]
+    let assignments = []
+    for column in effective:
+        if mode == "alias":
+            assignments = append(assignments, mysql_quote_ident(column) + " = new." + mysql_quote_ident(column))
+        else:
+            assignments = append(assignments, mysql_quote_ident(column) + " = VALUES(" + mysql_quote_ident(column) + ")")
+    let result = mysql_insert(table, columns)
+    if mode == "alias":
+        result = result + " AS new"
+    return result + " ON DUPLICATE KEY UPDATE " + join(assignments, ", ")
+
+# ---------- limit / offset ----------
+# Literal form embeds validated integers only (limit -1 means no
+# limit, offset 0 omits it; offset without limit uses MySQL's
+# max-rows idiom). The params form binds both as ? parameters.
+
+export fn mysql_limit_offset(limit, offset):
+    if not mysql_is_integer(limit) or limit < -1:
+        raise "mysql: limit must be -1 (no limit) or a non-negative integer"
+    if not mysql_is_integer(offset) or offset < 0:
+        raise "mysql: offset must be a non-negative integer"
+    if limit >= 0 and offset > 0:
+        return "LIMIT " + str(limit) + " OFFSET " + str(offset)
+    if limit >= 0:
+        return "LIMIT " + str(limit)
+    if offset > 0:
+        return "LIMIT 18446744073709551615 OFFSET " + str(offset)
+    return ""
+
+export fn mysql_limit_offset_params():
+    return "LIMIT ? OFFSET ?"
+
+# ---------- transactions ----------
+# Statement text only; a driver would send these in order on one
+# connection. MySQL sets isolation before START TRANSACTION, and
+# SET TRANSACTION applies to the next transaction only.
+
+export fn mysql_set_isolation(level):
+    let levels = {"read uncommitted": "READ UNCOMMITTED", "read committed": "READ COMMITTED", "repeatable read": "REPEATABLE READ", "serializable": "SERIALIZABLE"}
+    let key = lower(trim(str(level)))
+    if not contains(levels, key):
+        raise "mysql: unknown isolation level: " + str(level)
+    return "SET TRANSACTION ISOLATION LEVEL " + levels[key]
+
+export fn mysql_begin():
+    return "START TRANSACTION"
+
+export fn mysql_commit():
+    return "COMMIT"
+
+export fn mysql_rollback():
+    return "ROLLBACK"
+
+fn mysql_savepoint_name(name):
+    if contains(str(name), "."):
+        raise "mysql: savepoint name must not contain a dot: " + str(name)
+    return mysql_quote_ident(name)
+
+export fn mysql_savepoint(name):
+    return "SAVEPOINT " + mysql_savepoint_name(name)
+
+export fn mysql_release_savepoint(name):
+    return "RELEASE SAVEPOINT " + mysql_savepoint_name(name)
+
+export fn mysql_rollback_to_savepoint(name):
+    return "ROLLBACK TO SAVEPOINT " + mysql_savepoint_name(name)
+
+export fn mysql_ping_sql():
+    return "SELECT 1"

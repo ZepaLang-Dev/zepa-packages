@@ -1,0 +1,33 @@
+# push 0.1.0 - pure push payload building. No sending, no permissions.
+export fn push_fcm(token, title, body, data):
+    if token == "":
+        raise "push: empty FCM token"
+    return {"message": {"token": token, "notification": {"title": title, "body": body}, "data": data}}
+export fn push_apns(title, body, badge, data):
+    let payload = {"aps": {"alert": {"title": title, "body": body}, "badge": badge, "sound": "default"}}
+    for k in keys(data):
+        payload[k] = data[k]
+    return payload
+export fn push_webpush(title, body, url):
+    return {"title": title, "body": body, "data": {"url": url}}
+export fn push_token_valid(platform, token):
+    if token == "" or contains(token, " "):
+        return false
+    if platform == "apns":
+        if len(token) != 64:
+            return false
+        for c in codepoints(lower(token)):
+            if not ((c >= 48 and c <= 57) or (c >= 97 and c <= 102)):
+                return false
+        return true
+    if platform == "fcm":
+        return len(token) >= 20
+    return false
+export fn push_priority(name):
+    if name == "high":
+        return {"android": "high", "apns": 10}
+    if name == "normal":
+        return {"android": "normal", "apns": 5}
+    raise "push: priority must be high or normal"
+export fn push_json(payload):
+    return json(payload)

@@ -1,0 +1,55 @@
+{
+  "artifact": "rag-0.1.0.pkg",
+  "checksum": "f029417c30de8c6e32b946f0cf3c6a5b847bfde6d18e09c589433ded4e1a2ad4",
+  "dependencies": {},
+  "description": "RAG helpers: document chunking with ids, keyword retrieval scoring (permille), cited context building.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "c73b6bb3931eb05a944ddd3e7e96d503d576cfa1d01183b91e7ec0b140346137",
+      "size": 211
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "b82983667f98587691464587aacc0730b1a8ed25c4cc0d35e973d18f97f19c3e",
+      "size": 223
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "877c84c65b53043c9d4aa1aac762c090f11ccee954c9ac0d37882e2d0696b047",
+      "size": 2609
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "5d76c6c8c7353b15147ae6d45b05dee58165515c8d28303bb8926fb5023db104",
+      "size": 540
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "020e522aa95ffe8ee0239ee1a1a1b2891a469b74c72e1882fc097eedd3fd288c",
+      "size": 316
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "rag",
+    "ai",
+    "retrieval",
+    "llm"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "rag",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/rag/0.1.0/rag-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

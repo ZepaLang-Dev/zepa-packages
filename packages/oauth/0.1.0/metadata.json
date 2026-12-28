@@ -1,0 +1,55 @@
+{
+  "artifact": "oauth-0.1.0.pkg",
+  "checksum": "79aa87b4f11313d28a9ed984b35f0b33611f6c9e3ba1add0777836ca6ff0e1d4",
+  "dependencies": {},
+  "description": "OAuth helpers: authorization URL, PKCE verifier/challenge (S256), state check, token response parsing.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "477ad1e5cb9e6b645e7d9bec52a0165fa6e0dce834caa8c76f6a75eeac1dad7b",
+      "size": 215
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "2a98315d4b2ea6f0ca02b98d0c145641e88804fa3f7583a550a0f9410250e729",
+      "size": 222
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "2669ff68086881ec43cabc1f2d9d7b0c52e7feb486e844e4fd81f4df19f38ed1",
+      "size": 3590
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "faf1b9793c9f5c1a3c3325c4c2e444037d6493c264edf4170a111e5a260b4c10",
+      "size": 799
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "e9668758fc637fc423c760ac8b32248e8e5e333b12692c9407d0884d9970cbfc",
+      "size": 318
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "oauth",
+    "auth",
+    "pkce",
+    "security"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "oauth",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/oauth/0.1.0/oauth-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

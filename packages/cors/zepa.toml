@@ -1,0 +1,12 @@
+[package]
+name = "cors"
+version = "0.1.0"
+main = "src/main.zp"
+description = "CORS helpers: origin policy check, response headers, preflight validation. Fail-closed by default."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

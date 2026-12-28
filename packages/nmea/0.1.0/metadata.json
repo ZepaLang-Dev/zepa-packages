@@ -1,0 +1,55 @@
+{
+  "artifact": "nmea-0.1.0.pkg",
+  "checksum": "bee55b938fee3d8bc44e3348c2fbd870e77112aad70e18af77d8b42880f7ad96",
+  "dependencies": {},
+  "description": "NMEA helpers: sentence checksum build/verify, field parsing, GGA/RMC position to microdegrees.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "77e6be9d2512dcbfa3010206f21bd7e6b40efb78c7a02ba4a6b64134995659c5",
+      "size": 205
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "7e889950fefca250ba5f1a9e5b3de85a43a5372866f081d8dce2d678c926bb98",
+      "size": 227
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "73d7c501dcc0df77b8f1ca409e192bbb6084d1959bb580c659b621d17dc80024",
+      "size": 2336
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "880cfa8f7ca1191af2696311779772440ee7048d66a7c46ebbe4228ff655a110",
+      "size": 451
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "1fb41abf977dd321a4a49fe387acd912d5fe17c05f969721111a443df9198759",
+      "size": 309
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "nmea",
+    "gps",
+    "iot",
+    "marine"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "nmea",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/nmea/0.1.0/nmea-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

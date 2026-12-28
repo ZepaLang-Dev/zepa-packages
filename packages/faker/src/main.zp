@@ -1,0 +1,35 @@
+# faker 0.1.0 - deterministic fake data from a seed. NOT random:
+# same seed = same sequence. Never use for secrets/tokens.
+export fn faker_rng(seed):
+    let state = seed % 2147483647
+    if state <= 0:
+        state = state + 2147483646
+    return {"state": state}
+export fn faker_next(rng):
+    rng["state"] = (rng["state"] * 48271) % 2147483647
+    return rng["state"]
+export fn faker_int(rng, lo, hi):
+    if hi < lo:
+        raise "faker: hi must be >= lo"
+    return lo + faker_next(rng) % (hi - lo + 1)
+export fn faker_choice(rng, items):
+    if len(items) == 0:
+        raise "faker: empty choices"
+    return items[faker_next(rng) % len(items)]
+export fn faker_bool(rng):
+    return faker_next(rng) % 2 == 0
+export fn faker_name(rng):
+    let first = ["Aung", "Thiri", "Min", "Su", "Kyaw", "Nilar", "Zaw", "May", "Htet", "Ei", "Smith", "Anna", "John", "Maria"]
+    let last = ["Win", "Aye", "Htun", "Mon", "Zin", "Oo", "Lwin", "Chan", "Smith", "Lee", "Garcia"]
+    return faker_choice(rng, first) + " " + faker_choice(rng, last)
+export fn faker_city(rng):
+    return faker_choice(rng, ["Yangon", "Mandalay", "Naypyidaw", "Bago", "Mawlamyine", "Taunggyi", "Pathein", "Sittwe"])
+export fn faker_company(rng):
+    return faker_choice(rng, ["Zepa", "Golden", "River", "Shwe", "Lotus", "Summit"]) + " " + faker_choice(rng, ["Labs", "Trading", "Tech", "Group", "Studio"])
+export fn faker_email(rng):
+    return "user" + str(faker_int(rng, 100, 9999)) + "@example.com"
+export fn faker_uuid(rng):
+    let h = sha256(str(faker_next(rng)) + ":" + str(faker_next(rng)))
+    return substring(h, 0, 8) + "-" + substring(h, 8, 12) + "-4" + substring(h, 13, 16) + "-a" + substring(h, 17, 20) + "-" + substring(h, 20, 32)
+export fn faker_phone_mm(rng):
+    return "09" + str(faker_int(rng, 100000000, 999999999))

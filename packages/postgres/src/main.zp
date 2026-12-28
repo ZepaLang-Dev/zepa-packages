@@ -1,0 +1,633 @@
+# postgres 0.1.0 - PostgreSQL dialect SQL builder, pure text in/out.
+# Flat namespace: exports carry postgres_ prefix. No permissions.
+#
+# HONEST SCOPE: builder only. There is no PostgreSQL network driver
+# builtin in Zepa yet (it needs a tcp builtin in the runtime), so this
+# package cannot connect, send queries, or read rows. It builds the
+# DSN text and SQL text a future driver (or another client) will run.
+# Always bind data as parameters ($1, $2, ...); never interpolate
+# values into SQL. Identifiers go through postgres_quote_ident.
+
+export fn postgres_info():
+    return {"name": "postgres", "version": "0.1.0", "dialect": "PostgreSQL", "default_port": 5432, "placeholder": "$1", "identifier_quote": "\"", "driver": "none", "note": "SQL builder only; no network driver builtin yet"}
+
+# ---------- small internal helpers ----------
+
+fn postgres_find(text, needle, start):
+    let index = start
+    while index + len(needle) <= len(text):
+        if substring(text, index, index + len(needle)) == needle:
+            return index
+        index = index + 1
+    return -1
+
+fn postgres_find_last(text, needle):
+    let found = -1
+    let index = 0
+    while index + len(needle) <= len(text):
+        if substring(text, index, index + len(needle)) == needle:
+            found = index
+        index = index + 1
+    return found
+
+fn postgres_is_digit(ch):
+    let code = codepoints(ch)[0]
+    return code >= 48 and code <= 57
+
+fn postgres_is_alpha(ch):
+    let code = codepoints(ch)[0]
+    return (code >= 65 and code <= 90) or (code >= 97 and code <= 122)
+
+# Digits-only text -> number, or -1 when not a plain unsigned integer.
+fn postgres_uint(text):
+    if text == "":
+        return -1
+    let value = 0
+    let index = 0
+    while index < len(text):
+        let ch = substring(text, index, index + 1)
+        if not postgres_is_digit(ch):
+            return -1
+        value = value * 10 + codepoints(ch)[0] - 48
+        index = index + 1
+    return value
+
+fn postgres_is_integer(value):
+    return type(value) == "number" and value % 1 == 0
+
+fn postgres_port(text, whole):
+    let port = postgres_uint(text)
+    if port < 1 or port > 65535:
+        raise "postgres: invalid port in DSN: " + whole
+    return port
+
+fn postgres_query_parse(query):
+    let params = {}
+    if query == "":
+        return params
+    for pair in split(query, "&"):
+        if pair == "":
+            continue
+        let eq = postgres_find(pair, "=", 0)
+        if eq < 0:
+            params[url_decode(pair)] = ""
+        else:
+            params[url_decode(substring(pair, 0, eq))] = url_decode(substring(pair, eq + 1, len(pair)))
+    return params
+
+# ---------- DSN parse / build ----------
+# URL form: postgres://user:password@host:5432/database?sslmode=require
+# ("postgresql://" is accepted and normalized to "postgres").
+# Keyword/value form is also parsed: host=db port=5432 dbname=app
+# user=app password=secret sslmode=require (values may be 'quoted').
+# Build always emits the URL form, with the port explicit and query
+# params sorted by key. User/password/database are percent-decoded on
+# parse and percent-encoded on build. Defaults: host "localhost"
+# (keyword form only; an empty host in a URL means a unix socket in
+# libpq, which v1 does not support, so it raises), port 5432,
+# user/password/database "" when absent. Extra keyword pairs and
+# query params land in "params" as text.
+
+fn postgres_dsn_url_parse(text):
+    let scheme_end = postgres_find(text, "://", 0)
+    let scheme = lower(substring(text, 0, scheme_end))
+    if scheme != "postgres" and scheme != "postgresql":
+        raise "postgres: DSN scheme must be postgres:// or postgresql://, got: " + scheme
+    let rest = substring(text, scheme_end + 3, len(text))
+    let params = {}
+    let qmark = postgres_find(rest, "?", 0)
+    if qmark >= 0:
+        params = postgres_query_parse(substring(rest, qmark + 1, len(rest)))
+        rest = substring(rest, 0, qmark)
+    let database = ""
+    let slash = postgres_find(rest, "/", 0)
+    let authority = rest
+    if slash >= 0:
+        authority = substring(rest, 0, slash)
+        database = url_decode(substring(rest, slash + 1, len(rest)))
+        if contains(database, "/"):
+            raise "postgres: database name must not contain / in DSN: " + text
+    let user = ""
+    let password = ""
+    let hostport = authority
+    let at = postgres_find_last(authority, "@")
+    if at >= 0:
+        let userinfo = substring(authority, 0, at)
+        hostport = substring(authority, at + 1, len(authority))
+        let colon = postgres_find(userinfo, ":", 0)
+        if colon >= 0:
+            user = url_decode(substring(userinfo, 0, colon))
+            password = url_decode(substring(userinfo, colon + 1, len(userinfo)))
+        else:
+            user = url_decode(userinfo)
+    let host = hostport
+    let port = 5432
+    if starts_with(hostport, "["):
+        let close = postgres_find(hostport, "]", 0)
+        if close < 0:
+            raise "postgres: unterminated [IPv6] host in DSN: " + text
+        host = substring(hostport, 1, close)
+        let tail = substring(hostport, close + 1, len(hostport))
+        if tail != "":
+            if not starts_with(tail, ":"):
+                raise "postgres: expected :port after [IPv6] host in DSN: " + text
+            port = postgres_port(substring(tail, 1, len(tail)), text)
+    else:
+        if postgres_find(hostport, ":", postgres_find(hostport, ":", 0) + 1) >= 0 and postgres_find(hostport, ":", 0) >= 0:
+            raise "postgres: IPv6 hosts need [brackets] in DSN: " + text
+        let colon = postgres_find(hostport, ":", 0)
+        if colon >= 0:
+            host = substring(hostport, 0, colon)
+            port = postgres_port(substring(hostport, colon + 1, len(hostport)), text)
+    if host == "":
+        raise "postgres: empty host in DSN (unix socket DSNs are not supported in v1): " + text
+    return {"scheme": "postgres", "host": lower(host), "port": port, "user": user, "password": password, "database": database, "params": params}
+
+fn postgres_dsn_kv_parse(text):
+    let parts = {"scheme": "postgres", "host": "localhost", "port": 5432, "user": "", "password": "", "database": "", "params": {}}
+    let index = 0
+    let size = len(text)
+    while index < size:
+        while index < size and substring(text, index, index + 1) == " ":
+            index = index + 1
+        if index >= size:
+            break
+        let eq = postgres_find(text, "=", index)
+        if eq < 0:
+            raise "postgres: expected key=value in DSN near: " + substring(text, index, size)
+        let key = lower(trim(substring(text, index, eq)))
+        if key == "" or contains(key, " "):
+            raise "postgres: invalid key in DSN near: " + substring(text, index, size)
+        index = eq + 1
+        let value = ""
+        if index < size and substring(text, index, index + 1) == "'":
+            index = index + 1
+            let closed = false
+            while index < size and not closed:
+                let ch = substring(text, index, index + 1)
+                if ch == "\\" and index + 1 < size:
+                    value = value + substring(text, index + 1, index + 2)
+                    index = index + 2
+                else:
+                    if ch == "'":
+                        closed = true
+                        index = index + 1
+                    else:
+                        value = value + ch
+                        index = index + 1
+            if not closed:
+                raise "postgres: unterminated quoted value in DSN: " + text
+        else:
+            let start = index
+            while index < size and substring(text, index, index + 1) != " ":
+                index = index + 1
+            value = substring(text, start, index)
+        if key == "host":
+            parts["host"] = lower(value)
+        else:
+            if key == "port":
+                parts["port"] = postgres_port(value, text)
+            else:
+                if key == "dbname" or key == "database":
+                    parts["database"] = value
+                else:
+                    if key == "user":
+                        parts["user"] = value
+                    else:
+                        if key == "password":
+                            parts["password"] = value
+                        else:
+                            parts["params"][key] = value
+    if parts["host"] == "":
+        raise "postgres: empty host in DSN (unix socket DSNs are not supported in v1): " + text
+    return parts
+
+export fn postgres_dsn_parse(text):
+    let trimmed = trim(str(text))
+    if trimmed == "":
+        raise "postgres: empty DSN"
+    if contains(trimmed, "://"):
+        return postgres_dsn_url_parse(trimmed)
+    if contains(trimmed, "="):
+        return postgres_dsn_kv_parse(trimmed)
+    raise "postgres: DSN must be postgres://... or key=value pairs, got: " + trimmed
+
+# Parts map (as from postgres_dsn_parse) -> URL DSN text.
+# Missing host defaults to "localhost", missing port to 5432.
+export fn postgres_dsn_build(parts):
+    let host = "localhost"
+    if contains(parts, "host") and str(parts["host"]) != "":
+        host = lower(str(parts["host"]))
+    let port = 5432
+    if contains(parts, "port") and type(parts["port"]) == "number" and parts["port"] > 0:
+        if not postgres_is_integer(parts["port"]) or parts["port"] > 65535:
+            raise "postgres: invalid port: " + str(parts["port"])
+        port = parts["port"]
+    let user = ""
+    if contains(parts, "user"):
+        user = str(parts["user"])
+    let password = ""
+    if contains(parts, "password"):
+        password = str(parts["password"])
+    if user == "" and password != "":
+        raise "postgres: password without user in DSN parts"
+    let result = "postgres://"
+    if user != "":
+        result = result + url_encode(user)
+        if password != "":
+            result = result + ":" + url_encode(password)
+        result = result + "@"
+    if contains(host, ":"):
+        result = result + "[" + host + "]"
+    else:
+        result = result + host
+    result = result + ":" + str(port) + "/"
+    if contains(parts, "database"):
+        result = result + url_encode(str(parts["database"]))
+    if contains(parts, "params") and len(keys(parts["params"])) > 0:
+        let pairs = []
+        for key in keys(parts["params"]):
+            pairs = append(pairs, url_encode(key) + "=" + url_encode(str(parts["params"][key])))
+        result = result + "?" + join(pairs, "&")
+    return result
+
+# Same DSN with the password masked, safe to log or show.
+export fn postgres_dsn_redact(text):
+    let parts = postgres_dsn_parse(text)
+    if parts["password"] == "":
+        return postgres_dsn_build(parts)
+    parts["password"] = "****"
+    return replace(postgres_dsn_build(parts), "%2A%2A%2A%2A", "****")
+
+# ---------- placeholders ----------
+# PostgreSQL binds $1, $2, ... Write portable SQL with ? and convert,
+# or build placeholder lists directly.
+
+export fn postgres_placeholder(index):
+    if not postgres_is_integer(index) or index < 1:
+        raise "postgres: placeholder index must be a positive integer"
+    return "$" + str(index)
+
+# "$1, $2, $3" for count placeholders starting at start.
+export fn postgres_placeholders(count, start):
+    if not postgres_is_integer(count) or count < 0:
+        raise "postgres: placeholder count must be a non-negative integer"
+    if not postgres_is_integer(start) or start < 1:
+        raise "postgres: placeholder start must be a positive integer"
+    let items = []
+    let index = 0
+    while index < count:
+        items = append(items, "$" + str(start + index))
+        index = index + 1
+    return join(items, ", ")
+
+# ? -> $1, $2, ... in order; ?? becomes a literal ?. Question marks
+# inside 'strings' ('' doubled, E'...' backslash escapes), "quoted
+# identifiers", -- line comments, /* block comments */ (nested, as
+# PostgreSQL allows) and $tag$ dollar-quoted bodies are left alone.
+export fn postgres_convert_placeholders(sql):
+    let text = str(sql)
+    let result = ""
+    let number = 1
+    let index = 0
+    let size = len(text)
+    while index < size:
+        let ch = substring(text, index, index + 1)
+        let next = ""
+        if index + 1 < size:
+            next = substring(text, index + 1, index + 2)
+        if ch == "'":
+            let escapes = false
+            if index > 0:
+                let before = substring(text, index - 1, index)
+                if before == "E" or before == "e":
+                    escapes = true
+                    if index >= 2:
+                        let before_that = substring(text, index - 2, index - 1)
+                        if postgres_is_alpha(before_that) or before_that == "_":
+                            escapes = false
+            result = result + ch
+            index = index + 1
+            let closed = false
+            while index < size and not closed:
+                let inner = substring(text, index, index + 1)
+                result = result + inner
+                if escapes and inner == "\\" and index + 1 < size:
+                    result = result + substring(text, index + 1, index + 2)
+                    index = index + 2
+                else:
+                    if inner == "'" and index + 1 < size and substring(text, index + 1, index + 2) == "'":
+                        result = result + "'"
+                        index = index + 2
+                    else:
+                        if inner == "'":
+                            closed = true
+                            index = index + 1
+                        else:
+                            index = index + 1
+        else:
+            if ch == "\"":
+                result = result + ch
+                index = index + 1
+                let closed = false
+                while index < size and not closed:
+                    let inner = substring(text, index, index + 1)
+                    result = result + inner
+                    if inner == "\"" and index + 1 < size and substring(text, index + 1, index + 2) == "\"":
+                        result = result + "\""
+                        index = index + 2
+                    else:
+                        if inner == "\"":
+                            closed = true
+                            index = index + 1
+                        else:
+                            index = index + 1
+            else:
+                if ch == "-" and next == "-":
+                    while index < size and substring(text, index, index + 1) != "\n":
+                        result = result + substring(text, index, index + 1)
+                        index = index + 1
+                else:
+                    if ch == "/" and next == "*":
+                        let depth = 0
+                        while index < size:
+                            let pair = substring(text, index, index + 2)
+                            if pair == "/*":
+                                depth = depth + 1
+                                result = result + pair
+                                index = index + 2
+                            else:
+                                if pair == "*/":
+                                    depth = depth - 1
+                                    result = result + pair
+                                    index = index + 2
+                                    if depth == 0:
+                                        break
+                                else:
+                                    result = result + substring(text, index, index + 1)
+                                    index = index + 1
+                    else:
+                        if ch == "$":
+                            let tag_end = index + 1
+                            while tag_end < size and (postgres_is_alpha(substring(text, tag_end, tag_end + 1)) or postgres_is_digit(substring(text, tag_end, tag_end + 1)) or substring(text, tag_end, tag_end + 1) == "_"):
+                                tag_end = tag_end + 1
+                            let tag = substring(text, index + 1, tag_end)
+                            let is_dollar_quote = false
+                            if tag_end < size and substring(text, tag_end, tag_end + 1) == "$":
+                                if tag == "" or postgres_is_alpha(substring(tag, 0, 1)) or substring(tag, 0, 1) == "_":
+                                    is_dollar_quote = true
+                            if is_dollar_quote:
+                                let delimiter = substring(text, index, tag_end + 1)
+                                let close = postgres_find(text, delimiter, tag_end + 1)
+                                if close < 0:
+                                    result = result + substring(text, index, size)
+                                    index = size
+                                else:
+                                    result = result + substring(text, index, close + len(delimiter))
+                                    index = close + len(delimiter)
+                            else:
+                                result = result + ch
+                                index = index + 1
+                        else:
+                            if ch == "?":
+                                if next == "?":
+                                    result = result + "?"
+                                    index = index + 2
+                                else:
+                                    result = result + "$" + str(number)
+                                    number = number + 1
+                                    index = index + 1
+                            else:
+                                result = result + ch
+                                index = index + 1
+    return result
+
+# ---------- identifier quoting ----------
+# "name", dotted "schema"."table"; embedded quotes are doubled.
+# Empty parts, control characters and parts over PostgreSQL's
+# 63-character identifier limit raise instead of being truncated.
+
+export fn postgres_quote_ident(name):
+    let text = str(name)
+    if text == "":
+        raise "postgres: empty identifier"
+    let quoted = []
+    for part in split(text, "."):
+        if part == "":
+            raise "postgres: empty part in identifier: " + text
+        if len(part) > 63:
+            raise "postgres: identifier part over 63 characters: " + part
+        let index = 0
+        while index < len(part):
+            if codepoints(substring(part, index, index + 1))[0] < 32:
+                raise "postgres: control character in identifier: " + text
+            index = index + 1
+        quoted = append(quoted, "\"" + replace(part, "\"", "\"\"") + "\"")
+    return join(quoted, ".")
+
+export fn postgres_quote_idents(names):
+    if type(names) != "list" or len(names) == 0:
+        raise "postgres: identifier list must not be empty"
+    let quoted = []
+    for name in names:
+        quoted = append(quoted, postgres_quote_ident(name))
+    return join(quoted, ", ")
+
+fn postgres_check_columns(columns, what):
+    if type(columns) != "list" or len(columns) == 0:
+        raise "postgres: " + what + " column list must not be empty"
+    let seen = {}
+    for column in columns:
+        let key = lower(str(column))
+        if contains(seen, key):
+            raise "postgres: duplicate column in " + what + ": " + str(column)
+        seen[key] = true
+        postgres_quote_ident(column)
+
+fn postgres_column_in(column, columns):
+    for candidate in columns:
+        if lower(str(candidate)) == lower(str(column)):
+            return true
+    return false
+
+# ---------- DDL type mapping ----------
+# Generic type name -> PostgreSQL type. Args in parentheses carry
+# over: varchar(120), decimal(10,2). Unknown names raise.
+
+export fn postgres_type(generic):
+    let text = lower(trim(str(generic)))
+    let base = text
+    let args = []
+    let open = postgres_find(text, "(", 0)
+    if open >= 0:
+        if not ends_with(text, ")"):
+            raise "postgres: malformed type: " + str(generic)
+        base = trim(substring(text, 0, open))
+        let inner = substring(text, open + 1, len(text) - 1)
+        for piece in split(inner, ","):
+            let value = postgres_uint(trim(piece))
+            if value < 1:
+                raise "postgres: type arguments must be positive integers: " + str(generic)
+            args = append(args, value)
+    let simple = {"bool": "BOOLEAN", "boolean": "BOOLEAN", "smallint": "SMALLINT", "int2": "SMALLINT", "int": "INTEGER", "integer": "INTEGER", "int4": "INTEGER", "bigint": "BIGINT", "int8": "BIGINT", "uint": "BIGINT", "serial": "SERIAL", "bigserial": "BIGSERIAL", "float": "DOUBLE PRECISION", "double": "DOUBLE PRECISION", "double precision": "DOUBLE PRECISION", "real": "REAL", "text": "TEXT", "date": "DATE", "time": "TIME", "datetime": "TIMESTAMP", "timestamp": "TIMESTAMP", "timestamptz": "TIMESTAMPTZ", "timestamp with time zone": "TIMESTAMPTZ", "json": "JSONB", "jsonb": "JSONB", "uuid": "UUID", "blob": "BYTEA", "bytes": "BYTEA", "bytea": "BYTEA", "inet": "INET"}
+    if contains(simple, base):
+        if len(args) > 0 and base != "time" and base != "datetime" and base != "timestamp" and base != "timestamptz" and base != "timestamp with time zone":
+            raise "postgres: type takes no arguments: " + str(generic)
+        if len(args) > 1:
+            raise "postgres: type takes at most one argument: " + str(generic)
+        if len(args) == 1:
+            return simple[base] + "(" + str(args[0]) + ")"
+        return simple[base]
+    if base == "varchar" or base == "character varying":
+        if len(args) > 1:
+            raise "postgres: varchar takes at most one argument: " + str(generic)
+        if len(args) == 1:
+            return "VARCHAR(" + str(args[0]) + ")"
+        return "VARCHAR(255)"
+    if base == "char" or base == "character":
+        if len(args) > 1:
+            raise "postgres: char takes at most one argument: " + str(generic)
+        if len(args) == 1:
+            return "CHAR(" + str(args[0]) + ")"
+        return "CHAR(1)"
+    if base == "decimal" or base == "numeric":
+        if len(args) == 0:
+            return "NUMERIC(10, 2)"
+        if len(args) == 1:
+            return "NUMERIC(" + str(args[0]) + ")"
+        if len(args) == 2 and args[1] <= args[0]:
+            return "NUMERIC(" + str(args[0]) + ", " + str(args[1]) + ")"
+        raise "postgres: decimal needs (precision[, scale]) with scale <= precision: " + str(generic)
+    if base == "ubigint":
+        if len(args) > 0:
+            raise "postgres: type takes no arguments: " + str(generic)
+        return "NUMERIC(20)"
+    raise "postgres: unknown type: " + str(generic)
+
+# Column map -> definition text. Keys: name, type (generic, see
+# postgres_type), primary_key, not_null, unique (booleans), default
+# (raw SQL literal text, caller-trusted code, never user data).
+export fn postgres_column_def(column):
+    if type(column) != "map" or not contains(column, "name") or not contains(column, "type"):
+        raise "postgres: column needs name and type"
+    let result = postgres_quote_ident(column["name"]) + " " + postgres_type(column["type"])
+    if contains(column, "primary_key") and column["primary_key"] == true:
+        result = result + " PRIMARY KEY"
+    if contains(column, "not_null") and column["not_null"] == true:
+        result = result + " NOT NULL"
+    if contains(column, "unique") and column["unique"] == true:
+        result = result + " UNIQUE"
+    if contains(column, "default") and str(column["default"]) != "":
+        result = result + " DEFAULT " + str(column["default"])
+    return result
+
+# options: {"if_not_exists": bool} (may be {}).
+export fn postgres_create_table(table, columns, options):
+    if type(columns) != "list" or len(columns) == 0:
+        raise "postgres: create table needs at least one column"
+    let names = []
+    let defs = []
+    for column in columns:
+        defs = append(defs, postgres_column_def(column))
+        names = append(names, column["name"])
+    postgres_check_columns(names, "create table")
+    let result = "CREATE TABLE "
+    if type(options) == "map" and contains(options, "if_not_exists") and options["if_not_exists"] == true:
+        result = result + "IF NOT EXISTS "
+    return result + postgres_quote_ident(table) + " (" + join(defs, ", ") + ")"
+
+# ---------- insert / upsert ----------
+# Values are always bound parameters, one per column, in order.
+
+export fn postgres_insert(table, columns, returning):
+    postgres_check_columns(columns, "insert")
+    let result = "INSERT INTO " + postgres_quote_ident(table) + " (" + postgres_quote_idents(columns) + ") VALUES (" + postgres_placeholders(len(columns), 1) + ")"
+    if type(returning) == "list" and len(returning) > 0:
+        result = result + " RETURNING " + postgres_quote_idents(returning)
+    return result
+
+# INSERT ... ON CONFLICT (conflict_columns) DO UPDATE SET col =
+# EXCLUDED.col for each update column. Empty update_columns gives
+# DO NOTHING; conflict_columns may then be empty too (any conflict).
+export fn postgres_upsert(table, columns, conflict_columns, update_columns):
+    postgres_check_columns(columns, "upsert")
+    if type(update_columns) != "list":
+        raise "postgres: upsert update_columns must be a list"
+    for column in update_columns:
+        if not postgres_column_in(column, columns):
+            raise "postgres: upsert update column not in column list: " + str(column)
+    let result = postgres_insert(table, columns, []) + " ON CONFLICT"
+    if type(conflict_columns) == "list" and len(conflict_columns) > 0:
+        postgres_check_columns(conflict_columns, "upsert conflict")
+        result = result + " (" + postgres_quote_idents(conflict_columns) + ")"
+    else:
+        if len(update_columns) > 0:
+            raise "postgres: upsert with updates needs conflict_columns"
+    if len(update_columns) == 0:
+        return result + " DO NOTHING"
+    let assignments = []
+    for column in update_columns:
+        assignments = append(assignments, postgres_quote_ident(column) + " = EXCLUDED." + postgres_quote_ident(column))
+    return result + " DO UPDATE SET " + join(assignments, ", ")
+
+# ---------- limit / offset ----------
+# Literal form embeds validated integers only (limit -1 omits the
+# clause, offset 0 omits it; both omitted gives ""). The params form
+# binds them as the two parameters starting at start.
+
+export fn postgres_limit_offset(limit, offset):
+    if not postgres_is_integer(limit) or limit < -1:
+        raise "postgres: limit must be -1 (no limit) or a non-negative integer"
+    if not postgres_is_integer(offset) or offset < 0:
+        raise "postgres: offset must be a non-negative integer"
+    let parts = []
+    if limit >= 0:
+        parts = append(parts, "LIMIT " + str(limit))
+    if offset > 0:
+        parts = append(parts, "OFFSET " + str(offset))
+    return join(parts, " ")
+
+export fn postgres_limit_offset_params(start):
+    if not postgres_is_integer(start) or start < 1:
+        raise "postgres: placeholder start must be a positive integer"
+    return "LIMIT $" + str(start) + " OFFSET $" + str(start + 1)
+
+# ---------- transactions ----------
+# Statement text only; a driver would send these in order on one
+# connection. isolation: "", "read committed", "repeatable read" or
+# "serializable". Savepoint names are quoted identifiers (no dots).
+
+export fn postgres_begin(isolation, read_only):
+    let levels = {"": "", "read committed": "READ COMMITTED", "repeatable read": "REPEATABLE READ", "serializable": "SERIALIZABLE"}
+    let key = lower(trim(str(isolation)))
+    if not contains(levels, key):
+        raise "postgres: unknown isolation level: " + str(isolation)
+    let result = "BEGIN"
+    if levels[key] != "":
+        result = result + " ISOLATION LEVEL " + levels[key]
+    if read_only == true:
+        result = result + " READ ONLY"
+    return result
+
+export fn postgres_commit():
+    return "COMMIT"
+
+export fn postgres_rollback():
+    return "ROLLBACK"
+
+fn postgres_savepoint_name(name):
+    if contains(str(name), "."):
+        raise "postgres: savepoint name must not contain a dot: " + str(name)
+    return postgres_quote_ident(name)
+
+export fn postgres_savepoint(name):
+    return "SAVEPOINT " + postgres_savepoint_name(name)
+
+export fn postgres_release_savepoint(name):
+    return "RELEASE SAVEPOINT " + postgres_savepoint_name(name)
+
+export fn postgres_rollback_to_savepoint(name):
+    return "ROLLBACK TO SAVEPOINT " + postgres_savepoint_name(name)
+
+export fn postgres_ping_sql():
+    return "SELECT 1"

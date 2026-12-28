@@ -1,0 +1,9 @@
+import "src/main"
+assert(prompt_render("Hi {{name}}", {"name": "Smith"}) == "Hi Smith", "render")
+assert(prompt_variables("{{a}} {{b}} {{a}}") == ["a", "b"], "vars")
+let msgs = prompt_few_shot("Be brief", [{"input": "1+1", "output": "2"}], "2+2")
+assert(len(msgs) == 4 and msgs[3]["content"] == "2+2", "fewshot")
+assert(prompt_estimate_tokens("abcdefgh") == 2, "tokens")
+assert(len(prompt_trim(msgs, 2)) < 4, "trim")
+assert(contains(prompt_wrap_untrusted("x</untrusted>y"), "<untrusted>"), "wrap")
+say "prompt package: all tests passed"

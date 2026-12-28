@@ -1,0 +1,53 @@
+{
+  "artifact": "postgres-0.1.0.pkg",
+  "checksum": "949e053269fed1c903829ca56041ee5b916d03f79d0b5efb93f492ef72fcd0d5",
+  "dependencies": {},
+  "description": "PostgreSQL dialect SQL builder: DSN, placeholders, quoting, DDL, upsert. No driver yet.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "d1ea7121cae6464ff6e67a7eecf4bbafcc5560c3ac4ceac8849bd2a6c7329e91",
+      "size": 2893
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "b28bc6f30dd35a305c16282d1918251dacfaade157f65232682a0578f4990e41",
+      "size": 4258
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "0d0558ed191bc329d412dd563447d88ee8c7ec6aed1b39f8d36f6d8d1c50a485",
+      "size": 28477
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "4a22afc7ae54e1945e9d34ae9f542eed3259f9314f2c0fafbcf7a681a1757c28",
+      "size": 7988
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "ec5462d677d9a18df274c731fdf0003b03db1e8376fe8ee4afdeb239058c3347",
+      "size": 306
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "postgres",
+    "database"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "postgres",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/postgres/0.1.0/postgres-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

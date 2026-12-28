@@ -1,0 +1,138 @@
+import "src/main"
+
+# Byte lengths are UTF-8 bytes, not codepoints.
+assert(redis_byte_len("hello") == 5, "ascii bytes")
+assert(redis_byte_len("héllo") == 6, "2-byte char")
+assert(redis_byte_len("မြန်မာ") == 18, "myanmar bytes")
+
+# Encoding: exact wire text.
+assert(redis_encode_simple("OK") == "+OK\r\n", "simple")
+assert(redis_encode_error("ERR bad") == "-ERR bad\r\n", "error encode")
+assert(redis_encode_integer(42) == ":42\r\n", "integer")
+assert(redis_encode_integer(0 - 2) == ":-2\r\n", "negative integer")
+assert(redis_encode_bulk("hi") == "$2\r\nhi\r\n", "bulk")
+assert(redis_encode_bulk(none) == "$-1\r\n", "null bulk")
+assert(redis_encode_bulk("hé") == "$3\r\nhé\r\n", "bulk byte length")
+assert(redis_encode_command(["GET", "k"]) == "*2\r\n$3\r\nGET\r\n$1\r\nk\r\n", "command")
+assert(redis_encode_value(["a", 1, none]) == "*3\r\n$1\r\na\r\n:1\r\n$-1\r\n", "array value")
+
+# Decoding: each reply type, rest, and streaming incompleteness.
+let ok = redis_decode("+OK\r\n")
+assert(ok["status"] == "ok" and ok["value"] == "OK" and ok["rest"] == "", "decode simple")
+assert(redis_decode(":1000\r\n")["value"] == 1000, "decode integer")
+assert(redis_decode(":-2\r\n")["value"] == 0 - 2, "decode negative")
+assert(redis_decode("$5\r\nhello\r\n")["value"] == "hello", "decode bulk")
+assert(redis_decode("$3\r\nhé\r\n")["value"] == "hé", "decode unicode bulk")
+assert(type(redis_decode("$-1\r\n")["value"]) == "none", "decode null bulk")
+assert(type(redis_decode("*-1\r\n")["value"]) == "none", "decode null array")
+assert(redis_decode("*0\r\n")["value"] == [], "decode empty array")
+let nested = redis_decode("*2\r\n*2\r\n:1\r\n:2\r\n$1\r\na\r\n")
+assert(nested["value"][0][1] == 2 and nested["value"][1] == "a", "decode nested")
+let err = redis_decode("-ERR unknown command\r\n")
+assert(redis_is_error(err["value"]), "error reply tagged")
+assert(redis_error_message(err["value"]) == "ERR unknown command", "error message")
+let two = redis_decode("+OK\r\n:7\r\n")
+assert(two["rest"] == ":7\r\n", "rest kept")
+assert(redis_decode("")["status"] == "incomplete", "empty incomplete")
+assert(redis_decode("+OK")["status"] == "incomplete", "no crlf incomplete")
+assert(redis_decode("$5\r\nhel")["status"] == "incomplete", "short bulk incomplete")
+assert(redis_decode("$5\r\nhello\r")["status"] == "incomplete", "split crlf incomplete")
+assert(redis_decode("*2\r\n$1\r\na\r\n")["status"] == "incomplete", "short array incomplete")
+let all = redis_decode_all("+OK\r\n:7\r\n$-1\r\n")
+assert(len(all) == 3 and all[1] == 7 and type(all[2]) == "none", "decode_all")
+
+# Malformed input raises instead of guessing.
+let raised = false
+try:
+    redis_decode("?nope\r\n")
+except error:
+    raised = true
+assert(raised, "bad prefix raises")
+raised = false
+try:
+    redis_decode("$2\r\nhello\r\n")
+except error:
+    raised = true
+assert(raised, "bulk length mismatch raises")
+raised = false
+try:
+    redis_decode_all("+OK\r\n:7")
+except error:
+    raised = true
+assert(raised, "trailing incomplete raises")
+raised = false
+try:
+    redis_get("")
+except error:
+    raised = true
+assert(raised, "empty key raises")
+
+# Round trip through encode/decode.
+let round = redis_decode(redis_encode_value(["x", 3, ["y"]]))
+assert(round["value"][2][0] == "y" and round["rest"] == "", "round trip")
+
+# Command builders.
+assert(redis_ping() == "*1\r\n$4\r\nPING\r\n", "ping")
+assert(redis_get("user:1") == "*2\r\n$3\r\nGET\r\n$6\r\nuser:1\r\n", "get")
+assert(redis_set("k", "v") == "*3\r\n$3\r\nSET\r\n$1\r\nk\r\n$1\r\nv\r\n", "set")
+assert(redis_set_ex("k", "v", 60) == "*5\r\n$3\r\nSET\r\n$1\r\nk\r\n$1\r\nv\r\n$2\r\nEX\r\n$2\r\n60\r\n", "set ex")
+assert(contains(redis_set_ex_nx("lock", "tok", 10), "NX"), "set ex nx")
+assert(redis_del(["a", "b"]) == "*3\r\n$3\r\nDEL\r\n$1\r\na\r\n$1\r\nb\r\n", "del")
+assert(contains(redis_expire("k", 30), "EXPIRE"), "expire")
+assert(contains(redis_ttl("k"), "TTL"), "ttl")
+assert(redis_hset("h", "f", "v") == "*4\r\n$4\r\nHSET\r\n$1\r\nh\r\n$1\r\nf\r\n$1\r\nv\r\n", "hset")
+let hset_many = redis_hset_many("h", {"b": "2", "a": "1"})
+assert(hset_many == "*6\r\n$4\r\nHSET\r\n$1\r\nh\r\n$1\r\na\r\n$1\r\n1\r\n$1\r\nb\r\n$1\r\n2\r\n", "hset many")
+assert(contains(redis_hgetall("h"), "HGETALL"), "hgetall")
+let hash = redis_hash_from_reply(["name", "Aye", "city", "Yangon"])
+assert(hash["name"] == "Aye" and hash["city"] == "Yangon", "hash from reply")
+assert(redis_lpush("q", ["a", "b"]) == "*4\r\n$5\r\nLPUSH\r\n$1\r\nq\r\n$1\r\na\r\n$1\r\nb\r\n", "lpush")
+assert(contains(redis_lrange("q", 0, 0 - 1), "$2\r\n-1\r\n"), "lrange negative stop")
+assert(contains(redis_sadd("s", ["m"]), "SADD"), "sadd")
+assert(contains(redis_zadd("z", 5, "m"), "ZADD"), "zadd")
+assert(contains(redis_incrby("n", 3), "INCRBY"), "incrby")
+assert(contains(redis_scan(0, "user:*", 100), "SCAN"), "scan")
+let pipe = redis_pipeline([redis_ping(), redis_get("k")])
+assert(redis_decode_all(pipe)[1][0] == "GET", "pipeline decodes as commands")
+
+# Pub/sub builders and reply folding.
+assert(redis_publish("news", "hi") == "*3\r\n$7\r\nPUBLISH\r\n$4\r\nnews\r\n$2\r\nhi\r\n", "publish")
+assert(contains(redis_subscribe(["news", "alerts"]), "SUBSCRIBE"), "subscribe")
+assert(contains(redis_psubscribe(["news.*"]), "PSUBSCRIBE"), "psubscribe")
+let msg = redis_pubsub_message(redis_decode("*3\r\n$7\r\nmessage\r\n$4\r\nnews\r\n$2\r\nhi\r\n")["value"])
+assert(msg["kind"] == "message" and msg["channel"] == "news" and msg["payload"] == "hi", "pubsub message")
+let pmsg = redis_pubsub_message(["pmessage", "news.*", "news.tech", "hi"])
+assert(pmsg["kind"] == "pmessage" and pmsg["pattern"] == "news.*", "pubsub pmessage")
+let sub = redis_pubsub_message(["subscribe", "news", 1])
+assert(sub["kind"] == "subscribe" and sub["count"] == 1, "pubsub subscribe ack")
+assert(redis_pubsub_message(["weird"])["kind"] == "other", "pubsub other")
+
+# Config, URL, and the honest connect plan.
+let config = redis_config("127.0.0.1", 6379, 0)
+assert(config["port"] == 6379 and config["tls"] == false, "config defaults")
+let parsed = redis_url_parse("rediss://user:p%40ss@cache.example.com:6380/2")
+assert(parsed["host"] == "cache.example.com" and parsed["port"] == 6380, "url host port")
+assert(parsed["db"] == 2 and parsed["tls"] == true, "url db tls")
+assert(parsed["username"] == "user" and parsed["password"] == "p@ss", "url credentials decoded")
+let plain = redis_url_parse("redis://localhost")
+assert(plain["port"] == 6379 and plain["db"] == 0 and type(plain["password"]) == "none", "url defaults")
+let plan = redis_connect_plan(parsed)
+assert(plan["available"] == false, "no tcp yet, plan says so")
+assert(len(plan["handshake"]) == 2, "auth + select handshake")
+assert(contains(plan["handshake"][0], "AUTH"), "handshake auth first")
+assert(len(redis_connect_plan(config)["handshake"]) == 0, "no handshake needed")
+
+# Cache-aside plan and decisions.
+let aside = redis_cache_aside_plan("user:1", 300)
+assert(aside["pattern"] == "cache-aside" and aside["get"] == redis_get("user:1"), "cache-aside plan")
+assert(redis_cache_decide("cached")["hit"] == true, "cache hit")
+assert(redis_cache_decide(none)["hit"] == false, "cache miss")
+assert(redis_cache_decide({"error": "ERR down"})["error"] == "ERR down", "cache error")
+assert(redis_cache_fill("k", "v", 60) == redis_set_ex("k", "v", 60), "cache fill ttl")
+assert(redis_cache_fill("k", "v", 0) == redis_set("k", "v"), "cache fill no ttl")
+assert(redis_cache_invalidate("k") == redis_del(["k"]), "cache invalidate")
+let lock = redis_lock_plan("lock:job", "token-1", 30)
+assert(contains(lock["acquire"], "NX"), "lock acquire nx")
+assert(contains(lock["release"], "EVAL"), "lock release script")
+
+say "redis package: all tests passed"

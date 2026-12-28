@@ -1,0 +1,13 @@
+import "src/main"
+assert(len(auth_password_policy("Abcdefg1", 8)) == 0, "policy ok")
+assert(len(auth_password_policy("abc", 8)) > 0, "policy bad")
+let h = auth_hash("secret", "salt1", 100)
+assert(auth_verify("secret", "salt1", 100, h), "verify")
+assert(not auth_verify("wrong", "salt1", 100, h), "wrong")
+let token = auth_session_token("user7", 2000, "topsecret")
+assert(auth_session_verify(token, "topsecret", 1000)["user"] == "user7", "session")
+assert(not auth_session_verify(token, "topsecret", 3000)["ok"], "expired")
+assert(auth_can(["editor"], {"editor": ["post.edit"]}, "post.edit"), "rbac")
+assert(not auth_can(["viewer"], {"editor": ["post.edit"]}, "post.edit"), "rbac deny")
+assert(auth_locked(5, 5), "lockout")
+say "auth package: all tests passed"

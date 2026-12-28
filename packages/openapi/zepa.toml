@@ -1,0 +1,12 @@
+[package]
+name = "openapi"
+version = "0.1.0"
+main = "src/main.zp"
+description = "OpenAPI helpers: 3.1 spec skeleton, path/operation building, required-field validation, JSON output."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

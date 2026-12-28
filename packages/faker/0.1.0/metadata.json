@@ -1,0 +1,55 @@
+{
+  "artifact": "faker-0.1.0.pkg",
+  "checksum": "304dbf17f5fd3de92d084b6a4c5b4a781eb762615fcaa37c917f040684a060f9",
+  "dependencies": {},
+  "description": "Faker helpers: deterministic seeded fake names (incl. Myanmar), email, city, company, uuid, numbers.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "e6239d2b931f85329159ec3b75774559172c5c8a10166595b298228800a663f6",
+      "size": 213
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "6ed8c17635275c15f1bf8d3fd2248b868ff449c9752b10ad68ba3f3f77c64b97",
+      "size": 207
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "932f49635889e9f2d01d71ba8526eba9a2206afe053b4b99a390223c97aa9f23",
+      "size": 1807
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "d2e76ed66462731e8b05fefc27f1770d52ba15180b2b6747a4efa77676b47cdb",
+      "size": 446
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "0888691d501d9078b99e64fcaa80826cbb0d53c43e955272e4d2fc2784e77e17",
+      "size": 316
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "faker",
+    "testing",
+    "data",
+    "seed"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "faker",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/faker/0.1.0/faker-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

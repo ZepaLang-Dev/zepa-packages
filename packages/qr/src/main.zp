@@ -1,0 +1,47 @@
+# qr 0.1.0 - QR payload text only; drawing the QR matrix is not included.
+fn qr_escape(text):
+    let out = replace(text, "\\", "\\\\")
+    out = replace(out, ";", "\\;")
+    out = replace(out, ",", "\\,")
+    out = replace(out, ":", "\\:")
+    out = replace(out, "\"", "\\\"")
+    return out
+export fn qr_wifi(ssid, password, security):
+    if security != "WPA" and security != "WEP" and security != "nopass":
+        raise "qr: security must be WPA, WEP or nopass"
+    if security == "nopass":
+        return "WIFI:T:nopass;S:" + qr_escape(ssid) + ";;"
+    return "WIFI:T:" + security + ";S:" + qr_escape(ssid) + ";P:" + qr_escape(password) + ";;"
+export fn qr_url(url):
+    if not starts_with(url, "https://") and not starts_with(url, "http://"):
+        raise "qr: url must start with http:// or https://"
+    return url
+export fn qr_sms(phone, message):
+    return "SMSTO:" + phone + ":" + message
+export fn qr_email(address, subject, body):
+    return "mailto:" + address + "?subject=" + replace(subject, " ", "%20") + "&body=" + replace(body, " ", "%20")
+export fn qr_geo(lat_micro, lon_micro):
+    return "geo:" + qr_scaled(lat_micro) + "," + qr_scaled(lon_micro)
+fn qr_scaled(micro):
+    let sign = ""
+    let v = micro
+    if v < 0:
+        sign = "-"
+        v = 0 - v
+    let whole = v / 1000000
+    let frac = v % 1000000
+    let fs = str(frac)
+    while len(fs) < 6:
+        fs = "0" + fs
+    return sign + str(whole) + "." + fs
+export fn qr_vcard(name, phone, email):
+    return "BEGIN:VCARD\nVERSION:3.0\nFN:" + name + "\nTEL:" + phone + "\nEMAIL:" + email + "\nEND:VCARD"
+export fn qr_capacity_version(byte_len):
+    # Rough byte-mode capacity at error level M, versions 1..10.
+    let caps = [14, 26, 42, 62, 84, 106, 122, 152, 180, 213]
+    let i = 0
+    while i < len(caps):
+        if byte_len <= caps[i]:
+            return i + 1
+        i = i + 1
+    return 0

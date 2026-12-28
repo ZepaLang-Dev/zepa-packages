@@ -77,6 +77,29 @@ A **static registry**: plain files served by GitHub Pages, no server.
 | `mqtt` | 0.1.0 | none | MQTT helpers: topic build/validate, +/# wildcard match, QoS, message envelope. (needs Zepa >=2.13.0) |
 | `geojson` | 0.1.0 | none | GeoJSON helpers: scaled-integer points/features/collections, bbox, validation. (needs Zepa >=2.13.0) |
 | `web` | 0.1.0 | none | Django/Laravel-style framework core: routing, ORM/migrations, admin, auth, templates, forms (dispatch core; server pending) (needs Zepa >=2.13.0) |
+| `mongodb` | 0.1.0 | none | MongoDB pure builders: connection URI, filter/update documents, aggregation pipeline, index spec, BSON-ish JSON. No driver yet. (needs Zepa >=2.13.0) |
+| `mysql` | 0.1.0 | none | MySQL dialect SQL builder: DSN, placeholders, quoting, DDL, upsert. No driver yet. (needs Zepa >=2.13.0) |
+| `orm` | 0.1.0 | none | Pure SQL builder: models, relations, querysets, additive migrations; ? binds only. (needs Zepa >=2.13.0) |
+| `postgres` | 0.1.0 | none | PostgreSQL dialect SQL builder: DSN, placeholders, quoting, DDL, upsert. No driver yet. (needs Zepa >=2.13.0) |
+| `redis` | 0.1.0 | none | Redis RESP2 protocol encode/decode and command builders. No TCP builtin yet: pure text, no socket. (needs Zepa >=2.13.0) |
+| `rag` | 0.1.0 | none | RAG helpers: document chunking with ids, keyword retrieval scoring (permille), cited context building. (needs Zepa >=2.13.0) |
+| `prompt` | 0.1.0 | none | Prompt helpers: strict {{var}} templates, few-shot/chat building, message budget trimming. (needs Zepa >=2.13.0) |
+| `dataset` | 0.1.0 | none | Dataset helpers: schema validation, deterministic split, dedupe, JSONL encode/decode, label counts. (needs Zepa >=2.13.0) |
+| `rest` | 0.1.0 | none | REST helpers: resource route table, status text, error envelope, content negotiation, pagination links. (needs Zepa >=2.13.0) |
+| `cors` | 0.1.0 | none | CORS helpers: origin policy check, response headers, preflight validation. Fail-closed by default. (needs Zepa >=2.13.0) |
+| `rss` | 0.1.0 | none | RSS/Atom helpers: feed and item XML building with escaping, item counting and title extraction. (needs Zepa >=2.13.0) |
+| `openapi` | 0.1.0 | none | OpenAPI helpers: 3.1 spec skeleton, path/operation building, required-field validation, JSON output. (needs Zepa >=2.13.0) |
+| `ios` | 0.1.0 | none | iOS helpers: bundle id and version checks, Info.plist building, universal links, APNs payload. (needs Zepa >=2.13.0) |
+| `push` | 0.1.0 | none | Push helpers: FCM/APNs/WebPush payload builders and token validation. Sending needs a network driver. (needs Zepa >=2.13.0) |
+| `qr` | 0.1.0 | none | QR payload helpers: Wi-Fi/vCard/URL/SMS/email/geo payload text and capacity estimate. Matrix rendering not included. (needs Zepa >=2.13.0) |
+| `modbus` | 0.1.0 | none | Modbus helpers: CRC16, RTU read-frame building/parsing over byte lists, register decoding. (needs Zepa >=2.13.0) |
+| `nmea` | 0.1.0 | none | NMEA helpers: sentence checksum build/verify, field parsing, GGA/RMC position to microdegrees. (needs Zepa >=2.13.0) |
+| `ble` | 0.1.0 | none | BLE helpers: advertising AD structure encode/parse as hex, UUID validation, service data. (needs Zepa >=2.13.0) |
+| `ota` | 0.1.0 | none | OTA helpers: update manifest validation, version compare, chunk plan, SHA-256 verify, rollback decision. (needs Zepa >=2.13.0) |
+| `auth` | 0.1.0 | none | Auth helpers: password policy, salted iterated hash, session tokens, RBAC checks, lockout decision. (needs Zepa >=2.13.0) |
+| `oauth` | 0.1.0 | none | OAuth helpers: authorization URL, PKCE verifier/challenge (S256), state check, token response parsing. (needs Zepa >=2.13.0) |
+| `s3` | 0.1.0 | none | S3 helpers: bucket/key validation, URL building, key encoding, multipart part plan, ETag compare. (needs Zepa >=2.13.0) |
+| `faker` | 0.1.0 | none | Faker helpers: deterministic seeded fake names (incl. Myanmar), email, city, company, uuid, numbers. (needs Zepa >=2.13.0) |
 
 ## Honest status
 

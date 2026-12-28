@@ -1,0 +1,55 @@
+{
+  "artifact": "openapi-0.1.0.pkg",
+  "checksum": "87e5bdece9489e88828d3b59b175d292f37ac06ac49bb820458f21fcc5cd9081",
+  "dependencies": {},
+  "description": "OpenAPI helpers: 3.1 spec skeleton, path/operation building, required-field validation, JSON output.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "89c8458b57ce734d5311f4288dabf22820a50ddda3cbc7471c8a98c85c864311",
+      "size": 217
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "70b0885a56688ffeca9f00610a9c277f0b38d09302ff5185adc7d14b35d0faf4",
+      "size": 218
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "faa793008cfcad5cb49cfe51592f86533d6a14aef0661bef35b9ac51bd0f9a1c",
+      "size": 1754
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "d77a36400f641cfc7cdf9b5edfc6e5b623694de63352783a4f138942790aad62",
+      "size": 518
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "9c14ae703f6abb38b7d46fb5c6d179616e70a5286ca662f34343de36bf53de95",
+      "size": 318
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "openapi",
+    "api",
+    "rest",
+    "docs"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "openapi",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/openapi/0.1.0/openapi-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

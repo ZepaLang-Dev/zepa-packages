@@ -1,0 +1,12 @@
+[package]
+name = "prompt"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Prompt helpers: strict {{var}} templates, few-shot/chat building, message budget trimming."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

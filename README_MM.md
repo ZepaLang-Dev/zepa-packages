@@ -77,6 +77,29 @@ file သက်သက်၊ server မလိုပါ။
 | `mqtt` | 0.1.0 | မရှိ | MQTT helpers: topic build/validate, +/# wildcard match, QoS, message envelope. (needs Zepa >=2.13.0) |
 | `geojson` | 0.1.0 | မရှိ | GeoJSON helpers: scaled-integer points/features/collections, bbox, validation. (needs Zepa >=2.13.0) |
 | `web` | 0.1.0 | မရှိ | Django/Laravel-style framework core: routing, ORM/migrations, admin, auth, templates, forms (dispatch core; server pending) (needs Zepa >=2.13.0) |
+| `mongodb` | 0.1.0 | မရှိ | MongoDB pure builders: connection URI, filter/update documents, aggregation pipeline, index spec, BSON-ish JSON. No driver yet. (needs Zepa >=2.13.0) |
+| `mysql` | 0.1.0 | မရှိ | MySQL dialect SQL builder: DSN, placeholders, quoting, DDL, upsert. No driver yet. (needs Zepa >=2.13.0) |
+| `orm` | 0.1.0 | မရှိ | Pure SQL builder: models, relations, querysets, additive migrations; ? binds only. (needs Zepa >=2.13.0) |
+| `postgres` | 0.1.0 | မရှိ | PostgreSQL dialect SQL builder: DSN, placeholders, quoting, DDL, upsert. No driver yet. (needs Zepa >=2.13.0) |
+| `redis` | 0.1.0 | မရှိ | Redis RESP2 protocol encode/decode and command builders. No TCP builtin yet: pure text, no socket. (needs Zepa >=2.13.0) |
+| `rag` | 0.1.0 | မရှိ | RAG အကူ: document chunk၊ keyword retrieval score၊ citation ပါ context ဆောက်။ (needs Zepa >=2.13.0) |
+| `prompt` | 0.1.0 | မရှိ | Prompt အကူ: {{var}} template၊ few-shot/chat ဆောက်၊ message budget ဖြတ်။ (needs Zepa >=2.13.0) |
+| `dataset` | 0.1.0 | မရှိ | Dataset အကူ: schema စစ်၊ deterministic split၊ dedupe၊ JSONL၊ label count။ (needs Zepa >=2.13.0) |
+| `rest` | 0.1.0 | မရှိ | REST အကူ: resource route၊ status၊ error envelope၊ pagination link။ (needs Zepa >=2.13.0) |
+| `cors` | 0.1.0 | မရှိ | CORS အကူ: origin policy စစ်၊ header ဆောက်၊ preflight စစ်။ (needs Zepa >=2.13.0) |
+| `rss` | 0.1.0 | မရှိ | RSS/Atom အကူ: feed/item XML ဆောက် (escape ပါ)၊ title ထုတ်။ (needs Zepa >=2.13.0) |
+| `openapi` | 0.1.0 | မရှိ | OpenAPI အကူ: 3.1 spec ဆောက်၊ path/operation ထည့်၊ validate။ (needs Zepa >=2.13.0) |
+| `ios` | 0.1.0 | မရှိ | iOS အကူ: bundle id/version စစ်၊ Info.plist ဆောက်၊ universal link၊ APNs payload။ (needs Zepa >=2.13.0) |
+| `push` | 0.1.0 | မရှိ | Push အကူ: FCM/APNs/WebPush payload ဆောက်၊ token စစ်။ ပို့ဖို့ network လို။ (needs Zepa >=2.13.0) |
+| `qr` | 0.1.0 | မရှိ | QR payload အကူ: Wi-Fi/vCard/URL/SMS/email/geo payload၊ capacity ခန့်မှန်း။ (needs Zepa >=2.13.0) |
+| `modbus` | 0.1.0 | မရှိ | Modbus အကူ: CRC16၊ RTU frame ဆောက်/ဖတ်၊ register decode။ (needs Zepa >=2.13.0) |
+| `nmea` | 0.1.0 | မရှိ | NMEA အကူ: checksum ဆောက်/စစ်၊ field ဖတ်၊ GGA/RMC position microdegree။ (needs Zepa >=2.13.0) |
+| `ble` | 0.1.0 | မရှိ | BLE အကူ: advertising AD encode/parse (hex)၊ UUID စစ်။ (needs Zepa >=2.13.0) |
+| `ota` | 0.1.0 | မရှိ | OTA အကူ: manifest စစ်၊ version နှိုင်း၊ chunk plan၊ SHA-256 စစ်၊ rollback ဆုံးဖြတ်။ (needs Zepa >=2.13.0) |
+| `auth` | 0.1.0 | မရှိ | Auth အကူ: password policy၊ salted hash၊ session token၊ RBAC၊ lockout။ (needs Zepa >=2.13.0) |
+| `oauth` | 0.1.0 | မရှိ | OAuth အကူ: authorization URL၊ PKCE S256၊ state စစ်၊ token response ဖတ်။ (needs Zepa >=2.13.0) |
+| `s3` | 0.1.0 | မရှိ | S3 အကူ: bucket/key စစ်၊ URL ဆောက်၊ key encode၊ multipart plan။ (needs Zepa >=2.13.0) |
+| `faker` | 0.1.0 | မရှိ | Faker အကူ: seed နဲ့ deterministic fake name/email/city/company/uuid။ (needs Zepa >=2.13.0) |
 
 ## အခြေအနေ အမှန်
 

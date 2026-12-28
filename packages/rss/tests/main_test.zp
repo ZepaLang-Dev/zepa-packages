@@ -1,0 +1,9 @@
+import "src/main"
+let item = rss_item("A & B", "https://x.example/1", "<hi>", "id1", "Mon, 01 Jan 2026 00:00:00 GMT")
+assert(contains(item, "A &amp; B"), "escape")
+assert(contains(item, "&lt;hi&gt;"), "desc escape")
+let feed = rss_feed("Blog", "https://x.example", "News", [item])
+assert(rss_count_items(feed) == 1, "count")
+assert(rss_titles(feed)[0] == "Blog", "channel title")
+assert(contains(rss_atom_entry("T", "https://x.example/2", "id2", "2026-01-01T00:00:00Z", "S"), "<entry>"), "atom")
+say "rss package: all tests passed"

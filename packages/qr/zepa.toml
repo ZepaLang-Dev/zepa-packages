@@ -1,0 +1,12 @@
+[package]
+name = "qr"
+version = "0.1.0"
+main = "src/main.zp"
+description = "QR payload helpers: Wi-Fi/vCard/URL/SMS/email/geo payload text and capacity estimate. Matrix rendering not included."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

@@ -1,0 +1,72 @@
+# modbus 0.1.0 - pure Modbus RTU framing over byte lists (0..255).
+# No serial/network driver; bytes in, bytes out. No permissions.
+export fn modbus_crc16(bytes):
+    let crc = 65535
+    for b in bytes:
+        crc = modbus_xor(crc, b)
+        let i = 0
+        while i < 8:
+            if crc % 2 == 1:
+                crc = modbus_xor(crc / 2, 40961)
+            else:
+                crc = crc / 2
+            i = i + 1
+    return crc
+fn modbus_xor(a, b):
+    let out = 0
+    let bit = 1
+    let i = 0
+    while i < 16:
+        let abit = (a / bit) % 2
+        let bbit = (b / bit) % 2
+        if abit != bbit:
+            out = out + bit
+        bit = bit * 2
+        i = i + 1
+    return out
+export fn modbus_with_crc(bytes):
+    let crc = modbus_crc16(bytes)
+    let out = []
+    for b in bytes:
+        out = append(out, b)
+    out = append(out, crc % 256)
+    out = append(out, crc / 256)
+    return out
+export fn modbus_crc_ok(frame):
+    if len(frame) < 4:
+        return false
+    let body = []
+    let i = 0
+    while i < len(frame) - 2:
+        body = append(body, frame[i])
+        i = i + 1
+    let crc = modbus_crc16(body)
+    return frame[len(frame) - 2] == crc % 256 and frame[len(frame) - 1] == crc / 256
+export fn modbus_read_holding(unit, address, count):
+    if unit < 1 or unit > 247 or count < 1 or count > 125:
+        raise "modbus: bad unit or count"
+    return modbus_with_crc([unit, 3, address / 256, address % 256, count / 256, count % 256])
+export fn modbus_parse_registers(frame):
+    if not modbus_crc_ok(frame):
+        raise "modbus: CRC mismatch"
+    if frame[1] >= 128:
+        raise "modbus: exception response " + str(frame[2])
+    let byte_count = frame[2]
+    let out = []
+    let i = 0
+    while i < byte_count:
+        out = append(out, frame[3 + i] * 256 + frame[4 + i])
+        i = i + 2
+    return out
+export fn modbus_int16(value):
+    if value >= 32768:
+        return value - 65536
+    return value
+export fn modbus_uint32(hi, lo):
+    return hi * 65536 + lo
+export fn modbus_hex(bytes):
+    let digits = "0123456789abcdef"
+    let parts = []
+    for b in bytes:
+        parts = append(parts, substring(digits, b / 16, b / 16 + 1) + substring(digits, b % 16, b % 16 + 1))
+    return join(parts, " ")

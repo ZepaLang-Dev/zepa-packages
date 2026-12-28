@@ -1,0 +1,7 @@
+# rag
+
+RAG အကူ: document chunk၊ keyword retrieval score၊ citation ပါ context ဆောက်။ Official package 0.1.0၊ MIT၊ permission မရှိ။ Zepa >=2.13.0 လို။
+
+```zepa
+import "rag"
+```

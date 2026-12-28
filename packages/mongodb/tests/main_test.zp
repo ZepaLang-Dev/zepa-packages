@@ -1,0 +1,246 @@
+import "src/main"
+
+# --- connection URI ---
+let parts = mongo_uri_parse("mongodb://alice:s%40cret@db1.example.com:27018,db2.example.com/shop?replicaSet=rs0&tls=true")
+assert(parts["scheme"] == "mongodb" and parts["srv"] == false, "uri scheme")
+assert(parts["username"] == "alice", "uri username")
+assert(parts["password"] == "s@cret", "uri password percent-decoded")
+assert(len(parts["hosts"]) == 2, "uri two hosts")
+assert(parts["hosts"][0]["host"] == "db1.example.com" and parts["hosts"][0]["port"] == 27018, "uri host and port")
+assert(parts["hosts"][1]["port"] == 27017, "uri default port filled in")
+assert(parts["database"] == "shop", "uri database")
+assert(parts["options"]["replicaSet"] == "rs0" and parts["options"]["tls"] == "true", "uri options")
+
+let srv = mongo_uri_parse("mongodb+srv://bob:pw@cluster0.example.net/app?retryWrites=true")
+assert(srv["srv"] == true and srv["hosts"][0]["port"] == 0, "srv host without port")
+assert(mongo_uri_build(srv) == "mongodb+srv://bob:pw@cluster0.example.net/app?retryWrites=true", "srv round-trip")
+
+let bare = mongo_uri_parse("mongodb://localhost")
+assert(bare["username"] == "" and bare["database"] == "" and len(keys(bare["options"])) == 0, "bare uri defaults")
+assert(mongo_uri_build(bare) == "mongodb://localhost", "bare uri build drops default port")
+
+let built = mongo_uri_build({"scheme": "mongodb", "username": "a b", "password": "p@ss", "hosts": [{"host": "DB.Example.com", "port": 27019}], "database": "shop", "options": {"tls": true, "appName": "my app"}})
+assert(built == "mongodb://a%20b:p%40ss@db.example.com:27019/shop?appName=my%20app&tls=true", "uri build encodes and sorts options")
+assert(mongo_uri_parse(built)["password"] == "p@ss", "uri build/parse round-trip password")
+
+assert(mongo_uri_redact("mongodb://alice:secret@db.example.com/shop") == "mongodb://alice:****@db.example.com/shop", "uri redact masks password")
+assert(mongo_uri_redact("mongodb://db.example.com/shop") == "mongodb://db.example.com/shop", "uri redact without password")
+
+fn bad_scheme():
+    return mongo_uri_parse("postgres://db.example.com/shop")
+let caught = ""
+try:
+    bad_scheme()
+except error:
+    caught = str(error)
+assert(contains(caught, "mongodb://"), "bad scheme raises")
+
+fn srv_port():
+    return mongo_uri_parse("mongodb+srv://cluster0.example.net:27017/app")
+caught = ""
+try:
+    srv_port()
+except error:
+    caught = str(error)
+assert(contains(caught, "must not carry a port"), "srv port raises")
+
+fn bad_port():
+    return mongo_uri_parse("mongodb://db.example.com:99999/shop")
+caught = ""
+try:
+    bad_port()
+except error:
+    caught = str(error)
+assert(contains(caught, "port out of range"), "bad port raises")
+
+# --- filter documents ---
+assert(mongo_field("status", "open")["status"] == "open", "field shorthand")
+assert(mongo_eq("age", 30)["age"]["$eq"] == 30, "eq")
+assert(mongo_ne("age", 30)["age"]["$ne"] == 30, "ne")
+assert(mongo_gt("age", 18)["age"]["$gt"] == 18, "gt")
+assert(mongo_gte("age", 18)["age"]["$gte"] == 18, "gte")
+assert(mongo_lt("age", 65)["age"]["$lt"] == 65, "lt")
+assert(mongo_lte("age", 65)["age"]["$lte"] == 65, "lte")
+assert(mongo_in("status", ["open", "paid"])["status"]["$in"][1] == "paid", "in")
+assert(mongo_nin("status", ["closed"])["status"]["$nin"][0] == "closed", "nin")
+assert(mongo_exists("email", true)["email"]["$exists"] == true, "exists")
+let range = mongo_between("price", 10, 99)
+assert(range["price"]["$gte"] == 10 and range["price"]["$lte"] == 99, "between")
+assert(mongo_op("name", "$regex", "^A")["name"]["$regex"] == "^A", "generic op")
+
+let either = mongo_or([mongo_eq("city", "Yangon"), mongo_eq("city", "Mandalay")])
+assert(either["$or"][0]["city"]["$eq"] == "Yangon", "or")
+let both = mongo_and([mongo_gt("age", 18), mongo_eq("active", true)])
+assert(len(both["$and"]) == 2, "and")
+assert(len(mongo_nor([mongo_eq("deleted", true)])["$nor"]) == 1, "nor")
+
+let merged = mongo_merge_filters([mongo_eq("status", "open"), mongo_gt("total", 100)])
+assert(merged["status"]["$eq"] == "open" and merged["total"]["$gt"] == 100, "merge distinct fields flat")
+let conflict = mongo_merge_filters([mongo_gt("age", 18), mongo_lt("age", 65)])
+assert(len(conflict["$and"]) == 2, "merge repeated field falls back to and")
+
+fn empty_in():
+    return mongo_in("status", [])
+caught = ""
+try:
+    empty_in()
+except error:
+    caught = str(error)
+assert(contains(caught, "non-empty"), "empty in raises")
+
+fn bad_op():
+    return mongo_op("age", "$bigger", 3)
+caught = ""
+try:
+    bad_op()
+except error:
+    caught = str(error)
+assert(contains(caught, "unsupported"), "bad operator raises")
+
+# --- update documents ---
+assert(mongo_set({"name": "Aye"})["$set"]["name"] == "Aye", "set")
+assert(mongo_unset(["temp", "draft"])["$unset"]["draft"] == "", "unset")
+assert(mongo_inc({"stock": -1})["$inc"]["stock"] == -1, "inc")
+assert(mongo_push("tags", "new")["$push"]["tags"] == "new", "push")
+assert(mongo_pull("tags", "old")["$pull"]["tags"] == "old", "pull")
+assert(mongo_add_to_set("tags", "vip")["$addToSet"]["tags"] == "vip", "addToSet")
+assert(mongo_current_date(["updatedAt"])["$currentDate"]["updatedAt"] == true, "currentDate")
+
+let update = mongo_merge_updates([mongo_set({"status": "paid"}), mongo_inc({"total": 5}), mongo_push("history", "paid")])
+assert(update["$set"]["status"] == "paid" and update["$inc"]["total"] == 5 and update["$push"]["history"] == "paid", "merge updates")
+let same_op = mongo_merge_updates([mongo_set({"a": 1}), mongo_set({"b": 2})])
+assert(same_op["$set"]["a"] == 1 and same_op["$set"]["b"] == 2, "merge same operator fields")
+
+fn conflicting_update():
+    return mongo_merge_updates([mongo_set({"a": 1}), mongo_set({"a": 2})])
+caught = ""
+try:
+    conflicting_update()
+except error:
+    caught = str(error)
+assert(contains(caught, "conflicting"), "conflicting update raises")
+
+fn bad_inc():
+    return mongo_inc({"stock": "one"})
+caught = ""
+try:
+    bad_inc()
+except error:
+    caught = str(error)
+assert(contains(caught, "must be a number"), "inc non-number raises")
+
+# --- aggregation pipeline ---
+let pipeline = mongo_pipeline([
+    mongo_match(mongo_eq("status", "paid")),
+    mongo_group("$city", {"orders": mongo_count(), "revenue": mongo_sum("$total"), "avgTotal": mongo_avg("$total")}),
+    mongo_sort({"revenue": -1}),
+    mongo_skip(0),
+    mongo_limit(10)
+])
+assert(len(pipeline) == 5, "pipeline stage count")
+assert(pipeline[0]["$match"]["status"]["$eq"] == "paid", "match stage")
+assert(pipeline[1]["$group"]["_id"] == "$city", "group id")
+assert(pipeline[1]["$group"]["orders"]["$sum"] == 1, "group count accumulator")
+assert(pipeline[1]["$group"]["revenue"]["$sum"] == "$total", "group sum accumulator")
+assert(pipeline[2]["$sort"]["revenue"] == -1, "sort stage")
+assert(pipeline[4]["$limit"] == 10, "limit stage")
+assert(mongo_project({"name": 1, "secret": 0})["$project"]["secret"] == 0, "project stage")
+assert(mongo_unwind("tags")["$unwind"] == "$tags", "unwind adds dollar")
+assert(mongo_unwind("$tags")["$unwind"] == "$tags", "unwind keeps dollar")
+assert(mongo_count_stage("total")["$count"] == "total", "count stage")
+let lookup = mongo_lookup("customers", "customerId", "_id", "customer")
+assert(lookup["$lookup"]["from"] == "customers" and lookup["$lookup"]["as"] == "customer", "lookup stage")
+assert(mongo_group(none, {"total": mongo_sum("$amount")})["$group"]["_id"] == none, "group all with none id")
+assert(mongo_min("$price")["$min"] == "$price" and mongo_max("$price")["$max"] == "$price", "min max accumulators")
+
+fn bad_sort():
+    return mongo_sort({"revenue": 2})
+caught = ""
+try:
+    bad_sort()
+except error:
+    caught = str(error)
+assert(contains(caught, "1 or -1"), "bad sort direction raises")
+
+fn bad_stage():
+    return mongo_pipeline([{"match": {}}])
+caught = ""
+try:
+    bad_stage()
+except error:
+    caught = str(error)
+assert(contains(caught, "operator"), "stage without dollar raises")
+
+# --- index spec ---
+assert(mongo_index_name({"email": 1}) == "email_1", "index name single")
+let index = mongo_index({"email": 1, "createdAt": -1}, {"unique": true})
+assert(index["keys"]["createdAt"] == -1, "index keys")
+assert(index["options"]["unique"] == true, "index unique option")
+assert(index["options"]["name"] == "createdAt_-1_email_1", "index generated name sorted keys")
+let named = mongo_index({"title": "text"}, {"name": "title_text_idx", "background": true})
+assert(named["options"]["name"] == "title_text_idx", "index caller name kept")
+let create = mongo_create_index_command("users", index)
+assert(create["createIndexes"] == "users", "createIndexes collection")
+assert(create["indexes"][0]["key"]["email"] == 1 and create["indexes"][0]["unique"] == true, "createIndexes entry")
+
+fn bad_index():
+    return mongo_index({"email": 2}, {})
+caught = ""
+try:
+    bad_index()
+except error:
+    caught = str(error)
+assert(contains(caught, "index direction"), "bad index direction raises")
+
+# --- BSON-ish values and encoding ---
+let oid = mongo_oid("507F1F77BCF86CD799439011")
+assert(oid["$oid"] == "507f1f77bcf86cd799439011", "oid lowercased")
+assert(mongo_is_oid(oid), "is oid")
+assert(mongo_oid_hex(oid) == "507f1f77bcf86cd799439011", "oid hex")
+assert(mongo_is_oid({"$oid": "short"}) == false, "short oid rejected")
+assert(mongo_oid_hex({"name": "x"}) == "", "oid hex fallback")
+assert(mongo_date("2026-12-29T00:00:00Z")["$date"] == "2026-12-29T00:00:00Z", "date value")
+assert(mongo_long(42)["$numberLong"] == "42", "long value")
+assert(mongo_int(7)["$numberInt"] == "7", "int value")
+assert(mongo_decimal("19.99")["$numberDecimal"] == "19.99", "decimal value")
+assert(mongo_binary("aGVsbG8=", "00")["$binary"]["base64"] == "aGVsbG8=", "binary value")
+
+let doc = mongo_document({"_id": oid, "name": "Aye", "total": mongo_decimal("19.99")})
+assert(doc["name"] == "Aye", "document copy")
+assert(mongo_encode(mongo_gt("age", 18)) == "{\"age\":{\"$gt\":18}}", "encode filter as extended json")
+let decoded = mongo_decode("{\"status\":\"open\",\"count\":2}")
+assert(decoded["status"] == "open" and decoded["count"] == 2, "decode document")
+assert(mongo_decode(mongo_encode(doc))["name"] == "Aye", "encode decode round-trip")
+
+fn bad_oid():
+    return mongo_oid("507f1f77bcf86cd79943901z")
+caught = ""
+try:
+    bad_oid()
+except error:
+    caught = str(error)
+assert(contains(caught, "non-hex"), "bad oid raises")
+
+fn bad_doc_key():
+    return mongo_document({"a.b": 1})
+caught = ""
+try:
+    bad_doc_key()
+except error:
+    caught = str(error)
+assert(contains(caught, "bad document key"), "dotted document key raises")
+
+# --- command documents ---
+let find = mongo_find_command("users", mongo_eq("active", true), 20)
+assert(find["find"] == "users" and find["limit"] == 20 and find["filter"]["active"]["$eq"] == true, "find command")
+assert(contains(mongo_find_command("users", {}, 0), "limit") == false, "find command no limit")
+let insert = mongo_insert_command("users", [{"name": "Aye"}, {"name": "Bo"}])
+assert(insert["insert"] == "users" and len(insert["documents"]) == 2, "insert command")
+let upd = mongo_update_command("users", mongo_eq("name", "Aye"), mongo_set({"active": false}), true)
+assert(upd["updates"][0]["u"]["$set"]["active"] == false and upd["updates"][0]["upsert"] == true, "update command")
+let deletion = mongo_delete_command("users", mongo_eq("name", "Bo"), 1)
+assert(deletion["deletes"][0]["limit"] == 1, "delete command")
+let agg = mongo_aggregate_command("orders", pipeline)
+assert(agg["aggregate"] == "orders" and len(agg["pipeline"]) == 5, "aggregate command")
+
+say "mongodb package: all tests passed"

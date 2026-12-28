@@ -1,0 +1,597 @@
+# orm 0.1.0 - pure SQL builder: models, relations, querysets, migrations.
+# Flat namespace: exports carry orm_ prefix. No permissions, no I/O.
+# This package never executes SQL and never interpolates a value into SQL
+# text: every value travels in "params" behind a ? placeholder, ready for
+# a driver such as the sqlite package (db_exec/db_query). Identifiers
+# (tables, columns, aliases) cannot be bound, so they are validated
+# against [A-Za-z_][A-Za-z0-9_]* (max 64 chars, not a reserved word)
+# and double-quoted (ANSI/SQLite/Postgres style).
+# Dialect note: boolean/datetime/date map to INTEGER/TEXT affinity
+# (SQLite style); ? placeholders are SQLite/MySQL style, not Postgres $n.
+
+# --- identifiers -------------------------------------------------------
+
+fn orm_is_alpha(ch):
+    let code = codepoints(ch)[0]
+    return (code >= 65 and code <= 90) or (code >= 97 and code <= 122) or ch == "_"
+
+fn orm_is_digit(ch):
+    let code = codepoints(ch)[0]
+    return code >= 48 and code <= 57
+
+export fn orm_valid_identifier(name):
+    if type(name) != "text" or name == "" or len(name) > 64:
+        return false
+    let reserved = ["select", "from", "where", "table", "group", "order", "join", "left", "right", "inner", "outer", "on", "as", "and", "or", "not", "null", "primary", "key", "foreign", "references", "unique", "create", "alter", "add", "column", "insert", "into", "values", "update", "set", "delete", "limit", "offset", "count", "index", "drop", "user"]
+    if contains(reserved, lower(name)):
+        return false
+    if not orm_is_alpha(substring(name, 0, 1)):
+        return false
+    let index = 1
+    while index < len(name):
+        let ch = substring(name, index, index + 1)
+        if not orm_is_alpha(ch) and not orm_is_digit(ch):
+            return false
+        index = index + 1
+    return true
+
+export fn orm_quote_ident(name):
+    if not orm_valid_identifier(name):
+        raise "orm: invalid identifier: " + str(name)
+    return "\"" + name + "\""
+
+fn orm_qualified(table, column):
+    return orm_quote_ident(table) + "." + orm_quote_ident(column)
+
+# REFERENCES target syntax is table(column), not table.column.
+fn orm_reference(table, column):
+    return orm_quote_ident(table) + "(" + orm_quote_ident(column) + ")"
+
+# --- fields and models -------------------------------------------------
+
+fn orm_sql_type(kind):
+    if kind == "integer" or kind == "boolean":
+        return "INTEGER"
+    if kind == "text" or kind == "datetime" or kind == "date":
+        return "TEXT"
+    if kind == "real":
+        return "REAL"
+    if kind == "blob":
+        return "BLOB"
+    raise "orm: unknown field kind: " + str(kind)
+
+# options (all optional): primary_key, autoincrement, nullable, unique.
+# A primary key is never nullable. There is deliberately no default-value
+# option: defaults would have to be interpolated into SQL text.
+export fn orm_field(name, kind, options):
+    if not orm_valid_identifier(name):
+        raise "orm: invalid field name: " + str(name)
+    orm_sql_type(kind)
+    let primary_key = false
+    let autoincrement = false
+    let nullable = true
+    let unique = false
+    if contains(options, "primary_key"):
+        primary_key = options["primary_key"]
+    if contains(options, "autoincrement"):
+        autoincrement = options["autoincrement"]
+    if contains(options, "nullable"):
+        nullable = options["nullable"]
+    if contains(options, "unique"):
+        unique = options["unique"]
+    if autoincrement and not (primary_key and kind == "integer"):
+        raise "orm: autoincrement needs an integer primary key: " + name
+    if primary_key:
+        nullable = false
+    return {"name": name, "kind": kind, "primary_key": primary_key, "autoincrement": autoincrement, "nullable": nullable, "unique": unique}
+
+export fn orm_field_sql(field):
+    let sql = orm_quote_ident(field["name"]) + " " + orm_sql_type(field["kind"])
+    if field["primary_key"]:
+        sql = sql + " PRIMARY KEY"
+        if field["autoincrement"]:
+            sql = sql + " AUTOINCREMENT"
+    else:
+        if not field["nullable"]:
+            sql = sql + " NOT NULL"
+        if field["unique"]:
+            sql = sql + " UNIQUE"
+    return sql
+
+# Relations are metadata. belongs_to expects its foreign-key column to be
+# a declared field on the model; has_many declares nothing on this table;
+# many_to_many owns a join table (see orm_join_table_sql).
+export fn orm_belongs_to(name, target_table, foreign_key, target_key):
+    if not orm_valid_identifier(name):
+        raise "orm: invalid relation name: " + str(name)
+    orm_quote_ident(target_table)
+    orm_quote_ident(foreign_key)
+    orm_quote_ident(target_key)
+    return {"kind": "belongs_to", "name": name, "target_table": target_table, "foreign_key": foreign_key, "target_key": target_key}
+
+export fn orm_has_many(name, target_table, foreign_key, local_key):
+    if not orm_valid_identifier(name):
+        raise "orm: invalid relation name: " + str(name)
+    orm_quote_ident(target_table)
+    orm_quote_ident(foreign_key)
+    orm_quote_ident(local_key)
+    return {"kind": "has_many", "name": name, "target_table": target_table, "foreign_key": foreign_key, "local_key": local_key}
+
+# Join columns local_column/target_column reference local_ref on this
+# model and target_ref on the target table (usually both "id").
+export fn orm_many_to_many(name, target_table, join_table, local_column, target_column, local_ref, target_ref):
+    if not orm_valid_identifier(name):
+        raise "orm: invalid relation name: " + str(name)
+    orm_quote_ident(target_table)
+    orm_quote_ident(join_table)
+    orm_quote_ident(local_column)
+    orm_quote_ident(target_column)
+    orm_quote_ident(local_ref)
+    orm_quote_ident(target_ref)
+    if local_column == target_column:
+        raise "orm: many_to_many join columns must differ: " + name
+    return {"kind": "many_to_many", "name": name, "target_table": target_table, "join_table": join_table, "local_column": local_column, "target_column": target_column, "local_ref": local_ref, "target_ref": target_ref}
+
+export fn orm_model(name, table, fields, relations):
+    if not orm_valid_identifier(name):
+        raise "orm: invalid model name: " + str(name)
+    orm_quote_ident(table)
+    if len(fields) == 0:
+        raise "orm: model needs at least one field: " + name
+    let seen = []
+    let primary_keys = 0
+    for field in fields:
+        if contains(seen, field["name"]):
+            raise "orm: duplicate field " + field["name"] + " on " + name
+        seen = append(seen, field["name"])
+        if field["primary_key"]:
+            primary_keys = primary_keys + 1
+    if primary_keys > 1:
+        raise "orm: composite primary keys are not supported: " + name
+    let relation_names = []
+    for relation in relations:
+        if contains(relation_names, relation["name"]):
+            raise "orm: duplicate relation " + relation["name"] + " on " + name
+        if contains(seen, relation["name"]):
+            raise "orm: relation name clashes with a field: " + relation["name"]
+        relation_names = append(relation_names, relation["name"])
+        if relation["kind"] == "belongs_to" and not contains(seen, relation["foreign_key"]):
+            raise "orm: belongs_to " + relation["name"] + " needs field " + relation["foreign_key"] + " on " + name
+    return {"name": name, "table": table, "fields": fields, "relations": relations}
+
+fn orm_find_field(model, name):
+    for field in model["fields"]:
+        if field["name"] == name:
+            return field
+    return none
+
+fn orm_find_relation(model, name):
+    for relation in model["relations"]:
+        if relation["name"] == name:
+            return relation
+    return none
+
+fn orm_primary_key(model):
+    for field in model["fields"]:
+        if field["primary_key"]:
+            return field
+    return none
+
+# --- DDL ---------------------------------------------------------------
+
+export fn orm_create_table_sql(model):
+    let columns = []
+    for field in model["fields"]:
+        columns = append(columns, orm_field_sql(field))
+    for relation in model["relations"]:
+        if relation["kind"] == "belongs_to":
+            columns = append(columns, "FOREIGN KEY (" + orm_quote_ident(relation["foreign_key"]) + ") REFERENCES " + orm_reference(relation["target_table"], relation["target_key"]))
+    let sql = "CREATE TABLE IF NOT EXISTS " + orm_quote_ident(model["table"]) + " (" + join(columns, ", ") + ")"
+    return {"sql": sql, "params": []}
+
+export fn orm_join_table_sql(model, relation):
+    if relation["kind"] != "many_to_many":
+        raise "orm: join table only for many_to_many: " + relation["name"]
+    let left = orm_quote_ident(relation["local_column"]) + " INTEGER NOT NULL REFERENCES " + orm_reference(model["table"], relation["local_ref"])
+    let right = orm_quote_ident(relation["target_column"]) + " INTEGER NOT NULL REFERENCES " + orm_reference(relation["target_table"], relation["target_ref"])
+    let pk = "PRIMARY KEY (" + orm_quote_ident(relation["local_column"]) + ", " + orm_quote_ident(relation["target_column"]) + ")"
+    let sql = "CREATE TABLE IF NOT EXISTS " + orm_quote_ident(relation["join_table"]) + " (" + left + ", " + right + ", " + pk + ")"
+    return {"sql": sql, "params": []}
+
+# All CREATE TABLE statements for a model set, join tables included and
+# de-duplicated by join table name (declare a many_to_many on one side
+# only, or both sides with the same join table/columns swapped).
+export fn orm_schema_sql(models):
+    let statements = []
+    let join_tables = []
+    for model in models:
+        statements = append(statements, orm_create_table_sql(model))
+    for model in models:
+        for relation in model["relations"]:
+            if relation["kind"] == "many_to_many" and not contains(join_tables, relation["join_table"]):
+                join_tables = append(join_tables, relation["join_table"])
+                statements = append(statements, orm_join_table_sql(model, relation))
+    return statements
+
+# --- values ------------------------------------------------------------
+
+fn orm_check_value(field, value):
+    if type(value) == "none":
+        if not field["nullable"]:
+            raise "orm: field " + field["name"] + " is not nullable"
+        return true
+    if field["kind"] == "integer":
+        if type(value) != "number" or value % 1 != 0:
+            raise "orm: field " + field["name"] + " needs an integer"
+    if field["kind"] == "real":
+        if type(value) != "number":
+            raise "orm: field " + field["name"] + " needs a number"
+    if field["kind"] == "boolean":
+        if type(value) != "bool":
+            raise "orm: field " + field["name"] + " needs a bool"
+    if field["kind"] == "text" or field["kind"] == "datetime" or field["kind"] == "date":
+        if type(value) != "text":
+            raise "orm: field " + field["name"] + " needs text"
+    return true
+
+# --- queryset ----------------------------------------------------------
+# Builder calls return a new queryset; the input is left unchanged, so a
+# base queryset can be branched. Filter/order fields are either a model
+# field or "relation.column" for a select_related relation (the column
+# is identifier-validated; target fields are not known to this model).
+
+export fn orm_query(model):
+    return {"model": model, "conditions": [], "orders": [], "joins": [], "limit": none, "offset": none}
+
+fn orm_clone(qs):
+    let conditions = []
+    for condition in qs["conditions"]:
+        conditions = append(conditions, condition)
+    let orders = []
+    for order in qs["orders"]:
+        orders = append(orders, order)
+    let joins = []
+    for joined in qs["joins"]:
+        joins = append(joins, joined)
+    return {"model": qs["model"], "conditions": conditions, "orders": orders, "joins": joins, "limit": qs["limit"], "offset": qs["offset"]}
+
+fn orm_check_field_ref(model, field):
+    if type(field) != "text":
+        raise "orm: field must be text"
+    if contains(field, "."):
+        let parts = split(field, ".")
+        if len(parts) != 2:
+            raise "orm: invalid field reference: " + field
+        if type(orm_find_relation(model, parts[0])) == "none":
+            raise "orm: unknown relation in field reference: " + field
+        orm_quote_ident(parts[1])
+        return true
+    if type(orm_find_field(model, field)) == "none":
+        raise "orm: unknown field " + field + " on " + model["name"]
+    return true
+
+# ops: eq ne lt lte gt gte like in is_null not_null.
+# "in" takes a list (empty list matches nothing: 1 = 0, no params).
+# is_null/not_null ignore value; pass none.
+fn orm_add_condition(qs, field, op, value, negate):
+    let ops = ["eq", "ne", "lt", "lte", "gt", "gte", "like", "in", "is_null", "not_null"]
+    if not contains(ops, op):
+        raise "orm: unknown filter op: " + str(op)
+    orm_check_field_ref(qs["model"], field)
+    if op == "in" and type(value) != "list":
+        raise "orm: in needs a list value for " + field
+    let next = orm_clone(qs)
+    next["conditions"] = append(next["conditions"], {"field": field, "op": op, "value": value, "negate": negate})
+    return next
+
+export fn orm_filter(qs, field, op, value):
+    return orm_add_condition(qs, field, op, value, false)
+
+export fn orm_exclude(qs, field, op, value):
+    return orm_add_condition(qs, field, op, value, true)
+
+export fn orm_order_by(qs, field, direction):
+    orm_check_field_ref(qs["model"], field)
+    let dir = lower(str(direction))
+    if dir != "asc" and dir != "desc":
+        raise "orm: order direction must be asc or desc: " + str(direction)
+    let next = orm_clone(qs)
+    next["orders"] = append(next["orders"], {"field": field, "direction": dir})
+    return next
+
+fn orm_check_count(label, value):
+    if type(value) != "number" or value % 1 != 0 or value < 0:
+        raise "orm: " + label + " must be a non-negative integer"
+    return value
+
+export fn orm_limit(qs, value):
+    let next = orm_clone(qs)
+    next["limit"] = orm_check_count("limit", value)
+    return next
+
+export fn orm_offset(qs, value):
+    let next = orm_clone(qs)
+    next["offset"] = orm_check_count("offset", value)
+    return next
+
+# LEFT JOIN a relation and select the named related columns as
+# "relation__column". Columns are explicit because the target model's
+# fields are not part of this model definition.
+export fn orm_select_related(qs, relation_name, columns):
+    let relation = orm_find_relation(qs["model"], relation_name)
+    if type(relation) == "none":
+        raise "orm: unknown relation " + str(relation_name) + " on " + qs["model"]["name"]
+    for joined in qs["joins"]:
+        if joined["relation"]["name"] == relation_name:
+            raise "orm: relation already joined: " + relation_name
+    if len(columns) == 0:
+        raise "orm: select_related needs at least one column: " + relation_name
+    for column in columns:
+        orm_quote_ident(column)
+    let next = orm_clone(qs)
+    next["joins"] = append(next["joins"], {"relation": relation, "columns": columns})
+    return next
+
+fn orm_resolve_column(qs, field):
+    if contains(field, "."):
+        let parts = split(field, ".")
+        let joined_names = []
+        for joined in qs["joins"]:
+            joined_names = append(joined_names, joined["relation"]["name"])
+        if not contains(joined_names, parts[0]):
+            raise "orm: field " + field + " needs orm_select_related first"
+        return orm_qualified(parts[0], parts[1])
+    return orm_qualified(qs["model"]["table"], field)
+
+fn orm_condition_sql(qs, condition):
+    let column = orm_resolve_column(qs, condition["field"])
+    let op = condition["op"]
+    let value = condition["value"]
+    let sql = ""
+    let params = []
+    if op == "is_null":
+        sql = column + " IS NULL"
+    else:
+        if op == "not_null":
+            sql = column + " IS NOT NULL"
+        else:
+            if op == "in":
+                if len(value) == 0:
+                    sql = "1 = 0"
+                else:
+                    let marks = []
+                    for item in value:
+                        marks = append(marks, "?")
+                        params = append(params, item)
+                    sql = column + " IN (" + join(marks, ", ") + ")"
+            else:
+                let symbol = "="
+                if op == "ne":
+                    symbol = "<>"
+                if op == "lt":
+                    symbol = "<"
+                if op == "lte":
+                    symbol = "<="
+                if op == "gt":
+                    symbol = ">"
+                if op == "gte":
+                    symbol = ">="
+                if op == "like":
+                    symbol = "LIKE"
+                if type(value) == "none" and op == "eq":
+                    sql = column + " IS NULL"
+                else:
+                    if type(value) == "none" and op == "ne":
+                        sql = column + " IS NOT NULL"
+                    else:
+                        sql = column + " " + symbol + " ?"
+                        params = append(params, value)
+    if condition["negate"]:
+        sql = "NOT (" + sql + ")"
+    return [sql, params]
+
+fn orm_joins_sql(qs):
+    let model = qs["model"]
+    let parts = []
+    for joined in qs["joins"]:
+        let relation = joined["relation"]
+        if relation["kind"] == "belongs_to":
+            parts = append(parts, "LEFT JOIN " + orm_quote_ident(relation["target_table"]) + " AS " + orm_quote_ident(relation["name"]) + " ON " + orm_qualified(model["table"], relation["foreign_key"]) + " = " + orm_qualified(relation["name"], relation["target_key"]))
+        if relation["kind"] == "has_many":
+            parts = append(parts, "LEFT JOIN " + orm_quote_ident(relation["target_table"]) + " AS " + orm_quote_ident(relation["name"]) + " ON " + orm_qualified(relation["name"], relation["foreign_key"]) + " = " + orm_qualified(model["table"], relation["local_key"]))
+        if relation["kind"] == "many_to_many":
+            let join_alias = relation["name"] + "_join"
+            parts = append(parts, "LEFT JOIN " + orm_quote_ident(relation["join_table"]) + " AS " + orm_quote_ident(join_alias) + " ON " + orm_qualified(join_alias, relation["local_column"]) + " = " + orm_qualified(model["table"], relation["local_ref"]))
+            parts = append(parts, "LEFT JOIN " + orm_quote_ident(relation["target_table"]) + " AS " + orm_quote_ident(relation["name"]) + " ON " + orm_qualified(relation["name"], relation["target_ref"]) + " = " + orm_qualified(join_alias, relation["target_column"]))
+    return parts
+
+fn orm_where_sql(qs):
+    let fragments = []
+    let params = []
+    for condition in qs["conditions"]:
+        let built = orm_condition_sql(qs, condition)
+        fragments = append(fragments, built[0])
+        for param in built[1]:
+            params = append(params, param)
+    return [fragments, params]
+
+export fn orm_to_sql(qs):
+    let model = qs["model"]
+    let columns = []
+    for field in model["fields"]:
+        columns = append(columns, orm_qualified(model["table"], field["name"]) + " AS " + orm_quote_ident(field["name"]))
+    for joined in qs["joins"]:
+        for column in joined["columns"]:
+            columns = append(columns, orm_qualified(joined["relation"]["name"], column) + " AS " + orm_quote_ident(joined["relation"]["name"] + "__" + column))
+    let sql = "SELECT " + join(columns, ", ") + " FROM " + orm_quote_ident(model["table"])
+    let join_parts = orm_joins_sql(qs)
+    if len(join_parts) > 0:
+        sql = sql + " " + join(join_parts, " ")
+    let where = orm_where_sql(qs)
+    let params = where[1]
+    if len(where[0]) > 0:
+        sql = sql + " WHERE " + join(where[0], " AND ")
+    if len(qs["orders"]) > 0:
+        let order_parts = []
+        for order in qs["orders"]:
+            order_parts = append(order_parts, orm_resolve_column(qs, order["field"]) + " " + upper(order["direction"]))
+        sql = sql + " ORDER BY " + join(order_parts, ", ")
+    if type(qs["limit"]) != "none":
+        sql = sql + " LIMIT ?"
+        params = append(params, qs["limit"])
+    if type(qs["offset"]) != "none":
+        if type(qs["limit"]) == "none":
+            sql = sql + " LIMIT -1"
+        sql = sql + " OFFSET ?"
+        params = append(params, qs["offset"])
+    return {"sql": sql, "params": params}
+
+# Count matching rows; order/limit/offset are ignored by design.
+export fn orm_count_sql(qs):
+    let model = qs["model"]
+    let sql = "SELECT COUNT(*) AS " + orm_quote_ident("n") + " FROM " + orm_quote_ident(model["table"])
+    let join_parts = orm_joins_sql(qs)
+    if len(join_parts) > 0:
+        sql = sql + " " + join(join_parts, " ")
+    let where = orm_where_sql(qs)
+    if len(where[0]) > 0:
+        sql = sql + " WHERE " + join(where[0], " AND ")
+    return {"sql": sql, "params": where[1]}
+
+export fn orm_get_sql(model, pk_value):
+    let pk = orm_primary_key(model)
+    if type(pk) == "none":
+        raise "orm: model has no primary key: " + model["name"]
+    orm_check_value(pk, pk_value)
+    return orm_to_sql(orm_filter(orm_query(model), pk["name"], "eq", pk_value))
+
+# --- insert / update / delete ------------------------------------------
+# Column order follows model field order, never map key order.
+
+fn orm_check_values(model, values):
+    for key in keys(values):
+        let field = orm_find_field(model, key)
+        if type(field) == "none":
+            raise "orm: unknown field " + key + " on " + model["name"]
+        orm_check_value(field, values[key])
+    return true
+
+export fn orm_insert_sql(model, values):
+    orm_check_values(model, values)
+    let columns = []
+    let marks = []
+    let params = []
+    for field in model["fields"]:
+        if contains(values, field["name"]):
+            columns = append(columns, orm_quote_ident(field["name"]))
+            marks = append(marks, "?")
+            params = append(params, values[field["name"]])
+        else:
+            if not field["nullable"] and not field["autoincrement"]:
+                raise "orm: missing required field " + field["name"] + " on " + model["name"]
+    if len(columns) == 0:
+        raise "orm: insert needs at least one value: " + model["name"]
+    let sql = "INSERT INTO " + orm_quote_ident(model["table"]) + " (" + join(columns, ", ") + ") VALUES (" + join(marks, ", ") + ")"
+    return {"sql": sql, "params": params}
+
+export fn orm_update_by_pk_sql(model, values, pk_value):
+    let pk = orm_primary_key(model)
+    if type(pk) == "none":
+        raise "orm: model has no primary key: " + model["name"]
+    if contains(values, pk["name"]):
+        raise "orm: cannot update the primary key: " + pk["name"]
+    orm_check_values(model, values)
+    orm_check_value(pk, pk_value)
+    let assignments = []
+    let params = []
+    for field in model["fields"]:
+        if contains(values, field["name"]):
+            assignments = append(assignments, orm_quote_ident(field["name"]) + " = ?")
+            params = append(params, values[field["name"]])
+    if len(assignments) == 0:
+        raise "orm: update needs at least one value: " + model["name"]
+    params = append(params, pk_value)
+    let sql = "UPDATE " + orm_quote_ident(model["table"]) + " SET " + join(assignments, ", ") + " WHERE " + orm_quote_ident(pk["name"]) + " = ?"
+    return {"sql": sql, "params": params}
+
+# Delete by queryset conditions. Joins/order/limit/offset raise instead
+# of being silently dropped; no conditions deletes every row.
+export fn orm_delete_sql(qs):
+    if len(qs["joins"]) > 0:
+        raise "orm: delete does not support select_related joins"
+    if len(qs["orders"]) > 0 or type(qs["limit"]) != "none" or type(qs["offset"]) != "none":
+        raise "orm: delete does not support order_by/limit/offset"
+    let where = orm_where_sql(qs)
+    let sql = "DELETE FROM " + orm_quote_ident(qs["model"]["table"])
+    if len(where[0]) > 0:
+        sql = sql + " WHERE " + join(where[0], " AND ")
+    return {"sql": sql, "params": where[1]}
+
+# --- migrations ---------------------------------------------------------
+# Additive diff only. Returns {"statements": [sql, ...], "warnings": [...]}.
+# New tables, new nullable columns, and new join tables become statements.
+# Anything destructive or unsafe (removed table/column/relation, type or
+# nullability change, adding a primary-key/unique/NOT NULL column, a new
+# foreign key on an existing column) becomes a warning and no statement:
+# a human writes that migration. Models are matched by table name.
+
+fn orm_model_by_table(models, table):
+    for model in models:
+        if model["table"] == table:
+            return model
+    return none
+
+export fn orm_migration_diff(old_models, new_models):
+    let statements = []
+    let warnings = []
+    let old_join_tables = []
+    for model in old_models:
+        for relation in model["relations"]:
+            if relation["kind"] == "many_to_many":
+                old_join_tables = append(old_join_tables, relation["join_table"])
+    let new_join_tables = []
+    for model in new_models:
+        let old = orm_model_by_table(old_models, model["table"])
+        if type(old) == "none":
+            statements = append(statements, orm_create_table_sql(model)["sql"])
+        else:
+            for field in model["fields"]:
+                let old_field = orm_find_field(old, field["name"])
+                if type(old_field) == "none":
+                    if field["primary_key"] or field["unique"]:
+                        warnings = append(warnings, "cannot add primary-key/unique column " + model["table"] + "." + field["name"] + " automatically; write this migration by hand")
+                    else:
+                        if not field["nullable"]:
+                            warnings = append(warnings, "cannot add NOT NULL column " + model["table"] + "." + field["name"] + " without a default; write this migration by hand")
+                        else:
+                            let column_sql = orm_field_sql(field)
+                            for relation in model["relations"]:
+                                if relation["kind"] == "belongs_to" and relation["foreign_key"] == field["name"] and type(orm_find_relation(old, relation["name"])) == "none":
+                                    column_sql = column_sql + " REFERENCES " + orm_reference(relation["target_table"], relation["target_key"])
+                            statements = append(statements, "ALTER TABLE " + orm_quote_ident(model["table"]) + " ADD COLUMN " + column_sql)
+                else:
+                    if old_field["kind"] != field["kind"]:
+                        warnings = append(warnings, "type change " + model["table"] + "." + field["name"] + " " + old_field["kind"] + " -> " + field["kind"] + " is not applied automatically")
+                    if old_field["nullable"] != field["nullable"]:
+                        warnings = append(warnings, "nullability change " + model["table"] + "." + field["name"] + " is not applied automatically")
+                    if old_field["unique"] != field["unique"] or old_field["primary_key"] != field["primary_key"]:
+                        warnings = append(warnings, "constraint change " + model["table"] + "." + field["name"] + " is not applied automatically")
+            for old_field in old["fields"]:
+                if type(orm_find_field(model, old_field["name"])) == "none":
+                    warnings = append(warnings, "column " + model["table"] + "." + old_field["name"] + " was removed from the model; dropping it is not applied automatically")
+            for relation in model["relations"]:
+                if type(orm_find_relation(old, relation["name"])) == "none" and relation["kind"] == "belongs_to":
+                    if type(orm_find_field(old, relation["foreign_key"])) != "none":
+                        warnings = append(warnings, "new foreign key " + model["table"] + "." + relation["foreign_key"] + " -> " + relation["target_table"] + " on an existing column is not applied automatically")
+            for old_relation in old["relations"]:
+                if type(orm_find_relation(model, old_relation["name"])) == "none":
+                    warnings = append(warnings, "relation " + model["table"] + "." + old_relation["name"] + " was removed from the model; no DDL is applied automatically")
+        for relation in model["relations"]:
+            if relation["kind"] == "many_to_many":
+                if not contains(old_join_tables, relation["join_table"]) and not contains(new_join_tables, relation["join_table"]):
+                    new_join_tables = append(new_join_tables, relation["join_table"])
+                    statements = append(statements, orm_join_table_sql(model, relation)["sql"])
+    for old in old_models:
+        if type(orm_model_by_table(new_models, old["table"])) == "none":
+            warnings = append(warnings, "table " + old["table"] + " was removed from the models; dropping it is not applied automatically")
+    return {"statements": statements, "warnings": warnings}

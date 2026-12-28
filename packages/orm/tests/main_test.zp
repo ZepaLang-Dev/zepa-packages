@@ -1,0 +1,184 @@
+import "src/main"
+
+let author = orm_model("Author", "authors", [orm_field("id", "integer", {"primary_key": true, "autoincrement": true}), orm_field("name", "text", {"nullable": false}), orm_field("bio", "text", {})], [orm_has_many("books", "books", "author_id", "id")])
+let book = orm_model("Book", "books", [orm_field("id", "integer", {"primary_key": true, "autoincrement": true}), orm_field("title", "text", {"nullable": false}), orm_field("author_id", "integer", {}), orm_field("price", "real", {}), orm_field("published", "boolean", {})], [orm_belongs_to("author", "authors", "author_id", "id"), orm_many_to_many("tags", "tags", "book_tags", "book_id", "tag_id", "id", "id")])
+let tag = orm_model("Tag", "tags", [orm_field("id", "integer", {"primary_key": true, "autoincrement": true}), orm_field("name", "text", {"nullable": false, "unique": true})], [])
+
+# identifiers: validated and quoted, injection shapes rejected
+assert(orm_valid_identifier("book_tags2"), "valid identifier")
+assert(not orm_valid_identifier("books; DROP TABLE books"), "injection identifier")
+assert(not orm_valid_identifier("2books"), "leading digit")
+assert(not orm_valid_identifier("select"), "reserved word")
+assert(not orm_valid_identifier(""), "empty identifier")
+assert(orm_quote_ident("books") == "\"books\"", "quote ident")
+
+# DDL
+let author_ddl = orm_create_table_sql(author)
+assert(author_ddl["sql"] == "CREATE TABLE IF NOT EXISTS \"authors\" (\"id\" INTEGER PRIMARY KEY AUTOINCREMENT, \"name\" TEXT NOT NULL, \"bio\" TEXT)", "author ddl: " + author_ddl["sql"])
+assert(len(author_ddl["params"]) == 0, "ddl params empty")
+let book_ddl = orm_create_table_sql(book)
+assert(contains(book_ddl["sql"], "FOREIGN KEY (\"author_id\") REFERENCES \"authors\"(\"id\")"), "belongs_to fk ddl")
+let join_ddl = orm_join_table_sql(book, book["relations"][1])
+assert(join_ddl["sql"] == "CREATE TABLE IF NOT EXISTS \"book_tags\" (\"book_id\" INTEGER NOT NULL REFERENCES \"books\"(\"id\"), \"tag_id\" INTEGER NOT NULL REFERENCES \"tags\"(\"id\"), PRIMARY KEY (\"book_id\", \"tag_id\"))", "join ddl: " + join_ddl["sql"])
+let schema = orm_schema_sql([author, book, tag])
+assert(len(schema) == 4, "schema has 3 tables + 1 join table")
+assert(contains(schema[3]["sql"], "\"book_tags\""), "join table last")
+
+# queryset: filter/exclude/order/limit/offset, values only in params
+let qs = orm_query(book)
+qs = orm_filter(qs, "published", "eq", true)
+qs = orm_exclude(qs, "title", "like", "%draft%")
+qs = orm_order_by(qs, "title", "asc")
+qs = orm_limit(qs, 10)
+qs = orm_offset(qs, 20)
+let built = orm_to_sql(qs)
+assert(built["sql"] == "SELECT \"books\".\"id\" AS \"id\", \"books\".\"title\" AS \"title\", \"books\".\"author_id\" AS \"author_id\", \"books\".\"price\" AS \"price\", \"books\".\"published\" AS \"published\" FROM \"books\" WHERE \"books\".\"published\" = ? AND NOT (\"books\".\"title\" LIKE ?) ORDER BY \"books\".\"title\" ASC LIMIT ? OFFSET ?", "queryset sql: " + built["sql"])
+assert(len(built["params"]) == 4 and built["params"][0] == true and built["params"][2] == 10 and built["params"][3] == 20, "queryset params")
+
+# a hostile value stays a bind parameter, never SQL text
+let hostile = orm_to_sql(orm_filter(orm_query(book), "title", "eq", "x'; DROP TABLE books; --"))
+assert(not contains(hostile["sql"], "DROP"), "value not interpolated")
+assert(hostile["params"][0] == "x'; DROP TABLE books; --", "hostile value bound")
+
+# in / is_null / eq none
+let in_built = orm_to_sql(orm_filter(orm_query(book), "id", "in", [1, 2, 3]))
+assert(contains(in_built["sql"], "\"books\".\"id\" IN (?, ?, ?)"), "in placeholders")
+assert(len(in_built["params"]) == 3, "in params")
+let empty_in = orm_to_sql(orm_filter(orm_query(book), "id", "in", []))
+assert(contains(empty_in["sql"], "1 = 0") and len(empty_in["params"]) == 0, "empty in matches nothing")
+let null_built = orm_to_sql(orm_filter(orm_query(book), "author_id", "eq", none))
+assert(contains(null_built["sql"], "\"books\".\"author_id\" IS NULL") and len(null_built["params"]) == 0, "eq none is IS NULL")
+
+# builder calls do not mutate the base queryset
+let base = orm_filter(orm_query(book), "published", "eq", true)
+let branched = orm_limit(base, 5)
+assert(type(base["limit"]) == "none" and branched["limit"] == 5, "queryset branching")
+
+# select_related: belongs_to join + related filter/order
+let related = orm_query(book)
+related = orm_select_related(related, "author", ["id", "name"])
+related = orm_filter(related, "author.name", "eq", "Ada")
+related = orm_order_by(related, "author.name", "desc")
+let related_built = orm_to_sql(related)
+assert(contains(related_built["sql"], "LEFT JOIN \"authors\" AS \"author\" ON \"books\".\"author_id\" = \"author\".\"id\""), "belongs_to join")
+assert(contains(related_built["sql"], "\"author\".\"name\" AS \"author__name\""), "related column alias")
+assert(contains(related_built["sql"], "WHERE \"author\".\"name\" = ?"), "related filter")
+assert(related_built["params"][0] == "Ada", "related param")
+
+# select_related: has_many and many_to_many (two joins)
+let with_books = orm_to_sql(orm_select_related(orm_query(author), "books", ["id", "title"]))
+assert(contains(with_books["sql"], "LEFT JOIN \"books\" AS \"books\" ON \"books\".\"author_id\" = \"authors\".\"id\""), "has_many join")
+let with_tags = orm_to_sql(orm_select_related(orm_query(book), "tags", ["id", "name"]))
+assert(contains(with_tags["sql"], "LEFT JOIN \"book_tags\" AS \"tags_join\" ON \"tags_join\".\"book_id\" = \"books\".\"id\""), "m2m join table join")
+assert(contains(with_tags["sql"], "LEFT JOIN \"tags\" AS \"tags\" ON \"tags\".\"id\" = \"tags_join\".\"tag_id\""), "m2m target join")
+assert(contains(with_tags["sql"], "\"tags\".\"name\" AS \"tags__name\""), "m2m column alias")
+
+# count ignores order/limit/offset
+let counted = orm_count_sql(orm_limit(orm_filter(orm_query(book), "published", "eq", true), 3))
+assert(counted["sql"] == "SELECT COUNT(*) AS \"n\" FROM \"books\" WHERE \"books\".\"published\" = ?", "count sql")
+assert(len(counted["params"]) == 1, "count params")
+
+# get / insert / update / delete
+let got = orm_get_sql(book, 7)
+assert(contains(got["sql"], "WHERE \"books\".\"id\" = ?") and got["params"][0] == 7, "get by pk")
+let inserted = orm_insert_sql(book, {"published": true, "title": "Zepa", "author_id": 1})
+assert(inserted["sql"] == "INSERT INTO \"books\" (\"title\", \"author_id\", \"published\") VALUES (?, ?, ?)", "insert column order follows model: " + inserted["sql"])
+assert(inserted["params"][0] == "Zepa" and inserted["params"][1] == 1 and inserted["params"][2] == true, "insert params")
+let updated = orm_update_by_pk_sql(book, {"title": "Zepa 2"}, 7)
+assert(updated["sql"] == "UPDATE \"books\" SET \"title\" = ? WHERE \"id\" = ?", "update sql")
+assert(updated["params"][0] == "Zepa 2" and updated["params"][1] == 7, "update params")
+let deleted = orm_delete_sql(orm_filter(orm_query(book), "published", "eq", false))
+assert(deleted["sql"] == "DELETE FROM \"books\" WHERE \"books\".\"published\" = ?", "delete sql")
+
+# errors raise instead of building bad SQL
+fn bad_field():
+    return orm_filter(orm_query(book), "nope", "eq", 1)
+let caught = ""
+try:
+    bad_field()
+except error:
+    caught = str(error)
+assert(contains(caught, "unknown field"), "unknown field raises: " + caught)
+
+fn bad_op():
+    return orm_filter(orm_query(book), "title", "regexp", "x")
+caught = ""
+try:
+    bad_op()
+except error:
+    caught = str(error)
+assert(contains(caught, "unknown filter op"), "bad op raises")
+
+fn bad_limit():
+    return orm_limit(orm_query(book), -1)
+caught = ""
+try:
+    bad_limit()
+except error:
+    caught = str(error)
+assert(contains(caught, "non-negative"), "negative limit raises")
+
+fn bad_insert():
+    return orm_insert_sql(book, {"author_id": 1})
+caught = ""
+try:
+    bad_insert()
+except error:
+    caught = str(error)
+assert(contains(caught, "missing required field title"), "missing required raises")
+
+fn bad_type():
+    return orm_insert_sql(book, {"title": 42})
+caught = ""
+try:
+    bad_type()
+except error:
+    caught = str(error)
+assert(contains(caught, "needs text"), "type mismatch raises")
+
+fn bad_delete():
+    return orm_delete_sql(orm_limit(orm_query(book), 1))
+caught = ""
+try:
+    bad_delete()
+except error:
+    caught = str(error)
+assert(contains(caught, "delete does not support"), "delete with limit raises")
+
+fn bad_model():
+    return orm_model("Bad", "bad;table", [orm_field("id", "integer", {})], [])
+caught = ""
+try:
+    bad_model()
+except error:
+    caught = str(error)
+assert(contains(caught, "invalid identifier"), "bad table raises")
+
+# migrations: additive statements, destructive/unsafe changes warn only
+let author_v1 = orm_model("Author", "authors", [orm_field("id", "integer", {"primary_key": true, "autoincrement": true}), orm_field("name", "text", {"nullable": false})], [])
+let author_v2 = orm_model("Author", "authors", [orm_field("id", "integer", {"primary_key": true, "autoincrement": true}), orm_field("name", "text", {"nullable": false}), orm_field("email", "text", {}), orm_field("age", "integer", {"nullable": false})], [])
+let diff = orm_migration_diff([author_v1], [author_v2, book, tag])
+assert(len(diff["statements"]) == 4, "migration statements: add email, create books, create tags, join table")
+assert(diff["statements"][0] == "ALTER TABLE \"authors\" ADD COLUMN \"email\" TEXT", "add column statement")
+assert(len(diff["warnings"]) == 1 and contains(diff["warnings"][0], "NOT NULL column authors.age"), "not-null add warns")
+for statement in diff["statements"]:
+    assert(not contains(statement, "DROP"), "no destructive statement")
+
+let author_v3 = orm_model("Author", "authors", [orm_field("id", "integer", {"primary_key": true, "autoincrement": true}), orm_field("name", "integer", {"nullable": false})], [])
+let diff2 = orm_migration_diff([author_v2, tag], [author_v3])
+assert(len(diff2["statements"]) == 0, "no statements for type change/removals")
+assert(len(diff2["warnings"]) == 4, "warnings: type change, 2 removed columns, removed table")
+
+# new belongs_to with a new foreign-key column adds REFERENCES
+let book_v1 = orm_model("Book", "books", [orm_field("id", "integer", {"primary_key": true, "autoincrement": true}), orm_field("title", "text", {"nullable": false})], [])
+let book_v2 = orm_model("Book", "books", [orm_field("id", "integer", {"primary_key": true, "autoincrement": true}), orm_field("title", "text", {"nullable": false}), orm_field("author_id", "integer", {})], [orm_belongs_to("author", "authors", "author_id", "id")])
+let diff3 = orm_migration_diff([book_v1], [book_v2])
+assert(len(diff3["statements"]) == 1, "fk column statement")
+assert(diff3["statements"][0] == "ALTER TABLE \"books\" ADD COLUMN \"author_id\" INTEGER REFERENCES \"authors\"(\"id\")", "fk column references: " + diff3["statements"][0])
+assert(len(diff3["warnings"]) == 0, "fk column no warnings")
+
+# identical models diff to nothing
+let diff4 = orm_migration_diff([author, book, tag], [author, book, tag])
+assert(len(diff4["statements"]) == 0 and len(diff4["warnings"]) == 0, "empty diff")
+
+say "orm package: all tests passed"

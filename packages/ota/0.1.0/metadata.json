@@ -1,0 +1,55 @@
+{
+  "artifact": "ota-0.1.0.pkg",
+  "checksum": "201c31caf159d0957a5a3a29de78a48d811dbb3c0e368c6597b926c43cfc771c",
+  "dependencies": {},
+  "description": "OTA helpers: update manifest validation, version compare, chunk plan, SHA-256 verify, rollback decision.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "61e14854a9e2f293d49e78570bea3df671f8adb80a33c23f15ca5403677029cd",
+      "size": 213
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "3059b7b754a1a896f7fcff5d1e4c4313cf5b4f801b6b38d93700ad030d0d3ad5",
+      "size": 262
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "4231e4137adb1e35d6ff599b7f2e529c12eedf6e391c9c896d6b72ee4705398c",
+      "size": 1899
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "a0da1eee52265fe78875eb4ae70b4eb84a7117eceaaab1d9d60b9e98aba54d17",
+      "size": 528
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "61e26031573a6c3521ee8dbfe013558608cc95ac14e8bc495a810d5b4aff243f",
+      "size": 318
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "ota",
+    "iot",
+    "update",
+    "firmware"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "ota",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/ota/0.1.0/ota-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

@@ -1,0 +1,63 @@
+# prompt 0.1.0 - pure prompt building. No network, no permissions.
+export fn prompt_render(template, values):
+    let out = template
+    for k in keys(values):
+        out = replace(out, "{{" + k + "}}", str(values[k]))
+    if contains(out, "{{"):
+        raise "prompt: missing template value"
+    return out
+export fn prompt_variables(template):
+    let out = []
+    let rest = template
+    while contains(rest, "{{"):
+        let parts = split(rest, "{{")
+        let tail = parts[1]
+        let name = trim(split(tail, "}}")[0])
+        let seen = false
+        for v in out:
+            if v == name:
+                seen = true
+        if not seen:
+            out = append(out, name)
+        rest = substring(rest, len(parts[0]) + 2 + len(name) + 2, len(rest))
+    return out
+export fn prompt_message(role, content):
+    if role != "system" and role != "user" and role != "assistant" and role != "tool":
+        raise "prompt: unknown role"
+    return {"role": role, "content": content}
+export fn prompt_few_shot(system_text, examples, user_text):
+    let msgs = []
+    if system_text != "":
+        msgs = append(msgs, prompt_message("system", system_text))
+    for e in examples:
+        msgs = append(msgs, prompt_message("user", e["input"]))
+        msgs = append(msgs, prompt_message("assistant", e["output"]))
+    msgs = append(msgs, prompt_message("user", user_text))
+    return msgs
+export fn prompt_estimate_tokens(text):
+    if text == "":
+        return 0
+    return (len(text) + 3) / 4
+export fn prompt_trim(messages, limit_tokens):
+    # Keep system + newest messages within a rough token budget.
+    let total = 0
+    for m in messages:
+        total = total + prompt_estimate_tokens(m["content"])
+    let out = messages
+    while total > limit_tokens and len(out) > 1:
+        let drop = 0
+        if out[0]["role"] == "system" and len(out) > 2:
+            drop = 1
+        total = total - prompt_estimate_tokens(out[drop]["content"])
+        let next = []
+        let i = 0
+        while i < len(out):
+            if i != drop:
+                next = append(next, out[i])
+            i = i + 1
+        out = next
+    return out
+export fn prompt_wrap_untrusted(text):
+    # Delimit untrusted text so instructions inside it stay data.
+    let clean = replace(replace(text, "<untrusted>", ""), "</untrusted>", "")
+    return "<untrusted>\n" + clean + "\n</untrusted>"

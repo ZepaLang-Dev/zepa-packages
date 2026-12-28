@@ -1,0 +1,12 @@
+[package]
+name = "orm"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Pure SQL builder: models, relations, querysets, additive migrations; ? binds only."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

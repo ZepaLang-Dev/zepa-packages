@@ -1,0 +1,778 @@
+# mongodb 0.1.0 - MongoDB builders as pure data. No permissions.
+#
+# HONEST SCOPE: builder only. There is no TCP/driver builtin in Zepa
+# yet, so nothing here connects to a server, sends a command, or
+# reads a reply. Every export returns a plain map/list/text document
+# (filter, update, pipeline, index spec, command document, extended
+# JSON) that a future driver can send unchanged. When a tcp builtin
+# lands, the driver layer goes on top of these builders; the shapes
+# below already follow the MongoDB wire/command document forms.
+#
+# Flat namespace: every export carries the mongo_ prefix.
+
+fn mongo_find(text, needle, start):
+    let index = start
+    while index + len(needle) <= len(text):
+        if substring(text, index, index + len(needle)) == needle:
+            return index
+        index = index + 1
+    return -1
+
+fn mongo_is_digit(ch):
+    let code = codepoints(ch)[0]
+    return code >= 48 and code <= 57
+
+fn mongo_is_alpha(ch):
+    let code = codepoints(ch)[0]
+    return (code >= 65 and code <= 90) or (code >= 97 and code <= 122)
+
+fn mongo_hex_value(ch):
+    let code = codepoints(ch)[0]
+    if code >= 48 and code <= 57:
+        return code - 48
+    if code >= 65 and code <= 70:
+        return code - 55
+    if code >= 97 and code <= 102:
+        return code - 87
+    return -1
+
+fn mongo_check_field(field):
+    if type(field) != "text" or field == "":
+        raise "mongodb: field name must be non-empty text"
+    if starts_with(field, "$"):
+        raise "mongodb: field name must not start with $: " + field
+    return field
+
+fn mongo_check_name(name, what):
+    if type(name) != "text" or name == "":
+        raise "mongodb: " + what + " must be non-empty text"
+    if contains(name, " ") or contains(name, "\t") or contains(name, "\n"):
+        raise "mongodb: " + what + " must not contain whitespace: " + name
+    return name
+
+# Percent-encode credentials for a URI. Unreserved characters
+# (letters, digits, - . _ ~) stay; everything else becomes %XX.
+fn mongo_pct_encode(text):
+    let hex = "0123456789ABCDEF"
+    let out = ""
+    let index = 0
+    while index < len(text):
+        let ch = substring(text, index, index + 1)
+        if mongo_is_alpha(ch) or mongo_is_digit(ch) or ch == "-" or ch == "." or ch == "_" or ch == "~":
+            out = out + ch
+        else:
+            let code = codepoints(ch)[0]
+            if code > 255:
+                raise "mongodb: credential character out of range, percent-encode it first: " + ch
+            out = out + "%" + substring(hex, code / 16, code / 16 + 1) + substring(hex, code % 16, code % 16 + 1)
+        index = index + 1
+    return out
+
+fn mongo_chr(code):
+    let table = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+    if code == 10:
+        return "\n"
+    if code == 9:
+        return "\t"
+    if code < 32 or code > 126:
+        raise "mongodb: percent escape out of printable range"
+    return substring(table, code - 32, code - 31)
+
+fn mongo_pct_decode(text):
+    let out = ""
+    let index = 0
+    while index < len(text):
+        let ch = substring(text, index, index + 1)
+        if ch == "%":
+            if index + 2 >= len(text):
+                raise "mongodb: truncated percent escape in: " + text
+            let hi = mongo_hex_value(substring(text, index + 1, index + 2))
+            let lo = mongo_hex_value(substring(text, index + 2, index + 3))
+            if hi < 0 or lo < 0:
+                raise "mongodb: bad percent escape in: " + text
+            out = out + mongo_chr(hi * 16 + lo)
+            index = index + 3
+        else:
+            out = out + ch
+            index = index + 1
+    return out
+
+# ------------------------------------------------------------------
+# Connection URI: mongodb://[user:pass@]host[:port][,host2...][/db][?opts]
+#                 mongodb+srv://[user:pass@]host[/db][?opts]
+# ------------------------------------------------------------------
+
+# Parse a connection URI into a map:
+#   scheme ("mongodb" or "mongodb+srv"), srv (bool),
+#   username / password (percent-decoded, "" when absent),
+#   hosts (list of {"host": text, "port": number}; the default
+#     27017 is filled in for mongodb://, port is 0 for +srv),
+#   database ("" when absent), options (map of raw text values).
+# Raises on a wrong scheme, empty host, bad/out-of-range port,
+# whitespace, a fragment, or a +srv URI with a port or many hosts.
+export fn mongo_uri_parse(uri):
+    if type(uri) != "text" or uri == "":
+        raise "mongodb: uri must be non-empty text"
+    if contains(uri, " ") or contains(uri, "\t") or contains(uri, "\n"):
+        raise "mongodb: whitespace is not allowed in a uri, percent-encode it first"
+    if contains(uri, "#"):
+        raise "mongodb: fragments are not allowed in a connection uri"
+    let scheme = ""
+    let rest = ""
+    if starts_with(uri, "mongodb+srv://"):
+        scheme = "mongodb+srv"
+        rest = substring(uri, 14, len(uri))
+    elif starts_with(uri, "mongodb://"):
+        scheme = "mongodb"
+        rest = substring(uri, 10, len(uri))
+    else:
+        raise "mongodb: uri must start with mongodb:// or mongodb+srv://, got: " + uri
+    let options = {}
+    let qmark = mongo_find(rest, "?", 0)
+    if qmark >= 0:
+        let query = substring(rest, qmark + 1, len(rest))
+        rest = substring(rest, 0, qmark)
+        if query != "":
+            for pair in split(query, "&"):
+                if pair == "":
+                    continue
+                let eq = mongo_find(pair, "=", 0)
+                if eq < 0:
+                    options[mongo_pct_decode(pair)] = ""
+                else:
+                    options[mongo_pct_decode(substring(pair, 0, eq))] = mongo_pct_decode(substring(pair, eq + 1, len(pair)))
+    let database = ""
+    let slash = mongo_find(rest, "/", 0)
+    let authority = rest
+    if slash >= 0:
+        authority = substring(rest, 0, slash)
+        database = mongo_pct_decode(substring(rest, slash + 1, len(rest)))
+        if contains(database, "/"):
+            raise "mongodb: database name must not contain /: " + database
+    let username = ""
+    let password = ""
+    let at = mongo_find(authority, "@", 0)
+    if at >= 0:
+        let userinfo = substring(authority, 0, at)
+        authority = substring(authority, at + 1, len(authority))
+        if contains(authority, "@"):
+            raise "mongodb: uri has more than one @, percent-encode credentials first"
+        let colon = mongo_find(userinfo, ":", 0)
+        if colon < 0:
+            username = mongo_pct_decode(userinfo)
+        else:
+            username = mongo_pct_decode(substring(userinfo, 0, colon))
+            password = mongo_pct_decode(substring(userinfo, colon + 1, len(userinfo)))
+        if username == "":
+            raise "mongodb: empty username in uri"
+    if authority == "":
+        raise "mongodb: empty host in uri: " + uri
+    let hosts = []
+    for entry in split(authority, ","):
+        if entry == "":
+            raise "mongodb: empty host in uri: " + uri
+        if starts_with(entry, "["):
+            raise "mongodb: IPv6 literal hosts are not supported in v1"
+        let host = entry
+        let port = 27017
+        let colon = mongo_find(entry, ":", 0)
+        if colon >= 0:
+            if scheme == "mongodb+srv":
+                raise "mongodb: mongodb+srv uri must not carry a port"
+            host = substring(entry, 0, colon)
+            let port_text = substring(entry, colon + 1, len(entry))
+            if port_text == "":
+                raise "mongodb: empty port in uri: " + uri
+            port = 0
+            let digit_index = 0
+            while digit_index < len(port_text):
+                let ch = substring(port_text, digit_index, digit_index + 1)
+                if not mongo_is_digit(ch):
+                    raise "mongodb: invalid port in uri: " + uri
+                port = port * 10 + codepoints(ch)[0] - 48
+                digit_index = digit_index + 1
+            if port < 1 or port > 65535:
+                raise "mongodb: port out of range in uri: " + uri
+        if host == "":
+            raise "mongodb: empty host in uri: " + uri
+        if scheme == "mongodb+srv":
+            port = 0
+        hosts = append(hosts, {"host": lower(host), "port": port})
+    if scheme == "mongodb+srv" and len(hosts) != 1:
+        raise "mongodb: mongodb+srv uri takes exactly one host"
+    return {"scheme": scheme, "srv": scheme == "mongodb+srv", "username": username, "password": password, "hosts": hosts, "database": database, "options": options}
+
+# Parts map (as from mongo_uri_parse) -> URI text. Credentials and
+# option values are percent-encoded; option keys come out sorted.
+# A port of 0 or 27017 is left out for mongodb://.
+export fn mongo_uri_build(parts):
+    if type(parts) != "map" or not contains(parts, "hosts"):
+        raise "mongodb: uri build needs a parts map with hosts"
+    let scheme = "mongodb"
+    if contains(parts, "scheme") and str(parts["scheme"]) != "":
+        scheme = lower(str(parts["scheme"]))
+    if scheme != "mongodb" and scheme != "mongodb+srv":
+        raise "mongodb: scheme must be mongodb or mongodb+srv, got: " + scheme
+    let hosts = parts["hosts"]
+    if type(hosts) != "list" or len(hosts) == 0:
+        raise "mongodb: uri build needs at least one host"
+    if scheme == "mongodb+srv" and len(hosts) != 1:
+        raise "mongodb: mongodb+srv uri takes exactly one host"
+    let result = scheme + "://"
+    let username = ""
+    if contains(parts, "username"):
+        username = str(parts["username"])
+    if username != "":
+        result = result + mongo_pct_encode(username)
+        if contains(parts, "password") and str(parts["password"]) != "":
+            result = result + ":" + mongo_pct_encode(str(parts["password"]))
+        result = result + "@"
+    let entries = []
+    for entry in hosts:
+        let host = ""
+        let port = 0
+        if type(entry) == "map":
+            host = lower(str(entry["host"]))
+            if contains(entry, "port") and type(entry["port"]) == "number":
+                port = entry["port"]
+        else:
+            host = lower(str(entry))
+        if host == "":
+            raise "mongodb: empty host in uri build"
+        if scheme == "mongodb+srv" and port != 0:
+            raise "mongodb: mongodb+srv uri must not carry a port"
+        if port < 0 or port > 65535:
+            raise "mongodb: port out of range in uri build"
+        if port != 0 and port != 27017:
+            entries = append(entries, host + ":" + str(port))
+        else:
+            entries = append(entries, host)
+    result = result + join(entries, ",")
+    if contains(parts, "database") and str(parts["database"]) != "":
+        result = result + "/" + mongo_pct_encode(str(parts["database"]))
+    if contains(parts, "options") and type(parts["options"]) == "map" and len(keys(parts["options"])) > 0:
+        let pairs = []
+        for key in keys(parts["options"]):
+            let value = parts["options"][key]
+            if type(value) == "bool":
+                if value:
+                    value = "true"
+                else:
+                    value = "false"
+            pairs = append(pairs, mongo_pct_encode(key) + "=" + mongo_pct_encode(str(value)))
+        result = result + "?" + join(pairs, "&")
+    return result
+
+# URI text with the password masked, safe to log. A URI without a
+# password comes back rebuilt (normalized) unchanged in meaning.
+export fn mongo_uri_redact(uri):
+    let parts = mongo_uri_parse(uri)
+    if parts["password"] != "":
+        parts["password"] = "****"
+        return replace(mongo_uri_build(parts), "%2A%2A%2A%2A", "****")
+    return mongo_uri_build(parts)
+
+# ------------------------------------------------------------------
+# Filter / query documents
+# ------------------------------------------------------------------
+
+fn mongo_op_doc(field, op, value):
+    mongo_check_field(field)
+    let doc = {}
+    let inner = {}
+    inner[op] = value
+    doc[field] = inner
+    return doc
+
+# Shorthand equality: {"field": value}
+export fn mongo_field(field, value):
+    mongo_check_field(field)
+    let doc = {}
+    doc[field] = value
+    return doc
+
+# Explicit operator form: {"field": {"$eq": value}}
+export fn mongo_eq(field, value):
+    return mongo_op_doc(field, "$eq", value)
+
+export fn mongo_ne(field, value):
+    return mongo_op_doc(field, "$ne", value)
+
+export fn mongo_gt(field, value):
+    return mongo_op_doc(field, "$gt", value)
+
+export fn mongo_gte(field, value):
+    return mongo_op_doc(field, "$gte", value)
+
+export fn mongo_lt(field, value):
+    return mongo_op_doc(field, "$lt", value)
+
+export fn mongo_lte(field, value):
+    return mongo_op_doc(field, "$lte", value)
+
+# {"field": {"$in": [v, ...]}} - values must be a non-empty list.
+export fn mongo_in(field, values):
+    if type(values) != "list" or len(values) == 0:
+        raise "mongodb: $in needs a non-empty list of values"
+    return mongo_op_doc(field, "$in", values)
+
+export fn mongo_nin(field, values):
+    if type(values) != "list" or len(values) == 0:
+        raise "mongodb: $nin needs a non-empty list of values"
+    return mongo_op_doc(field, "$nin", values)
+
+export fn mongo_exists(field, present):
+    if type(present) != "bool":
+        raise "mongodb: $exists needs true or false"
+    return mongo_op_doc(field, "$exists", present)
+
+# Inclusive range: {"field": {"$gte": low, "$lte": high}}
+export fn mongo_between(field, low, high):
+    mongo_check_field(field)
+    let doc = {}
+    doc[field] = {"$gte": low, "$lte": high}
+    return doc
+
+# Generic operator escape hatch. Only known comparison operators
+# are accepted, so a typo raises here instead of on the server.
+export fn mongo_op(field, op, value):
+    let allowed = ["$eq", "$ne", "$gt", "$gte", "$lt", "$lte", "$in", "$nin", "$exists", "$regex", "$size", "$type", "$mod"]
+    let ok = false
+    for name in allowed:
+        if name == op:
+            ok = true
+    if not ok:
+        raise "mongodb: unsupported filter operator: " + str(op)
+    if op == "$in" or op == "$nin":
+        if type(value) != "list" or len(value) == 0:
+            raise "mongodb: " + op + " needs a non-empty list of values"
+    return mongo_op_doc(field, op, value)
+
+fn mongo_logic(op, filters):
+    if type(filters) != "list" or len(filters) == 0:
+        raise "mongodb: " + op + " needs a non-empty list of filters"
+    for filter in filters:
+        if type(filter) != "map" or len(keys(filter)) == 0:
+            raise "mongodb: " + op + " entries must be non-empty filter maps"
+    let doc = {}
+    doc[op] = filters
+    return doc
+
+# {"$and": [filter, ...]} / {"$or": [filter, ...]}
+export fn mongo_and(filters):
+    return mongo_logic("$and", filters)
+
+export fn mongo_or(filters):
+    return mongo_logic("$or", filters)
+
+export fn mongo_nor(filters):
+    return mongo_logic("$nor", filters)
+
+# Merge filter maps into one document. Distinct fields merge
+# flat; a repeated field falls back to an explicit $and so no
+# condition is silently dropped. Inputs are not changed.
+export fn mongo_merge_filters(filters):
+    if type(filters) != "list" or len(filters) == 0:
+        raise "mongodb: merge needs a non-empty list of filters"
+    let merged = {}
+    for filter in filters:
+        if type(filter) != "map" or len(keys(filter)) == 0:
+            raise "mongodb: merge entries must be non-empty filter maps"
+        for key in keys(filter):
+            if contains(merged, key):
+                return mongo_and(filters)
+            merged[key] = filter[key]
+    return merged
+
+# ------------------------------------------------------------------
+# Update documents
+# ------------------------------------------------------------------
+
+fn mongo_update_doc(op, fields):
+    if type(fields) != "map" or len(keys(fields)) == 0:
+        raise "mongodb: " + op + " needs a non-empty field map"
+    for key in keys(fields):
+        mongo_check_field(key)
+    let doc = {}
+    doc[op] = fields
+    return doc
+
+# {"$set": {"field": value, ...}}
+export fn mongo_set(fields):
+    return mongo_update_doc("$set", fields)
+
+# {"$unset": {"field": "", ...}} from a list of field names.
+export fn mongo_unset(field_names):
+    if type(field_names) != "list" or len(field_names) == 0:
+        raise "mongodb: $unset needs a non-empty list of field names"
+    let fields = {}
+    for name in field_names:
+        mongo_check_field(name)
+        fields[name] = ""
+    return mongo_update_doc("$unset", fields)
+
+# {"$inc": {"field": amount, ...}} - amounts must be numbers.
+export fn mongo_inc(fields):
+    if type(fields) == "map":
+        for key in keys(fields):
+            if type(fields[key]) != "number":
+                raise "mongodb: $inc amount for " + key + " must be a number"
+    return mongo_update_doc("$inc", fields)
+
+# {"$push": {"field": value}} - appends to an array field.
+export fn mongo_push(field, value):
+    let fields = {}
+    fields[mongo_check_field(field)] = value
+    return mongo_update_doc("$push", fields)
+
+export fn mongo_pull(field, value):
+    let fields = {}
+    fields[mongo_check_field(field)] = value
+    return mongo_update_doc("$pull", fields)
+
+export fn mongo_add_to_set(field, value):
+    let fields = {}
+    fields[mongo_check_field(field)] = value
+    return mongo_update_doc("$addToSet", fields)
+
+# {"$currentDate": {"field": true, ...}}
+export fn mongo_current_date(field_names):
+    if type(field_names) != "list" or len(field_names) == 0:
+        raise "mongodb: $currentDate needs a non-empty list of field names"
+    let fields = {}
+    for name in field_names:
+        mongo_check_field(name)
+        fields[name] = true
+    return mongo_update_doc("$currentDate", fields)
+
+# Combine update documents, e.g. mongo_set(...) + mongo_inc(...).
+# The same operator merges field by field; the same operator and
+# field twice raises instead of silently keeping the last one.
+export fn mongo_merge_updates(updates):
+    if type(updates) != "list" or len(updates) == 0:
+        raise "mongodb: merge needs a non-empty list of update documents"
+    let merged = {}
+    for update in updates:
+        if type(update) != "map" or len(keys(update)) == 0:
+            raise "mongodb: merge entries must be non-empty update maps"
+        for op in keys(update):
+            if not starts_with(op, "$"):
+                raise "mongodb: update key must be an operator, got: " + op
+            if type(update[op]) != "map":
+                raise "mongodb: update operator " + op + " needs a field map"
+            if not contains(merged, op):
+                merged[op] = {}
+            for field in keys(update[op]):
+                if contains(merged[op], field):
+                    raise "mongodb: conflicting update for " + op + " on field " + field
+                merged[op][field] = update[op][field]
+    return merged
+
+# ------------------------------------------------------------------
+# Aggregation pipeline stages
+# ------------------------------------------------------------------
+
+fn mongo_stage(op, body):
+    let doc = {}
+    doc[op] = body
+    return doc
+
+# {"$match": filter}
+export fn mongo_match(filter):
+    if type(filter) != "map":
+        raise "mongodb: $match needs a filter map"
+    return mongo_stage("$match", filter)
+
+# Accumulator expressions for $group, e.g. mongo_sum("$price").
+export fn mongo_sum(expression):
+    return mongo_stage("$sum", expression)
+
+export fn mongo_avg(expression):
+    return mongo_stage("$avg", expression)
+
+export fn mongo_min(expression):
+    return mongo_stage("$min", expression)
+
+export fn mongo_max(expression):
+    return mongo_stage("$max", expression)
+
+# {"$sum": 1} - count documents in the group.
+export fn mongo_count():
+    return mongo_stage("$sum", 1)
+
+# {"$group": {"_id": id, "field": accumulator, ...}}
+# id is an expression such as "$city", a map for compound keys,
+# or none to group everything into one bucket.
+export fn mongo_group(id, accumulators):
+    if type(accumulators) != "map" or len(keys(accumulators)) == 0:
+        raise "mongodb: $group needs a non-empty accumulator map"
+    let body = {"_id": id}
+    for key in keys(accumulators):
+        if key == "_id":
+            raise "mongodb: $group accumulator must not reuse _id"
+        mongo_check_field(key)
+        body[key] = accumulators[key]
+    return mongo_stage("$group", body)
+
+# {"$sort": {"field": 1, "other": -1}} - 1 ascending, -1 descending.
+export fn mongo_sort(fields):
+    if type(fields) != "map" or len(keys(fields)) == 0:
+        raise "mongodb: $sort needs a non-empty field map"
+    for key in keys(fields):
+        mongo_check_field(key)
+        if fields[key] != 1 and fields[key] != -1:
+            raise "mongodb: $sort direction for " + key + " must be 1 or -1"
+    return mongo_stage("$sort", fields)
+
+export fn mongo_limit(count):
+    if type(count) != "number" or count < 1:
+        raise "mongodb: $limit needs a positive number"
+    return mongo_stage("$limit", count)
+
+export fn mongo_skip(count):
+    if type(count) != "number" or count < 0:
+        raise "mongodb: $skip needs a non-negative number"
+    return mongo_stage("$skip", count)
+
+# {"$project": {"field": 1, "secret": 0, ...}}
+export fn mongo_project(fields):
+    if type(fields) != "map" or len(keys(fields)) == 0:
+        raise "mongodb: $project needs a non-empty field map"
+    for key in keys(fields):
+        mongo_check_field(key)
+    return mongo_stage("$project", fields)
+
+# {"$unwind": "$tags"} - field may be given with or without the $.
+export fn mongo_unwind(field):
+    if type(field) != "text" or field == "" or field == "$":
+        raise "mongodb: $unwind needs a field name"
+    if starts_with(field, "$"):
+        return mongo_stage("$unwind", field)
+    return mongo_stage("$unwind", "$" + field)
+
+# {"$count": "total"}
+export fn mongo_count_stage(name):
+    mongo_check_field(name)
+    return mongo_stage("$count", name)
+
+# {"$lookup": {"from": ..., "localField": ..., "foreignField": ..., "as": ...}}
+export fn mongo_lookup(from_collection, local_field, foreign_field, as_field):
+    mongo_check_name(from_collection, "lookup collection")
+    mongo_check_field(local_field)
+    mongo_check_field(foreign_field)
+    mongo_check_field(as_field)
+    return mongo_stage("$lookup", {"from": from_collection, "localField": local_field, "foreignField": foreign_field, "as": as_field})
+
+# Validate a list of stages and return it as a pipeline. Every
+# stage must be a single-key map whose key is a $ operator.
+export fn mongo_pipeline(stages):
+    if type(stages) != "list" or len(stages) == 0:
+        raise "mongodb: pipeline needs a non-empty list of stages"
+    for stage in stages:
+        if type(stage) != "map" or len(keys(stage)) != 1:
+            raise "mongodb: each pipeline stage must be a single-key map"
+        for op in keys(stage):
+            if not starts_with(op, "$"):
+                raise "mongodb: pipeline stage key must be an operator, got: " + op
+    return stages
+
+# ------------------------------------------------------------------
+# Index specification
+# ------------------------------------------------------------------
+
+fn mongo_check_index_keys(key_fields):
+    if type(key_fields) != "map" or len(keys(key_fields)) == 0:
+        raise "mongodb: index needs a non-empty key map"
+    for key in keys(key_fields):
+        mongo_check_field(key)
+        let direction = key_fields[key]
+        if direction != 1 and direction != -1 and direction != "text" and direction != "2dsphere" and direction != "hashed":
+            raise "mongodb: index direction for " + key + " must be 1, -1, text, 2dsphere or hashed"
+    return key_fields
+
+# Default index name the server would generate: "email_1_age_-1".
+export fn mongo_index_name(key_fields):
+    mongo_check_index_keys(key_fields)
+    let parts = []
+    for key in keys(key_fields):
+        parts = append(parts, key + "_" + str(key_fields[key]))
+    return join(parts, "_")
+
+# Index spec: {"keys": {...}, "options": {...}}. The generated
+# name is filled into options unless the caller names the index.
+# Known boolean options (unique, sparse, background) are checked.
+export fn mongo_index(key_fields, options):
+    mongo_check_index_keys(key_fields)
+    if type(options) != "map":
+        raise "mongodb: index options must be a map, use {} for none"
+    let opts = {}
+    for key in keys(options):
+        opts[key] = options[key]
+    for flag in ["unique", "sparse", "background"]:
+        if contains(opts, flag) and type(opts[flag]) != "bool":
+            raise "mongodb: index option " + flag + " must be true or false"
+    if contains(opts, "expireAfterSeconds") and type(opts["expireAfterSeconds"]) != "number":
+        raise "mongodb: index option expireAfterSeconds must be a number"
+    if not contains(opts, "name") or str(opts["name"]) == "":
+        opts["name"] = mongo_index_name(key_fields)
+    return {"keys": key_fields, "options": opts}
+
+# {"createIndexes": collection, "indexes": [{"key": ..., "name": ...}]}
+export fn mongo_create_index_command(collection, index):
+    mongo_check_name(collection, "collection")
+    if type(index) != "map" or not contains(index, "keys") or not contains(index, "options"):
+        raise "mongodb: createIndexes needs an index spec from mongo_index"
+    let entry = {"key": index["keys"]}
+    for key in keys(index["options"]):
+        entry[key] = index["options"][key]
+    return {"createIndexes": collection, "indexes": [entry]}
+
+# ------------------------------------------------------------------
+# BSON-ish values and extended JSON encoding
+# ------------------------------------------------------------------
+
+# {"$oid": "507f1f77bcf86cd799439011"} - exactly 24 hex characters.
+export fn mongo_oid(hex):
+    if type(hex) != "text" or len(hex) != 24:
+        raise "mongodb: ObjectId hex must be 24 characters"
+    let index = 0
+    while index < len(hex):
+        if mongo_hex_value(substring(hex, index, index + 1)) < 0:
+            raise "mongodb: ObjectId hex has a non-hex character: " + hex
+        index = index + 1
+    return {"$oid": lower(hex)}
+
+export fn mongo_is_oid(value):
+    if type(value) != "map" or len(keys(value)) != 1 or not contains(value, "$oid"):
+        return false
+    let hex = value["$oid"]
+    if type(hex) != "text" or len(hex) != 24:
+        return false
+    let index = 0
+    while index < len(hex):
+        if mongo_hex_value(substring(hex, index, index + 1)) < 0:
+            return false
+        index = index + 1
+    return true
+
+# The hex text of an ObjectId value, or "" when it is not one.
+export fn mongo_oid_hex(value):
+    if not mongo_is_oid(value):
+        return ""
+    return lower(value["$oid"])
+
+# {"$date": "2026-12-29T00:00:00Z"} - ISO-8601 text, kept as given.
+export fn mongo_date(iso_text):
+    if type(iso_text) != "text" or len(iso_text) < 10 or not contains(iso_text, "-"):
+        raise "mongodb: $date needs ISO-8601 text such as 2026-12-29T00:00:00Z"
+    return {"$date": iso_text}
+
+# {"$numberLong": "42"} / {"$numberInt": "42"}
+export fn mongo_long(value):
+    if type(value) != "number":
+        raise "mongodb: $numberLong needs a number"
+    return {"$numberLong": str(value)}
+
+export fn mongo_int(value):
+    if type(value) != "number":
+        raise "mongodb: $numberInt needs a number"
+    return {"$numberInt": str(value)}
+
+# {"$numberDecimal": "19.99"} - text so no precision is lost.
+export fn mongo_decimal(text):
+    if type(text) != "text" or text == "":
+        raise "mongodb: $numberDecimal needs non-empty numeric text"
+    let index = 0
+    let seen_digit = false
+    while index < len(text):
+        let ch = substring(text, index, index + 1)
+        if mongo_is_digit(ch):
+            seen_digit = true
+        elif ch != "-" and ch != "+" and ch != "." and ch != "e" and ch != "E":
+            raise "mongodb: $numberDecimal has a bad character: " + text
+        index = index + 1
+    if not seen_digit:
+        raise "mongodb: $numberDecimal needs at least one digit: " + text
+    return {"$numberDecimal": text}
+
+# {"$binary": {"base64": "...", "subType": "00"}}
+export fn mongo_binary(base64_text, subtype):
+    if type(base64_text) != "text" or base64_text == "":
+        raise "mongodb: $binary needs non-empty base64 text"
+    if type(subtype) != "text" or len(subtype) != 2 or mongo_hex_value(substring(subtype, 0, 1)) < 0 or mongo_hex_value(substring(subtype, 1, 2)) < 0:
+        raise "mongodb: $binary subType must be two hex characters"
+    return {"$binary": {"base64": base64_text, "subType": lower(subtype)}}
+
+# Check a document before insert: top-level keys must be non-empty,
+# must not contain a dot, and must not start with $. Returns a
+# shallow copy; nested documents are left as given.
+export fn mongo_document(fields):
+    if type(fields) != "map" or len(keys(fields)) == 0:
+        raise "mongodb: document must be a non-empty map"
+    let doc = {}
+    for key in keys(fields):
+        if key == "" or contains(key, ".") or starts_with(key, "$"):
+            raise "mongodb: bad document key: " + key
+        doc[key] = fields[key]
+    return doc
+
+# Extended JSON text for any built document.
+export fn mongo_encode(document):
+    return json(document)
+
+# Parse extended JSON text back into a document map.
+export fn mongo_decode(text):
+    if type(text) != "text" or trim(text) == "":
+        raise "mongodb: decode needs non-empty JSON text"
+    let decoded = from_json(text)
+    if type(decoded) != "map":
+        raise "mongodb: decoded document must be a JSON object"
+    return decoded
+
+# ------------------------------------------------------------------
+# Command documents (what a future driver would send as-is)
+# ------------------------------------------------------------------
+
+# {"find": collection, "filter": {...}} plus limit when positive.
+export fn mongo_find_command(collection, filter, limit):
+    mongo_check_name(collection, "collection")
+    if type(filter) != "map":
+        raise "mongodb: find filter must be a map, use {} for all"
+    let command = {"find": collection, "filter": filter}
+    if type(limit) == "number" and limit > 0:
+        command["limit"] = limit
+    return command
+
+# {"insert": collection, "documents": [doc, ...]}
+export fn mongo_insert_command(collection, documents):
+    mongo_check_name(collection, "collection")
+    if type(documents) != "list" or len(documents) == 0:
+        raise "mongodb: insert needs a non-empty list of documents"
+    let checked = []
+    for document in documents:
+        checked = append(checked, mongo_document(document))
+    return {"insert": collection, "documents": checked}
+
+# {"update": collection, "updates": [{"q": filter, "u": update, "upsert": bool}]}
+export fn mongo_update_command(collection, filter, update, upsert):
+    mongo_check_name(collection, "collection")
+    if type(filter) != "map" or type(update) != "map" or len(keys(update)) == 0:
+        raise "mongodb: update needs a filter map and a non-empty update map"
+    if type(upsert) != "bool":
+        raise "mongodb: upsert must be true or false"
+    return {"update": collection, "updates": [{"q": filter, "u": update, "upsert": upsert}]}
+
+# {"delete": collection, "deletes": [{"q": filter, "limit": 0}]}
+# limit 0 deletes every match, 1 deletes a single document.
+export fn mongo_delete_command(collection, filter, limit):
+    mongo_check_name(collection, "collection")
+    if type(filter) != "map":
+        raise "mongodb: delete filter must be a map"
+    if limit != 0 and limit != 1:
+        raise "mongodb: delete limit must be 0 (all) or 1 (one)"
+    return {"delete": collection, "deletes": [{"q": filter, "limit": limit}]}
+
+# {"aggregate": collection, "pipeline": [...], "cursor": {}}
+export fn mongo_aggregate_command(collection, pipeline):
+    mongo_check_name(collection, "collection")
+    return {"aggregate": collection, "pipeline": mongo_pipeline(pipeline), "cursor": {}}

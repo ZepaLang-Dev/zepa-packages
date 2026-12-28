@@ -1,0 +1,8 @@
+import "src/main"
+assert(push_fcm("token12345678901234567890", "Hi", "Body", {"id": "1"})["message"]["notification"]["title"] == "Hi", "fcm")
+assert(push_apns("Hi", "Body", 1, {"id": "2"})["id"] == "2", "apns data")
+assert(push_webpush("Hi", "Body", "/inbox")["data"]["url"] == "/inbox", "webpush")
+assert(push_token_valid("apns", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"), "apns token")
+assert(not push_token_valid("apns", "short"), "bad token")
+assert(push_priority("high")["apns"] == 10, "priority")
+say "push package: all tests passed"

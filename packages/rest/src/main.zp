@@ -1,0 +1,44 @@
+# rest 0.1.0 - pure REST conventions. No server, no permissions.
+export fn rest_resource(name):
+    let base = "/" + name
+    return [
+        {"method": "GET", "path": base, "action": "list"},
+        {"method": "POST", "path": base, "action": "create"},
+        {"method": "GET", "path": base + "/:id:int", "action": "show"},
+        {"method": "PUT", "path": base + "/:id:int", "action": "replace"},
+        {"method": "PATCH", "path": base + "/:id:int", "action": "update"},
+        {"method": "DELETE", "path": base + "/:id:int", "action": "delete"}
+    ]
+export fn rest_status_text(code):
+    let table = {"200": "OK", "201": "Created", "204": "No Content", "400": "Bad Request", "401": "Unauthorized", "403": "Forbidden", "404": "Not Found", "405": "Method Not Allowed", "409": "Conflict", "422": "Unprocessable Entity", "429": "Too Many Requests", "500": "Internal Server Error"}
+    if contains(table, str(code)):
+        return table[str(code)]
+    return "Unknown"
+export fn rest_error(code, message):
+    return {"error": {"code": code, "message": message}}
+export fn rest_error_json(code, message):
+    return json(rest_error(code, message))
+export fn rest_wants_json(accept):
+    return contains(lower(accept), "application/json") or contains(accept, "*/*")
+export fn rest_page(items, page, per_page):
+    if page < 1 or per_page < 1:
+        raise "rest: page and per_page must be >= 1"
+    let start = (page - 1) * per_page
+    let slice = []
+    let i = start
+    while i < len(items) and i < start + per_page:
+        slice = append(slice, items[i])
+        i = i + 1
+    let pages = (len(items) + per_page - 1) / per_page
+    return {"data": slice, "page": page, "per_page": per_page, "total": len(items), "pages": pages, "has_next": page < pages, "has_prev": page > 1}
+export fn rest_id_from_path(path):
+    let parts = split(path, "/")
+    let last = parts[len(parts) - 1]
+    let v = 0
+    if last == "":
+        raise "rest: no id in path"
+    for c in codepoints(last):
+        if c < 48 or c > 57:
+            raise "rest: id must be an integer"
+        v = v * 10 + c - 48
+    return v

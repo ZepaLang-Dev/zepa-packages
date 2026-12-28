@@ -1,0 +1,53 @@
+{
+  "artifact": "mysql-0.1.0.pkg",
+  "checksum": "4b268901201314dfdf82411270e60c7e610bc04e22cb2e4f289bd6cf3bb5679e",
+  "dependencies": {},
+  "description": "MySQL dialect SQL builder: DSN, placeholders, quoting, DDL, upsert. No driver yet.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "a2f433c1db7fcfb2faf99e9aef9f1d9e6ad2729c20dd707f895cb2db5c5421d4",
+      "size": 3173
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "80893bc8894bea26b505fb6f3c1da9766b0f19f1f801023361899dfb8252f1bc",
+      "size": 4848
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "5b9fc9e20986c1eeb8d41657d1d0cab7316a92c03d2b3c600891fba22e1a6db5",
+      "size": 26024
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "2f7abc37d8e25eedbf6886e4fe090b09f842d492fe08bb64354a83f8a80ab04f",
+      "size": 8207
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "01fee1d85b0c09051677ad47ca306d13ad0910822284e9149b607fc68823de1c",
+      "size": 298
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "mysql",
+    "database"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "mysql",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/mysql/0.1.0/mysql-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

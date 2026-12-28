@@ -1,0 +1,48 @@
+# cors 0.1.0 - pure CORS policy. No permissions.
+# Fail-closed: an origin is allowed only if listed (or "*" without credentials).
+export fn cors_policy(origins, methods, headers, credentials, max_age):
+    if credentials:
+        for o in origins:
+            if o == "*":
+                raise "cors: wildcard origin cannot be used with credentials"
+    return {"origins": origins, "methods": methods, "headers": headers, "credentials": credentials, "max_age": max_age}
+export fn cors_origin_allowed(policy, origin):
+    if origin == "":
+        return false
+    for o in policy["origins"]:
+        if o == "*" or o == origin:
+            return true
+    return false
+export fn cors_headers(policy, origin):
+    if not cors_origin_allowed(policy, origin):
+        return {}
+    let allow = origin
+    if not policy["credentials"]:
+        for o in policy["origins"]:
+            if o == "*":
+                allow = "*"
+    let out = {"Access-Control-Allow-Origin": allow, "Vary": "Origin"}
+    if policy["credentials"]:
+        out["Access-Control-Allow-Credentials"] = "true"
+    return out
+export fn cors_preflight(policy, origin, method, request_headers):
+    if not cors_origin_allowed(policy, origin):
+        return {"ok": false, "reason": "origin not allowed", "headers": {}}
+    let method_ok = false
+    for m in policy["methods"]:
+        if upper(m) == upper(method):
+            method_ok = true
+    if not method_ok:
+        return {"ok": false, "reason": "method not allowed", "headers": {}}
+    for h in request_headers:
+        let ok = false
+        for allowed in policy["headers"]:
+            if lower(allowed) == lower(h):
+                ok = true
+        if not ok:
+            return {"ok": false, "reason": "header not allowed: " + h, "headers": {}}
+    let headers = cors_headers(policy, origin)
+    headers["Access-Control-Allow-Methods"] = join(policy["methods"], ", ")
+    headers["Access-Control-Allow-Headers"] = join(policy["headers"], ", ")
+    headers["Access-Control-Max-Age"] = str(policy["max_age"])
+    return {"ok": true, "reason": "", "headers": headers}

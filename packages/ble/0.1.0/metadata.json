@@ -1,0 +1,55 @@
+{
+  "artifact": "ble-0.1.0.pkg",
+  "checksum": "cdafb6a5608d9be6606520d99a818de7fd0d24ab3ae678081ff625b8de28a32b",
+  "dependencies": {},
+  "description": "BLE helpers: advertising AD structure encode/parse as hex, UUID validation, service data.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "2c0ed3207533e5739447579905f58f103c0775dad8c1fbaad708397d5d8653a5",
+      "size": 198
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "478be22af5dc9accbd401876bd049d904c9eda25d7bad4f6afc2bb9ba66ac6d8",
+      "size": 190
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "f135d5e1231794b0749b06ece1c9e7680ef44101208e2959c9b4d508fac485ec",
+      "size": 2081
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "e8e8b3d2c1e910ccd8e6ec36e8dd838844cb719c4bce99792b4a68f0ab6a36cb",
+      "size": 467
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "00ea2f18d25f94e6e97440245840db8f7b3a73b3b351fe936a8611bbd0cf0dd9",
+      "size": 303
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "ble",
+    "bluetooth",
+    "iot",
+    "embedded"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "ble",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/ble/0.1.0/ble-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

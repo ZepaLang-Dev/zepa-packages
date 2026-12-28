@@ -1,0 +1,10 @@
+import "src/main"
+assert(ble_flags(6) == "020106", "flags")
+let adv = ble_flags(6) + ble_name("Zepa")
+let parsed = ble_parse(adv)
+assert(len(parsed) == 2 and parsed[0]["type"] == 1, "parse")
+assert(parsed[1]["type"] == 9, "name type")
+assert(ble_uuid_valid("0000180f-0000-1000-8000-00805f9b34fb"), "uuid")
+assert(not ble_uuid_valid("not-a-uuid"), "bad uuid")
+assert(starts_with(ble_service_data(6159, "64"), "04"), "service data")
+say "ble package: all tests passed"

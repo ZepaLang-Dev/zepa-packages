@@ -1,0 +1,52 @@
+# s3 0.1.0 - pure S3 naming/URL/planning helpers.
+# No SigV4 signing and no network; signing needs a driver/builtin.
+export fn s3_bucket_valid(bucket):
+    if len(bucket) < 3 or len(bucket) > 63:
+        return false
+    for c in codepoints(bucket):
+        let ok = (c >= 97 and c <= 122) or (c >= 48 and c <= 57) or c == 45 or c == 46
+        if not ok:
+            return false
+    let first = codepoints(bucket)[0]
+    return (first >= 97 and first <= 122) or (first >= 48 and first <= 57)
+export fn s3_key_encode(key):
+    let out = ""
+    let hex = "0123456789ABCDEF"
+    for part in split(key, "/"):
+        if out != "":
+            out = out + "/"
+        for c in codepoints(part):
+            let safe = (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or (c >= 48 and c <= 57) or c == 45 or c == 95 or c == 46 or c == 126
+            if safe:
+                out = out + s3_chr(c)
+            else:
+                out = out + "%" + substring(hex, c / 16, c / 16 + 1) + substring(hex, c % 16, c % 16 + 1)
+    return out
+fn s3_chr(c):
+    let table = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+    return substring(table, c - 32, c - 31)
+export fn s3_url(bucket, region, key):
+    if not s3_bucket_valid(bucket):
+        raise "s3: invalid bucket"
+    return "https://" + bucket + ".s3." + region + ".amazonaws.com/" + s3_key_encode(key)
+export fn s3_path_url(endpoint, bucket, key):
+    return endpoint + "/" + bucket + "/" + s3_key_encode(key)
+export fn s3_multipart_plan(size, part_size):
+    if size <= 0 or part_size < 5242880:
+        raise "s3: part_size must be at least 5MiB"
+    let out = []
+    let offset = 0
+    let number = 1
+    while offset < size:
+        let n = part_size
+        if offset + n > size:
+            n = size - offset
+        out = append(out, {"part": number, "offset": offset, "size": n})
+        offset = offset + n
+        number = number + 1
+    if len(out) > 10000:
+        raise "s3: too many parts, increase part_size"
+    return out
+export fn s3_etag_matches(content, etag):
+    let clean = replace(etag, "\"", "")
+    return constant_time_equals(sha256(content), lower(clean))

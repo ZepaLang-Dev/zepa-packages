@@ -1,0 +1,55 @@
+{
+  "artifact": "push-0.1.0.pkg",
+  "checksum": "ec2c6b2a3a4ddd7c792d0a04cd9fb5c57d93ac9504c38ad138a6464324174a16",
+  "dependencies": {},
+  "description": "Push helpers: FCM/APNs/WebPush payload builders and token validation. Sending needs a network driver.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "9ad4e0318d27a745e4003c5d2903937bcffc80e7b4664a2d773ffaf9c2d34008",
+      "size": 212
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "0ef74877da90be65e9068d5400a6dcc616b11af81b914d19cb89aa7f080b1e13",
+      "size": 247
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "a9b55a5e4f4c2f01dc717997dd78b573ab1afd46d3449a62918062eb38336ffe",
+      "size": 1316
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "e07ddd1aa902284d0fe17735c6a9ec3ac2b0871ad2ef6ff9b8d3cb8301d815de",
+      "size": 566
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "e4f04cc45af68eb65ef602b167021d4e403cf8f9702ac29b5710c950892ef1d2",
+      "size": 316
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "push",
+    "fcm",
+    "apns",
+    "notifications"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "push",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/push/0.1.0/push-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

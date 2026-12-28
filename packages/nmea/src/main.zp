@@ -1,0 +1,70 @@
+# nmea 0.1.0 - pure NMEA 0183 sentence helpers. No permissions.
+fn nmea_hex2(v):
+    let digits = "0123456789ABCDEF"
+    return substring(digits, v / 16, v / 16 + 1) + substring(digits, v % 16, v % 16 + 1)
+export fn nmea_checksum(body):
+    let x = 0
+    for c in codepoints(body):
+        let out = 0
+        let bit = 1
+        let i = 0
+        while i < 8:
+            if (x / bit) % 2 != (c / bit) % 2:
+                out = out + bit
+            bit = bit * 2
+            i = i + 1
+        x = out
+    return nmea_hex2(x)
+export fn nmea_sentence(body):
+    return "$" + body + "*" + nmea_checksum(body)
+export fn nmea_valid(sentence):
+    let s = trim(sentence)
+    if not starts_with(s, "$") or not contains(s, "*"):
+        return false
+    let parts = split(s, "*")
+    if len(parts) != 2:
+        return false
+    let body = substring(parts[0], 1, len(parts[0]))
+    return upper(parts[1]) == nmea_checksum(body)
+export fn nmea_fields(sentence):
+    if not nmea_valid(sentence):
+        raise "nmea: invalid sentence or checksum"
+    let body = split(substring(trim(sentence), 1, len(trim(sentence))), "*")[0]
+    return split(body, ",")
+fn nmea_decimal_micro(text):
+    # "ddmm.mmmm" -> microdegrees of decimal degrees (unsigned).
+    let parts = split(text, ".")
+    let whole = 0
+    for c in codepoints(parts[0]):
+        whole = whole * 10 + c - 48
+    let degrees = whole / 100
+    let minutes = whole % 100
+    let frac = 0
+    let scale = 1
+    if len(parts) > 1:
+        for c in codepoints(parts[1]):
+            if scale < 10000:
+                frac = frac * 10 + c - 48
+                scale = scale * 10
+    while scale < 10000:
+        frac = frac * 10
+        scale = scale * 10
+    # minutes*10000/60 -> microdegree fraction
+    return degrees * 1000000 + (minutes * 10000 + frac) * 100 / 60
+export fn nmea_position(sentence):
+    let f = nmea_fields(sentence)
+    let kind = f[0]
+    let lat_i = 2
+    let lon_i = 4
+    if ends_with(kind, "RMC"):
+        lat_i = 3
+        lon_i = 5
+    elif not ends_with(kind, "GGA"):
+        raise "nmea: only GGA/RMC position supported"
+    let lat = nmea_decimal_micro(f[lat_i])
+    if f[lat_i + 1] == "S":
+        lat = 0 - lat
+    let lon = nmea_decimal_micro(f[lon_i])
+    if f[lon_i + 1] == "W":
+        lon = 0 - lon
+    return {"lat_micro": lat, "lon_micro": lon}

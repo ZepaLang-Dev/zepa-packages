@@ -1,0 +1,10 @@
+import "src/main"
+let m = ota_manifest("1.2.0", "https://example.com/fw.bin", 1000, sha256("firmware"))
+assert(ota_update_available("1.1.9", m), "update")
+assert(not ota_update_available("1.2.0", m), "same")
+assert(len(ota_chunks(1000, 256)) == 4, "chunks")
+assert(ota_chunks(1000, 256)[3]["size"] == 232, "last chunk")
+assert(ota_verify("firmware", sha256("firmware")), "verify")
+assert(not ota_verify("tampered", sha256("firmware")), "tamper")
+assert(ota_should_rollback(3, 3), "rollback")
+say "ota package: all tests passed"

@@ -1,0 +1,9 @@
+import "src/main"
+let s = nmea_sentence("GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,")
+assert(nmea_valid(s), "valid")
+assert(not nmea_valid("$GPGGA,1*00"), "bad checksum")
+assert(nmea_fields(s)[0] == "GPGGA", "fields")
+let pos = nmea_position(s)
+assert(pos["lat_micro"] > 48117000 and pos["lat_micro"] < 48118000, "lat")
+assert(pos["lon_micro"] > 11516000 and pos["lon_micro"] < 11517000, "lon")
+say "nmea package: all tests passed"

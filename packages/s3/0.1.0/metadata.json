@@ -1,0 +1,55 @@
+{
+  "artifact": "s3-0.1.0.pkg",
+  "checksum": "3f5c0842b6a9fea1c9ee1f2e8c4a2edf3fe825c3ce4b70876e078ca3d36928c7",
+  "dependencies": {},
+  "description": "S3 helpers: bucket/key validation, URL building, key encoding, multipart part plan, ETag compare.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "8ede089d23b275962a26d032c7e47d3eef389714f18bd2997ee974404f7de1d5",
+      "size": 204
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "82520e5839d18609d5a83b77e569d69a38f6ff65f5ae10022b80618bef51a256",
+      "size": 211
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "da098d60a97675f6b0554f3ff946dc1f8c45776e7a71fc75c3d981791a89b0ae",
+      "size": 2187
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "51e3e4453ce29e3d4da897662edb227df3c191a314f73d6ba50dba3573562c5a",
+      "size": 476
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "0f754742ca773e317ed3033839aee1ebb8d4af178c015d9e42d70c48fddcf117",
+      "size": 310
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "s3",
+    "storage",
+    "aws",
+    "cloud"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "s3",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/s3/0.1.0/s3-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

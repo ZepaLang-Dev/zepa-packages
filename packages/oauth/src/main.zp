@@ -1,0 +1,77 @@
+# oauth 0.1.0 - pure OAuth2/PKCE helpers. No network, no permissions.
+fn oauth_encode(text):
+    let out = ""
+    let hex = "0123456789ABCDEF"
+    for c in codepoints(text):
+        let safe = (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or (c >= 48 and c <= 57) or c == 45 or c == 95 or c == 46 or c == 126
+        if safe:
+            out = out + substring(text, 0, 0) + oauth_chr(c)
+        else:
+            out = out + "%" + substring(hex, c / 16, c / 16 + 1) + substring(hex, c % 16, c % 16 + 1)
+    return out
+fn oauth_chr(c):
+    let table = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+    if c < 32 or c > 126:
+        raise "oauth: non-ASCII must be percent-encoded by caller"
+    return substring(table, c - 32, c - 31)
+export fn oauth_authorize_url(base, client_id, redirect_uri, scope, state, challenge):
+    return base + "?response_type=code&client_id=" + oauth_encode(client_id) + "&redirect_uri=" + oauth_encode(redirect_uri) + "&scope=" + oauth_encode(scope) + "&state=" + oauth_encode(state) + "&code_challenge=" + oauth_encode(challenge) + "&code_challenge_method=S256"
+export fn oauth_verifier_valid(verifier):
+    if len(verifier) < 43 or len(verifier) > 128:
+        return false
+    for c in codepoints(verifier):
+        let ok = (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or (c >= 48 and c <= 57) or c == 45 or c == 46 or c == 95 or c == 126
+        if not ok:
+            return false
+    return true
+fn oauth_hex_bytes(hex_text):
+    let out = []
+    let i = 0
+    while i < len(hex_text):
+        let hi = codepoints(lower(substring(hex_text, i, i + 1)))[0]
+        let lo = codepoints(lower(substring(hex_text, i + 1, i + 2)))[0]
+        let hv = hi - 48
+        if hi >= 97:
+            hv = hi - 87
+        let lv = lo - 48
+        if lo >= 97:
+            lv = lo - 87
+        out = append(out, hv * 16 + lv)
+        i = i + 2
+    return out
+export fn oauth_pkce_challenge(verifier):
+    if not oauth_verifier_valid(verifier):
+        raise "oauth: invalid code verifier"
+    let bytes = oauth_hex_bytes(sha256(verifier))
+    let alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+    let out = ""
+    let i = 0
+    while i + 3 <= len(bytes):
+        let n = bytes[i] * 65536 + bytes[i + 1] * 256 + bytes[i + 2]
+        out = out + substring(alphabet, n / 262144, n / 262144 + 1)
+        out = out + substring(alphabet, (n / 4096) % 64, (n / 4096) % 64 + 1)
+        out = out + substring(alphabet, (n / 64) % 64, (n / 64) % 64 + 1)
+        out = out + substring(alphabet, n % 64, n % 64 + 1)
+        i = i + 3
+    let rest = len(bytes) - i
+    if rest == 1:
+        let n = bytes[i] * 65536
+        out = out + substring(alphabet, n / 262144, n / 262144 + 1)
+        out = out + substring(alphabet, (n / 4096) % 64, (n / 4096) % 64 + 1)
+    if rest == 2:
+        let n = bytes[i] * 65536 + bytes[i + 1] * 256
+        out = out + substring(alphabet, n / 262144, n / 262144 + 1)
+        out = out + substring(alphabet, (n / 4096) % 64, (n / 4096) % 64 + 1)
+        out = out + substring(alphabet, (n / 64) % 64, (n / 64) % 64 + 1)
+    return out
+export fn oauth_state_ok(expected, actual):
+    if expected == "" or actual == "":
+        return false
+    return constant_time_equals(expected, actual)
+export fn oauth_token_parse(json_text):
+    let data = from_json(json_text)
+    if contains(data, "error"):
+        raise "oauth: token error " + str(data["error"])
+    if not contains(data, "access_token"):
+        raise "oauth: missing access_token"
+    return data

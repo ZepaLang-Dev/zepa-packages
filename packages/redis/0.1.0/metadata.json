@@ -1,0 +1,53 @@
+{
+  "artifact": "redis-0.1.0.pkg",
+  "checksum": "401ec45104b34ebc782dd5e6158590abd0f188d889bf0417aacafeedbf42a726",
+  "dependencies": {},
+  "description": "Redis RESP2 protocol encode/decode and command builders. No TCP builtin yet: pure text, no socket.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "8b49788a75c94e09a86d16ea2ab5c28103df1ac512c1dfc7f337a58664c0a9fa",
+      "size": 4516
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "91023a24eab25f4f3dd1f20dfad14f090cdbc64d56e5bf35d62dfd58d45369ec",
+      "size": 7414
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "665bb91d2052e8796c563454a712bc7871525c50f22249af22d75bc66a252a55",
+      "size": 26198
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "e8680fa2f2873fccac6c2546241fdaf3881768293ef23a8aac3fbd528eb4788a",
+      "size": 7660
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "f92d36384be69796a9f0e559cc0748a644d72a7a47952d7bfb6d87a8602378e5",
+      "size": 314
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "redis",
+    "database"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "redis",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/redis/0.1.0/redis-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

@@ -1,0 +1,62 @@
+# auth 0.1.0 - pure auth helpers. No permissions.
+# WARNING: iterated SHA-256 is NOT bcrypt/argon2. Use only until a
+# password-hash builtin exists; do not ship real passwords on this alone.
+export fn auth_password_policy(password, min_len):
+    let errors = []
+    if len(password) < min_len:
+        errors = append(errors, "too short")
+    let has_lower = false
+    let has_upper = false
+    let has_digit = false
+    for c in codepoints(password):
+        if c >= 97 and c <= 122:
+            has_lower = true
+        if c >= 65 and c <= 90:
+            has_upper = true
+        if c >= 48 and c <= 57:
+            has_digit = true
+    if not has_lower:
+        errors = append(errors, "needs lowercase")
+    if not has_upper:
+        errors = append(errors, "needs uppercase")
+    if not has_digit:
+        errors = append(errors, "needs digit")
+    return errors
+export fn auth_hash(password, salt, rounds):
+    if rounds < 1:
+        raise "auth: rounds must be >= 1"
+    let h = sha256(salt + ":" + password)
+    let i = 1
+    while i < rounds:
+        h = sha256(h + ":" + salt)
+        i = i + 1
+    return h
+export fn auth_verify(password, salt, rounds, expected):
+    return constant_time_equals(auth_hash(password, salt, rounds), expected)
+export fn auth_session_token(user_id, expires, secret):
+    let body = user_id + "." + str(expires)
+    return base64url_encode(body) + "." + hmac_sha256_base64url(secret, body)
+export fn auth_session_verify(token, secret, now):
+    let parts = split(token, ".")
+    if len(parts) != 2:
+        return {"ok": false, "user": ""}
+    let body = base64url_decode(parts[0])
+    let expected = hmac_sha256_base64url(secret, body)
+    if not constant_time_equals(expected, parts[1]):
+        return {"ok": false, "user": ""}
+    let fields = split(body, ".")
+    let expires = 0
+    for c in codepoints(fields[1]):
+        expires = expires * 10 + c - 48
+    if now >= expires:
+        return {"ok": false, "user": ""}
+    return {"ok": true, "user": fields[0]}
+export fn auth_can(roles, role_permissions, permission):
+    for role in roles:
+        if contains(role_permissions, role):
+            for p in role_permissions[role]:
+                if p == permission or p == "*":
+                    return true
+    return false
+export fn auth_locked(failed_attempts, max_attempts):
+    return failed_attempts >= max_attempts

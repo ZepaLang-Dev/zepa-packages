@@ -1,0 +1,55 @@
+{
+  "artifact": "rss-0.1.0.pkg",
+  "checksum": "a345249efac2d01b517ef03b3ff7bb51c642b6b1074956db15d7d88df9daf6ca",
+  "dependencies": {},
+  "description": "RSS/Atom helpers: feed and item XML building with escaping, item counting and title extraction.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "5e952473a8178a1495d6939d888b15569a855b51c62fa95f4e3d131203dd0027",
+      "size": 204
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "c73717f5291373a0d0c8142636628cc3dc88b5ec7f5aabeed8cbe0e97817adba",
+      "size": 211
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "7d4a1d91a661453736efe043187046374170a16b753e9b5de029a46ee6b43c53",
+      "size": 1500
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "2ff02538973c2e7c7fb1675e48106906d3b8e31db9b13241f85a7665f8b097dc",
+      "size": 532
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "910cee53b02fae3714d3fb435c65093b51835e3c1e6f46f2426ba95d852ef20e",
+      "size": 309
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "rss",
+    "atom",
+    "feed",
+    "xml"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "rss",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/rss/0.1.0/rss-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

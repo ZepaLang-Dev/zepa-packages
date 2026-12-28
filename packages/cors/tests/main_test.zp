@@ -1,0 +1,9 @@
+import "src/main"
+let policy = cors_policy(["https://app.example.com"], ["GET", "POST"], ["Content-Type"], true, 600)
+assert(cors_origin_allowed(policy, "https://app.example.com"), "allowed")
+assert(not cors_origin_allowed(policy, "https://evil.example.com"), "denied")
+assert(cors_headers(policy, "https://app.example.com")["Access-Control-Allow-Credentials"] == "true", "cred")
+assert(len(keys(cors_headers(policy, "https://evil.example.com"))) == 0, "no headers")
+assert(cors_preflight(policy, "https://app.example.com", "POST", ["content-type"])["ok"], "preflight")
+assert(not cors_preflight(policy, "https://app.example.com", "DELETE", [])["ok"], "method")
+say "cors package: all tests passed"

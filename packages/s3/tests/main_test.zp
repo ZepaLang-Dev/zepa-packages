@@ -1,0 +1,8 @@
+import "src/main"
+assert(s3_bucket_valid("my-bucket-1"), "bucket")
+assert(not s3_bucket_valid("My Bucket"), "bad bucket")
+assert(s3_key_encode("a b/c+d.txt") == "a%20b/c%2Bd.txt", "encode")
+assert(s3_url("my-bucket", "ap-southeast-1", "a b.txt") == "https://my-bucket.s3.ap-southeast-1.amazonaws.com/a%20b.txt", "url")
+assert(len(s3_multipart_plan(12000000, 5242880)) == 3, "parts")
+assert(s3_etag_matches("hello", sha256("hello")), "etag")
+say "s3 package: all tests passed"

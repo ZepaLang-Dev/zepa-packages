@@ -1,0 +1,55 @@
+{
+  "artifact": "modbus-0.1.0.pkg",
+  "checksum": "90eed55975d4bfeed1f3627a065d55d93634340b9a60e86d0f2081d70e68f529",
+  "dependencies": {},
+  "description": "Modbus helpers: CRC16, RTU read-frame building/parsing over byte lists, register decoding.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "32dfeb751bd11737d7bfff64ff070fd23015ddcdb12c1afcec4be53ec34fe704",
+      "size": 205
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "40d99e6e912ba759d51decf3474da67740d9d0716dde5bbe9526f8e71b776dec",
+      "size": 211
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "c26ca94e8f2c77ecea1cb8d608ed1b495f3d745ca149dcfee5a6ba1cfd2d98c4",
+      "size": 2249
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "03298e9e4fd5466db4e2b9814e830eae64ed3946e21a4c83d9c81535f9cf51f1",
+      "size": 496
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "6ed73b86e77e67f9e8799021e482208192c8cb875b8bbca2640739b279bc9bce",
+      "size": 307
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "modbus",
+    "iot",
+    "industrial",
+    "crc"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "modbus",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/modbus/0.1.0/modbus-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

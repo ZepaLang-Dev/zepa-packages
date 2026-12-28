@@ -1,0 +1,12 @@
+[package]
+name = "modbus"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Modbus helpers: CRC16, RTU read-frame building/parsing over byte lists, register decoding."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

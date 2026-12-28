@@ -1,0 +1,10 @@
+import "src/main"
+assert(len(rest_resource("posts")) == 6, "routes")
+assert(rest_resource("posts")[2]["path"] == "/posts/:id:int", "show")
+assert(rest_status_text(404) == "Not Found", "status")
+assert(contains(rest_error_json("not_found", "no"), "not_found"), "error")
+assert(rest_wants_json("application/json"), "accept")
+let page = rest_page([1, 2, 3, 4, 5], 2, 2)
+assert(page["data"] == [3, 4] and page["has_next"], "page")
+assert(rest_id_from_path("/posts/42") == 42, "id")
+say "rest package: all tests passed"

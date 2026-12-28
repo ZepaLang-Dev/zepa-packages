@@ -1,0 +1,56 @@
+# ble 0.1.0 - pure BLE advertising data helpers over hex text.
+# No radio access; bytes are hex text. No permissions.
+fn ble_hex2(v):
+    let digits = "0123456789abcdef"
+    return substring(digits, v / 16, v / 16 + 1) + substring(digits, v % 16, v % 16 + 1)
+fn ble_hexval(ch):
+    let c = codepoints(lower(ch))[0]
+    if c >= 48 and c <= 57:
+        return c - 48
+    if c >= 97 and c <= 102:
+        return c - 87
+    raise "ble: invalid hex digit"
+export fn ble_ad(ad_type, data_hex):
+    if len(data_hex) % 2 != 0:
+        raise "ble: data_hex must be even length"
+    return ble_hex2(len(data_hex) / 2 + 1) + ble_hex2(ad_type) + lower(data_hex)
+export fn ble_flags(flags):
+    return ble_ad(1, ble_hex2(flags))
+export fn ble_name(name):
+    let hex = ""
+    for c in codepoints(name):
+        if c > 255:
+            raise "ble: name must be byte text"
+        hex = hex + ble_hex2(c)
+    return ble_ad(9, hex)
+export fn ble_parse(hex):
+    let s = lower(replace(hex, " ", ""))
+    let out = []
+    let i = 0
+    while i < len(s):
+        let length = ble_hexval(substring(s, i, i + 1)) * 16 + ble_hexval(substring(s, i + 1, i + 2))
+        if length == 0:
+            i = len(s)
+        else:
+            let ad_type = ble_hexval(substring(s, i + 2, i + 3)) * 16 + ble_hexval(substring(s, i + 3, i + 4))
+            let data = substring(s, i + 4, i + 2 + length * 2)
+            out = append(out, {"type": ad_type, "data": data})
+            i = i + 2 + length * 2
+    return out
+export fn ble_uuid_valid(uuid):
+    let parts = split(lower(uuid), "-")
+    let lens = [8, 4, 4, 4, 12]
+    if len(parts) != 5:
+        return false
+    let i = 0
+    while i < 5:
+        if len(parts[i]) != lens[i]:
+            return false
+        for c in codepoints(parts[i]):
+            if not ((c >= 48 and c <= 57) or (c >= 97 and c <= 102)):
+                return false
+        i = i + 1
+    return true
+export fn ble_service_data(uuid16, data_hex):
+    # AD type 0x16, UUID little-endian first.
+    return ble_ad(22, ble_hex2(uuid16 % 256) + ble_hex2(uuid16 / 256) + lower(data_hex))

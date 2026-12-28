@@ -1,0 +1,53 @@
+{
+  "artifact": "orm-0.1.0.pkg",
+  "checksum": "273ff259754fc85ad4c75337b49a9e4d50bab26dac8cd87d3a9df41704039a4f",
+  "dependencies": {},
+  "description": "Pure SQL builder: models, relations, querysets, additive migrations; ? binds only.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "124087c64a978b0cca0e2bf66bf646f676c3291d87734f5fa9b8a6b679d9b66a",
+      "size": 2965
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "e74a6d8dbb28080a6e1e6fc5eb30d6201a914c1dbaf832a009dbc6a6b23e99af",
+      "size": 1912
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "5f526ac8702d3fad25e3cd76bf2e0b01cecdcd4cdb2577b67c41cf55fb5c8b8d",
+      "size": 28917
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "3940025b834f571e239c762fcc9f5ff1817a8e8b55ed7f7f3ea2430f2f2962f7",
+      "size": 11059
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "4ddad59bbbca65b1551ec7ffba94df465a89f46e31eb452b625abd5ae8f0ec97",
+      "size": 296
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "orm",
+    "database"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "orm",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/orm/0.1.0/orm-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

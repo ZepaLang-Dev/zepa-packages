@@ -1,0 +1,697 @@
+# redis 0.1.0 - pure RESP2 protocol encode/decode + command builders.
+# Honest status: Zepa has no TCP builtin yet, so this package cannot
+# open a socket or talk to a server. It builds the exact bytes (as
+# text) a future driver will send, and parses reply text a driver
+# will receive. No permissions. Flat namespace: redis_ prefix.
+# Text only: bulk payloads are Zepa text; arbitrary binary data is
+# not representable yet. Bulk lengths are UTF-8 byte counts, which
+# differ from Zepa len() (codepoints) for non-ASCII text.
+
+fn redis_crlf():
+    return "\r\n"
+
+# UTF-8 byte length of text (RESP bulk lengths count bytes).
+export fn redis_byte_len(text):
+    if type(text) != "text":
+        raise "redis: byte_len expects text"
+    let total = 0
+    for c in codepoints(text):
+        if c < 128:
+            total = total + 1
+        elif c < 2048:
+            total = total + 2
+        elif c < 65536:
+            total = total + 3
+        else:
+            total = total + 4
+    return total
+
+fn redis_arg(value):
+    if type(value) == "text":
+        return value
+    if type(value) == "number":
+        return str(value)
+    if type(value) == "bool":
+        if value:
+            return "true"
+        return "false"
+    raise "redis: argument must be text, number or bool"
+
+fn redis_need_text(value, what):
+    if type(value) != "text" or value == "":
+        raise "redis: " + what + " must be non-empty text"
+    return value
+
+fn redis_need_positive(value, what):
+    if type(value) != "number" or value <= 0:
+        raise "redis: " + what + " must be a positive number"
+    return value
+
+fn redis_need_list(value, what):
+    if type(value) != "list" or len(value) == 0:
+        raise "redis: " + what + " must be a non-empty list"
+    return value
+
+# --- RESP encoding ---------------------------------------------------
+
+export fn redis_encode_simple(text):
+    redis_need_text(text, "simple string")
+    if contains(text, "\r") or contains(text, "\n"):
+        raise "redis: simple string must not contain CR or LF"
+    return "+" + text + redis_crlf()
+
+export fn redis_encode_error(text):
+    redis_need_text(text, "error")
+    if contains(text, "\r") or contains(text, "\n"):
+        raise "redis: error must not contain CR or LF"
+    return "-" + text + redis_crlf()
+
+export fn redis_encode_integer(value):
+    if type(value) != "number":
+        raise "redis: integer reply must be a number"
+    return ":" + str(value) + redis_crlf()
+
+# Bulk string; none encodes as the null bulk string $-1.
+export fn redis_encode_bulk(value):
+    if type(value) == "none":
+        return "$-1" + redis_crlf()
+    let text = redis_arg(value)
+    return "$" + str(redis_byte_len(text)) + redis_crlf() + text + redis_crlf()
+
+# Any reply value: none -> null bulk, number -> integer,
+# text/bool -> bulk, list -> array (recursive). Maps have no
+# RESP2 form and raise (RESP3 % maps are not supported).
+export fn redis_encode_value(value):
+    if type(value) == "none":
+        return redis_encode_bulk(none)
+    if type(value) == "number":
+        return redis_encode_integer(value)
+    if type(value) == "list":
+        let out = "*" + str(len(value)) + redis_crlf()
+        for item in value:
+            out = out + redis_encode_value(item)
+        return out
+    if type(value) == "map":
+        raise "redis: maps have no RESP2 encoding"
+    return redis_encode_bulk(value)
+
+# A command is an array of bulk strings: redis_encode_command(["GET", "k"]).
+export fn redis_encode_command(parts):
+    redis_need_list(parts, "command parts")
+    let out = "*" + str(len(parts)) + redis_crlf()
+    for part in parts:
+        out = out + redis_encode_bulk(redis_arg(part))
+    return out
+
+# Join already-encoded commands into one pipeline payload.
+export fn redis_pipeline(commands):
+    redis_need_list(commands, "pipeline commands")
+    let out = ""
+    for command in commands:
+        if type(command) != "text" or not starts_with(command, "*"):
+            raise "redis: pipeline entries must be encoded commands"
+        out = out + command
+    return out
+
+# --- RESP decoding ---------------------------------------------------
+# redis_decode(text) returns {"status": "ok", "value": v, "rest": r}
+# or {"status": "incomplete"} when more bytes could complete the
+# reply (streaming reads). Malformed input raises.
+# Values: simple string -> text, error -> {"error": text},
+# integer -> number, bulk -> text or none, array -> list or none.
+
+fn redis_parse_int(text):
+    if text == "":
+        raise "redis: empty integer in reply"
+    let neg = starts_with(text, "-")
+    let digits = text
+    if neg:
+        digits = substring(text, 1, len(text))
+    if digits == "":
+        raise "redis: bad integer in reply: " + text
+    let n = 0
+    let i = 0
+    while i < len(digits):
+        let c = codepoints(substring(digits, i, i + 1))[0]
+        if c < 48 or c > 57:
+            raise "redis: bad integer in reply: " + text
+        n = n * 10 + c - 48
+        i = i + 1
+    if neg:
+        return 0 - n
+    return n
+
+# Index of the CRLF starting at or after start, -1 if not present
+# yet. A lone LF in a header line is malformed, not incomplete.
+fn redis_find_crlf(text, start):
+    let i = start
+    while i < len(text):
+        let ch = substring(text, i, i + 1)
+        if ch == "\r":
+            if i + 1 >= len(text):
+                return -1
+            if substring(text, i + 1, i + 2) == "\n":
+                return i
+            raise "redis: CR not followed by LF in reply"
+        if ch == "\n":
+            raise "redis: lone LF in reply header"
+        i = i + 1
+    return -1
+
+# Returns [status, value, next_pos]; status is "ok" or "incomplete".
+fn redis_decode_at(text, pos, depth):
+    if depth > 128:
+        raise "redis: reply nested too deeply"
+    if pos >= len(text):
+        return ["incomplete", none, pos]
+    let prefix = substring(text, pos, pos + 1)
+    if prefix == "+" or prefix == "-" or prefix == ":":
+        let end = redis_find_crlf(text, pos + 1)
+        if end < 0:
+            return ["incomplete", none, pos]
+        let line = substring(text, pos + 1, end)
+        if prefix == "+":
+            return ["ok", line, end + 2]
+        if prefix == "-":
+            return ["ok", {"error": line}, end + 2]
+        return ["ok", redis_parse_int(line), end + 2]
+    if prefix == "$" or prefix == "*":
+        let end = redis_find_crlf(text, pos + 1)
+        if end < 0:
+            return ["incomplete", none, pos]
+        let count = redis_parse_int(substring(text, pos + 1, end))
+        let body = end + 2
+        if count == -1:
+            return ["ok", none, body]
+        if count < -1:
+            raise "redis: bad length in reply: " + str(count)
+        if prefix == "*":
+            let items = []
+            let at = body
+            let i = 0
+            while i < count:
+                let part = redis_decode_at(text, at, depth + 1)
+                if part[0] == "incomplete":
+                    return ["incomplete", none, pos]
+                items = append(items, part[1])
+                at = part[2]
+                i = i + 1
+            return ["ok", items, at]
+        # Bulk: consume codepoints until the byte count is met.
+        let at = body
+        let bytes = 0
+        while bytes < count:
+            if at >= len(text):
+                return ["incomplete", none, pos]
+            bytes = bytes + redis_byte_len(substring(text, at, at + 1))
+            if bytes > count:
+                raise "redis: bulk length splits a character"
+            at = at + 1
+        if at + 2 > len(text):
+            if at < len(text) and substring(text, at, at + 1) != "\r":
+                raise "redis: bulk string not followed by CRLF"
+            return ["incomplete", none, pos]
+        if substring(text, at, at + 2) != redis_crlf():
+            raise "redis: bulk string not followed by CRLF"
+        return ["ok", substring(text, body, at), at + 2]
+    raise "redis: unknown reply prefix: " + prefix
+
+export fn redis_decode(text):
+    if type(text) != "text":
+        raise "redis: decode expects text"
+    let part = redis_decode_at(text, 0, 0)
+    if part[0] == "incomplete":
+        return {"status": "incomplete"}
+    return {"status": "ok", "value": part[1], "rest": substring(text, part[2], len(text))}
+
+# Decode a whole pipeline of replies; trailing partial data raises.
+export fn redis_decode_all(text):
+    if type(text) != "text":
+        raise "redis: decode_all expects text"
+    let values = []
+    let at = 0
+    while at < len(text):
+        let part = redis_decode_at(text, at, 0)
+        if part[0] == "incomplete":
+            raise "redis: trailing incomplete reply"
+        values = append(values, part[1])
+        at = part[2]
+    return values
+
+export fn redis_is_error(value):
+    return type(value) == "map" and contains(keys(value), "error")
+
+export fn redis_error_message(value):
+    if not redis_is_error(value):
+        raise "redis: not an error reply"
+    return value["error"]
+
+# --- Connection config (plan only; no TCP builtin yet) ---------------
+
+export fn redis_config(host, port, db):
+    redis_need_text(host, "host")
+    if type(port) != "number" or port < 1 or port > 65535:
+        raise "redis: port must be 1-65535"
+    if type(db) != "number" or db < 0:
+        raise "redis: db must be >= 0"
+    return {"host": host, "port": port, "db": db, "username": none, "password": none, "tls": false}
+
+fn redis_hex_val(ch):
+    let c = codepoints(lower(ch))[0]
+    if c >= 48 and c <= 57:
+        return c - 48
+    if c >= 97 and c <= 102:
+        return c - 87
+    raise "redis: bad percent escape in URL"
+
+fn redis_pct_decode(text):
+    let table = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+    let out = ""
+    let i = 0
+    while i < len(text):
+        let ch = substring(text, i, i + 1)
+        if ch == "%":
+            if i + 2 >= len(text):
+                raise "redis: truncated percent escape in URL"
+            let v = redis_hex_val(substring(text, i + 1, i + 2)) * 16 + redis_hex_val(substring(text, i + 2, i + 3))
+            if v < 32 or v > 126:
+                raise "redis: percent escape outside printable ASCII in URL"
+            out = out + substring(table, v - 32, v - 31)
+            i = i + 3
+        else:
+            out = out + ch
+            i = i + 1
+    return out
+
+# redis://[user[:password]@]host[:port][/db] ; rediss:// sets tls.
+export fn redis_url_parse(url):
+    redis_need_text(url, "url")
+    let tls = false
+    let rest = ""
+    if starts_with(url, "redis://"):
+        rest = substring(url, 8, len(url))
+    elif starts_with(url, "rediss://"):
+        tls = true
+        rest = substring(url, 9, len(url))
+    else:
+        raise "redis: URL must start with redis:// or rediss://"
+    let username = none
+    let password = none
+    let authority = rest
+    let path = ""
+    let slash = -1
+    let i = 0
+    while i < len(rest):
+        if substring(rest, i, i + 1) == "/":
+            slash = i
+            i = len(rest)
+        else:
+            i = i + 1
+    if slash >= 0:
+        authority = substring(rest, 0, slash)
+        path = substring(rest, slash + 1, len(rest))
+    let at = -1
+    i = 0
+    while i < len(authority):
+        if substring(authority, i, i + 1) == "@":
+            at = i
+        i = i + 1
+    let hostport = authority
+    if at >= 0:
+        let userinfo = substring(authority, 0, at)
+        hostport = substring(authority, at + 1, len(authority))
+        let colon = -1
+        i = 0
+        while i < len(userinfo):
+            if substring(userinfo, i, i + 1) == ":" and colon < 0:
+                colon = i
+            i = i + 1
+        if colon >= 0:
+            username = redis_pct_decode(substring(userinfo, 0, colon))
+            password = redis_pct_decode(substring(userinfo, colon + 1, len(userinfo)))
+        elif userinfo != "":
+            password = redis_pct_decode(userinfo)
+    let host = hostport
+    let port = 6379
+    let colon = -1
+    i = 0
+    while i < len(hostport):
+        if substring(hostport, i, i + 1) == ":":
+            colon = i
+        i = i + 1
+    if colon >= 0:
+        host = substring(hostport, 0, colon)
+        port = redis_parse_int(substring(hostport, colon + 1, len(hostport)))
+    let db = 0
+    if path != "":
+        db = redis_parse_int(path)
+    let config = redis_config(host, port, db)
+    config["username"] = username
+    config["password"] = password
+    config["tls"] = tls
+    return config
+
+# What a driver will do once a TCP builtin exists. "available" is
+# false today on purpose: nothing here opens a connection.
+export fn redis_connect_plan(config):
+    if type(config) != "map":
+        raise "redis: connect_plan expects a config map"
+    let handshake = []
+    if type(config["password"]) != "none":
+        if type(config["username"]) != "none" and config["username"] != "":
+            handshake = append(handshake, redis_auth_user(config["username"], config["password"]))
+        else:
+            handshake = append(handshake, redis_auth(config["password"]))
+    if config["db"] > 0:
+        handshake = append(handshake, redis_select(config["db"]))
+    let plan = {"transport": "tcp", "available": false, "handshake": handshake}
+    plan["reason"] = "Zepa has no TCP builtin yet; builders and reply parsing are ready, the socket driver is pending"
+    plan["host"] = config["host"]
+    plan["port"] = config["port"]
+    plan["db"] = config["db"]
+    plan["tls"] = config["tls"]
+    return plan
+
+# --- Command builders (each returns RESP text to send) ---------------
+
+export fn redis_ping():
+    return redis_encode_command(["PING"])
+
+export fn redis_auth(password):
+    redis_need_text(password, "password")
+    return redis_encode_command(["AUTH", password])
+
+export fn redis_auth_user(username, password):
+    redis_need_text(username, "username")
+    redis_need_text(password, "password")
+    return redis_encode_command(["AUTH", username, password])
+
+export fn redis_select(db):
+    if type(db) != "number" or db < 0:
+        raise "redis: db must be >= 0"
+    return redis_encode_command(["SELECT", db])
+
+export fn redis_get(key):
+    return redis_encode_command(["GET", redis_need_text(key, "key")])
+
+export fn redis_set(key, value):
+    return redis_encode_command(["SET", redis_need_text(key, "key"), value])
+
+export fn redis_set_ex(key, value, ttl_seconds):
+    redis_need_positive(ttl_seconds, "ttl_seconds")
+    return redis_encode_command(["SET", redis_need_text(key, "key"), value, "EX", ttl_seconds])
+
+export fn redis_set_nx(key, value):
+    return redis_encode_command(["SET", redis_need_text(key, "key"), value, "NX"])
+
+export fn redis_set_ex_nx(key, value, ttl_seconds):
+    redis_need_positive(ttl_seconds, "ttl_seconds")
+    return redis_encode_command(["SET", redis_need_text(key, "key"), value, "EX", ttl_seconds, "NX"])
+
+export fn redis_del(keys_list):
+    redis_need_list(keys_list, "keys")
+    let parts = ["DEL"]
+    for key in keys_list:
+        parts = append(parts, redis_need_text(key, "key"))
+    return redis_encode_command(parts)
+
+export fn redis_exists(keys_list):
+    redis_need_list(keys_list, "keys")
+    let parts = ["EXISTS"]
+    for key in keys_list:
+        parts = append(parts, redis_need_text(key, "key"))
+    return redis_encode_command(parts)
+
+export fn redis_expire(key, ttl_seconds):
+    redis_need_positive(ttl_seconds, "ttl_seconds")
+    return redis_encode_command(["EXPIRE", redis_need_text(key, "key"), ttl_seconds])
+
+export fn redis_pexpire(key, ttl_ms):
+    redis_need_positive(ttl_ms, "ttl_ms")
+    return redis_encode_command(["PEXPIRE", redis_need_text(key, "key"), ttl_ms])
+
+export fn redis_ttl(key):
+    return redis_encode_command(["TTL", redis_need_text(key, "key")])
+
+export fn redis_pttl(key):
+    return redis_encode_command(["PTTL", redis_need_text(key, "key")])
+
+export fn redis_persist(key):
+    return redis_encode_command(["PERSIST", redis_need_text(key, "key")])
+
+export fn redis_type(key):
+    return redis_encode_command(["TYPE", redis_need_text(key, "key")])
+
+# Prefer SCAN over KEYS on a live server (KEYS blocks).
+export fn redis_scan(cursor, pattern, count):
+    if type(cursor) != "number" or cursor < 0:
+        raise "redis: cursor must be >= 0"
+    redis_need_text(pattern, "pattern")
+    redis_need_positive(count, "count")
+    return redis_encode_command(["SCAN", cursor, "MATCH", pattern, "COUNT", count])
+
+export fn redis_incr(key):
+    return redis_encode_command(["INCR", redis_need_text(key, "key")])
+
+export fn redis_incrby(key, amount):
+    if type(amount) != "number":
+        raise "redis: amount must be a number"
+    return redis_encode_command(["INCRBY", redis_need_text(key, "key"), amount])
+
+export fn redis_decrby(key, amount):
+    if type(amount) != "number":
+        raise "redis: amount must be a number"
+    return redis_encode_command(["DECRBY", redis_need_text(key, "key"), amount])
+
+# --- Hash ------------------------------------------------------------
+
+export fn redis_hset(key, field, value):
+    return redis_encode_command(["HSET", redis_need_text(key, "key"), redis_need_text(field, "field"), value])
+
+# Field order is sorted (keys() order), so output is deterministic.
+export fn redis_hset_many(key, fields):
+    redis_need_text(key, "key")
+    if type(fields) != "map" or len(keys(fields)) == 0:
+        raise "redis: fields must be a non-empty map"
+    let parts = ["HSET", key]
+    for field in keys(fields):
+        parts = append(parts, field)
+        parts = append(parts, fields[field])
+    return redis_encode_command(parts)
+
+export fn redis_hget(key, field):
+    return redis_encode_command(["HGET", redis_need_text(key, "key"), redis_need_text(field, "field")])
+
+export fn redis_hgetall(key):
+    return redis_encode_command(["HGETALL", redis_need_text(key, "key")])
+
+export fn redis_hdel(key, fields):
+    redis_need_list(fields, "fields")
+    let parts = ["HDEL", redis_need_text(key, "key")]
+    for field in fields:
+        parts = append(parts, redis_need_text(field, "field"))
+    return redis_encode_command(parts)
+
+export fn redis_hexists(key, field):
+    return redis_encode_command(["HEXISTS", redis_need_text(key, "key"), redis_need_text(field, "field")])
+
+export fn redis_hlen(key):
+    return redis_encode_command(["HLEN", redis_need_text(key, "key")])
+
+# HGETALL replies are a flat [field, value, ...] array; fold to a map.
+export fn redis_hash_from_reply(value):
+    if type(value) == "none":
+        return {}
+    if type(value) != "list" or len(value) % 2 != 0:
+        raise "redis: hash reply must be an even-length array"
+    let out = {}
+    let i = 0
+    while i < len(value):
+        out[value[i]] = value[i + 1]
+        i = i + 2
+    return out
+
+# --- List ------------------------------------------------------------
+
+fn redis_push(command, key, values):
+    redis_need_list(values, "values")
+    let parts = [command, redis_need_text(key, "key")]
+    for value in values:
+        parts = append(parts, value)
+    return redis_encode_command(parts)
+
+export fn redis_lpush(key, values):
+    return redis_push("LPUSH", key, values)
+
+export fn redis_rpush(key, values):
+    return redis_push("RPUSH", key, values)
+
+export fn redis_lpop(key):
+    return redis_encode_command(["LPOP", redis_need_text(key, "key")])
+
+export fn redis_rpop(key):
+    return redis_encode_command(["RPOP", redis_need_text(key, "key")])
+
+export fn redis_lrange(key, start, stop):
+    if type(start) != "number" or type(stop) != "number":
+        raise "redis: lrange bounds must be numbers"
+    return redis_encode_command(["LRANGE", redis_need_text(key, "key"), start, stop])
+
+export fn redis_llen(key):
+    return redis_encode_command(["LLEN", redis_need_text(key, "key")])
+
+# --- Set and sorted set ----------------------------------------------
+
+export fn redis_sadd(key, members):
+    redis_need_list(members, "members")
+    let parts = ["SADD", redis_need_text(key, "key")]
+    for member in members:
+        parts = append(parts, member)
+    return redis_encode_command(parts)
+
+export fn redis_srem(key, members):
+    redis_need_list(members, "members")
+    let parts = ["SREM", redis_need_text(key, "key")]
+    for member in members:
+        parts = append(parts, member)
+    return redis_encode_command(parts)
+
+export fn redis_smembers(key):
+    return redis_encode_command(["SMEMBERS", redis_need_text(key, "key")])
+
+export fn redis_sismember(key, member):
+    return redis_encode_command(["SISMEMBER", redis_need_text(key, "key"), member])
+
+export fn redis_zadd(key, score, member):
+    if type(score) != "number":
+        raise "redis: score must be a number"
+    return redis_encode_command(["ZADD", redis_need_text(key, "key"), score, member])
+
+export fn redis_zrange(key, start, stop):
+    if type(start) != "number" or type(stop) != "number":
+        raise "redis: zrange bounds must be numbers"
+    return redis_encode_command(["ZRANGE", redis_need_text(key, "key"), start, stop])
+
+# --- Pub/sub ---------------------------------------------------------
+
+export fn redis_publish(channel, message):
+    return redis_encode_command(["PUBLISH", redis_need_text(channel, "channel"), message])
+
+fn redis_channels(command, channels):
+    redis_need_list(channels, "channels")
+    let parts = [command]
+    for channel in channels:
+        parts = append(parts, redis_need_text(channel, "channel"))
+    return redis_encode_command(parts)
+
+export fn redis_subscribe(channels):
+    return redis_channels("SUBSCRIBE", channels)
+
+export fn redis_psubscribe(patterns):
+    return redis_channels("PSUBSCRIBE", patterns)
+
+export fn redis_unsubscribe(channels):
+    return redis_channels("UNSUBSCRIBE", channels)
+
+export fn redis_punsubscribe(patterns):
+    return redis_channels("PUNSUBSCRIBE", patterns)
+
+# Fold a decoded pub/sub array reply into a named map:
+# ["message", channel, payload], ["pmessage", pattern, channel,
+# payload], ["subscribe"/"unsubscribe"/..., channel, count].
+export fn redis_pubsub_message(value):
+    if type(value) != "list" or len(value) == 0 or type(value[0]) != "text":
+        return {"kind": "other", "value": value}
+    let kind = value[0]
+    if kind == "message" and len(value) == 3:
+        return {"kind": "message", "channel": value[1], "payload": value[2]}
+    if kind == "pmessage" and len(value) == 4:
+        return {"kind": "pmessage", "pattern": value[1], "channel": value[2], "payload": value[3]}
+    let ack = kind == "subscribe" or kind == "unsubscribe"
+    ack = ack or kind == "psubscribe" or kind == "punsubscribe"
+    if ack and len(value) == 3:
+        return {"kind": kind, "channel": value[1], "count": value[2]}
+    return {"kind": "other", "value": value}
+
+# --- Transactions and scripts ----------------------------------------
+
+export fn redis_multi():
+    return redis_encode_command(["MULTI"])
+
+export fn redis_exec():
+    return redis_encode_command(["EXEC"])
+
+export fn redis_discard():
+    return redis_encode_command(["DISCARD"])
+
+export fn redis_eval(script, keys_list, args):
+    redis_need_text(script, "script")
+    if type(keys_list) != "list" or type(args) != "list":
+        raise "redis: eval keys and args must be lists"
+    let parts = ["EVAL", script, len(keys_list)]
+    for key in keys_list:
+        parts = append(parts, redis_need_text(key, "key"))
+    for arg in args:
+        parts = append(parts, arg)
+    return redis_encode_command(parts)
+
+# Deletes every key in the selected database. Builder only; the
+# caller decides whether sending it is ever a good idea.
+export fn redis_flushdb():
+    return redis_encode_command(["FLUSHDB"])
+
+# --- Cache-aside helper plan -----------------------------------------
+# No socket exists yet, so these return the commands and decisions
+# a driver (or a test double) executes in order:
+#   1. send plan["get"], decode the reply
+#   2. redis_cache_decide(reply): hit -> return value
+#   3. miss -> load from the source of truth, send
+#      redis_cache_fill(key, value, ttl), return value
+#   4. on writes to the source, send redis_cache_invalidate(key)
+# ttl_seconds 0 means no expiry (plain SET); negative raises.
+# Stampede note: many misses at once all load the source; guard
+# the fill with redis_lock_plan when that matters.
+
+export fn redis_cache_aside_plan(key, ttl_seconds):
+    redis_need_text(key, "key")
+    if type(ttl_seconds) != "number" or ttl_seconds < 0:
+        raise "redis: ttl_seconds must be >= 0"
+    let steps = ["send get and decode the reply", "hit: return the cached value"]
+    steps = append(steps, "miss: load from source, send redis_cache_fill, return the value")
+    steps = append(steps, "on source write: send redis_cache_invalidate")
+    let plan = {"pattern": "cache-aside", "key": key, "ttl_seconds": ttl_seconds}
+    plan["get"] = redis_get(key)
+    plan["steps"] = steps
+    return plan
+
+export fn redis_cache_decide(reply):
+    if redis_is_error(reply):
+        return {"hit": false, "error": redis_error_message(reply)}
+    if type(reply) == "none":
+        return {"hit": false, "value": none}
+    return {"hit": true, "value": reply}
+
+export fn redis_cache_fill(key, value, ttl_seconds):
+    if type(ttl_seconds) != "number" or ttl_seconds < 0:
+        raise "redis: ttl_seconds must be >= 0"
+    if ttl_seconds == 0:
+        return redis_set(key, value)
+    return redis_set_ex(key, value, ttl_seconds)
+
+export fn redis_cache_invalidate(key):
+    return redis_del([redis_need_text(key, "key")])
+
+# Single-writer lock plan: acquire with SET NX EX (reply "OK" won,
+# null bulk lost); release only if the token still matches, via
+# the standard compare-and-delete script. The token must be
+# unique per holder; generating one needs randomness the caller
+# supplies (this package has no CSPRNG).
+export fn redis_lock_plan(key, token, ttl_seconds):
+    redis_need_text(key, "key")
+    redis_need_text(token, "token")
+    redis_need_positive(ttl_seconds, "ttl_seconds")
+    let script = "if redis.call(\"get\", KEYS[1]) == ARGV[1] then return redis.call(\"del\", KEYS[1]) else return 0 end"
+    let plan = {"key": key, "ttl_seconds": ttl_seconds, "acquired_reply": "OK"}
+    plan["acquire"] = redis_set_ex_nx(key, token, ttl_seconds)
+    plan["release"] = redis_eval(script, [key], [token])
+    return plan

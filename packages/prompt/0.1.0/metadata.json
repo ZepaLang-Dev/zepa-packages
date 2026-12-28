@@ -1,0 +1,55 @@
+{
+  "artifact": "prompt-0.1.0.pkg",
+  "checksum": "636ffcd46af30b685c87ce4017b4cb96183caeec3e37e705a60a2c74d541f69f",
+  "dependencies": {},
+  "description": "Prompt helpers: strict {{var}} templates, few-shot/chat building, message budget trimming.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "b90e22640c3d01a516ac76b8c5e70511c3bf4154e130be3d11ca64333e526bd2",
+      "size": 205
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "5d97d7fd368b4b54aa6eac417266f5ad94cc87755bc5c10c111671b7a343d723",
+      "size": 228
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "5feb800aea7062bdd11825504933b9552053d948bc1a7f91c0b069b6a58b30a1",
+      "size": 2389
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "49e5af88f60f0ca6977a2c0078965727bf1d78b779593a96e62a8512ac44b7c3",
+      "size": 537
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "e3f26302b12d400f56f10df991e23e7a947e9b048212bd24fdad728d3194334e",
+      "size": 307
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "prompt",
+    "ai",
+    "llm",
+    "template"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "prompt",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/prompt/0.1.0/prompt-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

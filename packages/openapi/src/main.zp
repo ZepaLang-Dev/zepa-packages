@@ -1,0 +1,38 @@
+# openapi 0.1.0 - pure OpenAPI 3.1 document building. No permissions.
+export fn openapi_spec(title, version, description):
+    return {"openapi": "3.1.0", "info": {"title": title, "version": version, "description": description}, "paths": {}}
+export fn openapi_add(spec, path, method, summary, responses):
+    let m = lower(method)
+    if m != "get" and m != "post" and m != "put" and m != "patch" and m != "delete":
+        raise "openapi: unsupported method"
+    if not starts_with(path, "/"):
+        raise "openapi: path must start with /"
+    if not contains(spec["paths"], path):
+        spec["paths"][path] = {}
+    spec["paths"][path][m] = {"summary": summary, "responses": responses}
+    return spec
+export fn openapi_response(description):
+    return {"description": description}
+export fn openapi_validate(spec):
+    let errors = []
+    if not contains(spec, "openapi"):
+        errors = append(errors, "missing openapi")
+    if not contains(spec, "info"):
+        errors = append(errors, "missing info")
+    else:
+        if not contains(spec["info"], "title"):
+            errors = append(errors, "missing info.title")
+        if not contains(spec["info"], "version"):
+            errors = append(errors, "missing info.version")
+    if not contains(spec, "paths") or len(keys(spec["paths"])) == 0:
+        errors = append(errors, "no paths")
+    else:
+        for path in keys(spec["paths"]):
+            for method in keys(spec["paths"][path]):
+                if not contains(spec["paths"][path][method], "responses"):
+                    errors = append(errors, path + " " + method + ": missing responses")
+    return errors
+export fn openapi_json(spec):
+    return json(spec)
+export fn openapi_paths(spec):
+    return keys(spec["paths"])

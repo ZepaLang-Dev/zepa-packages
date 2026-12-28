@@ -1,0 +1,9 @@
+import "src/main"
+assert(qr_wifi("Home;Net", "pw", "WPA") == "WIFI:T:WPA;S:Home\\;Net;P:pw;;", "wifi")
+assert(qr_url("https://example.com") == "https://example.com", "url")
+assert(qr_sms("+959123", "hi") == "SMSTO:+959123:hi", "sms")
+assert(contains(qr_email("a@b.com", "hi there", "x"), "hi%20there"), "email")
+assert(qr_geo(16790000, 96150000) == "geo:16.790000,96.150000", "geo")
+assert(contains(qr_vcard("Smith", "09", "a@b.com"), "FN:Smith"), "vcard")
+assert(qr_capacity_version(10) == 1 and qr_capacity_version(9999) == 0, "capacity")
+say "qr package: all tests passed"

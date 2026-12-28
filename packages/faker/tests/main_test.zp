@@ -1,0 +1,12 @@
+import "src/main"
+let a = faker_rng(42)
+let b = faker_rng(42)
+assert(faker_name(a) == faker_name(b), "deterministic")
+let rng = faker_rng(7)
+let n = faker_int(rng, 1, 10)
+assert(n >= 1 and n <= 10, "int range")
+assert(contains(faker_email(rng), "@example.com"), "email")
+assert(len(faker_uuid(rng)) == 36, "uuid")
+assert(starts_with(faker_phone_mm(rng), "09"), "phone")
+assert(faker_city(rng) != "", "city")
+say "faker package: all tests passed"
