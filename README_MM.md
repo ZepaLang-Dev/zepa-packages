@@ -29,8 +29,14 @@ file သက်သက်၊ server မလိုပါ။
 | `jwt` | 0.1.0 | မရှိ | HS256 sign/verify (Zepa >=2.13.0 လို) |
 | `log` | 0.1.0 | မရှိ | Level ပါ structured logging |
 | `markdown` | 0.1.0 | မရှိ | Builder + escape, headings/links, safe HTML render (Zepa >=2.13.0 လို) |
+| `semver` | 0.1.0 | မရှိ | Semver parse/compare/bump, requirement စစ်ဆေးခြင်း (Zepa >=2.13.0 လို) |
 | `sqlite` | 0.1.0 | filesystem:write | SQLite helper (Zepa >=2.13.0 လို) |
 | `test` | 0.1.0 | မရှိ | Assertion helper နှင့် case runner |
+| `url` | 0.1.0 | မရှိ | URL parse/build, query string, origin (Zepa >=2.13.0 လို) |
+| `validate` | 0.1.0 | မရှိ | Email/URL/မြန်မာ mobile/slug/UUID စစ်ဆေးခြင်း (Zepa >=2.13.0 လို) |
+| `path` | 0.1.0 | မရှိ | Path text helpers (Zepa >=2.13.0 လို) |
+| `money` | 0.1.0 | မရှိ | Minor-unit money helpers (Zepa >=2.13.0 လို) |
+| `color` | 0.1.0 | မရှိ | Hex/RGB color helpers (Zepa >=2.13.0 လို) |
 
 ## အခြေအနေ အမှန်
 

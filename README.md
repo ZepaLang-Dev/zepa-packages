@@ -29,8 +29,14 @@ A **static registry**: plain files served by GitHub Pages, no server.
 | `jwt` | 0.1.0 | none | HS256 sign/verify (needs Zepa >=2.13.0) |
 | `log` | 0.1.0 | none | Leveled structured logging, text and JSON lines |
 | `markdown` | 0.1.0 | none | Builders with escaping, headings/links, safe HTML render (needs Zepa >=2.13.0) |
+| `semver` | 0.1.0 | none | Semver parse/compare/bump, CLI-style requirements (needs Zepa >=2.13.0) |
 | `sqlite` | 0.1.0 | filesystem:write | SQLite helpers (needs Zepa >=2.13.0) |
 | `test` | 0.1.0 | none | Assertion helpers and a small case runner |
+| `url` | 0.1.0 | none | URL parse/build, query strings, origin (needs Zepa >=2.13.0) |
+| `validate` | 0.1.0 | none | Email/URL/Myanmar mobile/slug/UUID checks (needs Zepa >=2.13.0) |
+| `path` | 0.1.0 | none | Path text join/basename/dirname/extension/normalize (needs Zepa >=2.13.0) |
+| `money` | 0.1.0 | none | Minor-unit parse/format/add/sub/split (needs Zepa >=2.13.0) |
+| `color` | 0.1.0 | none | Hex/RGB parse/mix/lighten/darken/luminance (needs Zepa >=2.13.0) |
 
 ## Honest status
 
