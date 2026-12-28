@@ -1,0 +1,39 @@
+# color 0.1.0 - luminance is permille 0-1000 (integer). - hex/rgb helpers. No permissions.
+fn color_hexval(ch):
+    let c = codepoints(lower(ch))[0]
+    if c >= 48 and c <= 57:
+        return c - 48
+    if c >= 97 and c <= 102:
+        return c - 87
+    raise "color: invalid hex digit: " + ch
+fn color_pair(s, i):
+    return color_hexval(substring(s,i,i+1)) * 16 + color_hexval(substring(s,i+1,i+2))
+export fn color_parse_hex(text):
+    let s = trim(text)
+    if starts_with(s, "#"):
+        s = substring(s, 1, len(s))
+    if len(s) == 3:
+        s = substring(s,0,1)+substring(s,0,1)+substring(s,1,2)+substring(s,1,2)+substring(s,2,3)+substring(s,2,3)
+    if len(s) != 6:
+        raise "color: expected #rgb or #rrggbb: " + text
+    return {"r": color_pair(s,0), "g": color_pair(s,2), "b": color_pair(s,4)}
+fn color_hex2(v):
+    let digits = "0123456789abcdef"
+    let c = v
+    if c < 0:
+        c = 0
+    if c > 255:
+        c = 255
+    return substring(digits, c / 16, c / 16 + 1) + substring(digits, c % 16, c % 16 + 1)
+export fn color_to_hex(rgb):
+    return "#" + color_hex2(rgb["r"]) + color_hex2(rgb["g"]) + color_hex2(rgb["b"])
+export fn color_mix(a, b, t):
+    return {"r": a["r"] + (b["r"]-a["r"]) * t, "g": a["g"] + (b["g"]-a["g"]) * t, "b": a["b"] + (b["b"]-a["b"]) * t}
+export fn color_lighten(rgb, t):
+    return color_mix(rgb, {"r":255,"g":255,"b":255}, t)
+export fn color_darken(rgb, t):
+    return color_mix(rgb, {"r":0,"g":0,"b":0}, t)
+export fn color_luminance(rgb):
+    return (2126 * rgb["r"] + 7152 * rgb["g"] + 722 * rgb["b"]) / 2550
+export fn color_is_dark(rgb):
+    return color_luminance(rgb) < 500
