@@ -1,0 +1,12 @@
+import "src/main"
+assert(path_join("a/b", "c.txt") == "a/b/c.txt", "join")
+assert(path_join("a/b/", "/c") == "/c", "abs join")
+assert(path_normalize("a/./b/../c") == "a/c", "normalize")
+assert(path_normalize("../a") == "../a", "keep leading ..")
+assert(path_basename("/x/y.zp") == "y.zp", "basename")
+assert(path_dirname("/x/y.zp") == "/x", "dirname")
+assert(path_extension("a.tar.gz") == "gz", "ext")
+assert(path_extension(".gitignore") == "", "dotfile ext")
+assert(path_stem("a.tar.gz") == "a.tar", "stem")
+assert(path_is_absolute("/x"), "abs")
+say "path package: all tests passed"
