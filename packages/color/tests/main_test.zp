@@ -1,0 +1,9 @@
+import "src/main"
+let c = color_parse_hex("#0f8")
+assert(c["r"] == 0 and c["g"] == 255 and c["b"] == 136, "parse short")
+assert(color_to_hex(color_parse_hex("#112233")) == "#112233", "roundtrip")
+assert(color_to_hex(color_lighten(color_parse_hex("#000000"), 1)) == "#ffffff", "lighten")
+assert(color_to_hex(color_darken(color_parse_hex("#ffffff"), 1)) == "#000000", "darken")
+assert(color_is_dark(color_parse_hex("#111111")), "dark")
+assert(not color_is_dark(color_parse_hex("#eeeeee")), "light")
+say "color package: all tests passed"
