@@ -1,0 +1,43 @@
+# ini 0.1.0 - INI text in, nested maps out. No permissions.
+export fn ini_parse(text):
+    let out = {}
+    let section = ""
+    out[section] = {}
+    for raw in split(replace(text, "\r\n", "\n"), "\n"):
+        let line = trim(raw)
+        if line == "" or starts_with(line, ";") or starts_with(line, "#"):
+            continue
+        if starts_with(line, "[") and ends_with(line, "]"):
+            section = trim(substring(line, 1, len(line) - 1))
+            out[section] = {}
+            continue
+        let eq = 0 - 1
+        let i = 0
+        while i < len(line):
+            if substring(line, i, i + 1) == "=" and eq < 0:
+                eq = i
+            i = i + 1
+        if eq < 0:
+            raise "ini: expected key=value: " + line
+        let key = trim(substring(line, 0, eq))
+        let value = trim(substring(line, eq + 1, len(line)))
+        if starts_with(value, "\"") and ends_with(value, "\"") and len(value) >= 2:
+            value = substring(value, 1, len(value) - 1)
+        out[section][key] = value
+    return out
+export fn ini_get(config, section, key, fallback):
+    for s in keys(config):
+        if s == section:
+            for k in keys(config[s]):
+                if k == key:
+                    return config[s][k]
+    return fallback
+export fn ini_encode(config):
+    let lines = []
+    for section in keys(config):
+        if section != "":
+            lines = append(lines, "[" + section + "]")
+        for k in keys(config[section]):
+            lines = append(lines, k + " = " + str(config[section][k]))
+        lines = append(lines, "")
+    return join(lines, "\n")

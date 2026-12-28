@@ -1,0 +1,7 @@
+import "src/main"
+assert(glob_match("*.zp", "main.zp"), "star ext")
+assert(not glob_match("*.zp", "main.py"), "star ext no")
+assert(glob_match("src/*/main.zp", "src/app/main.zp"), "star dir")
+assert(glob_match("file?.txt", "file1.txt"), "question")
+assert(glob_filter("*.md", ["a.md", "b.txt"]) == ["a.md"], "filter")
+say "glob package: all tests passed"

@@ -1,0 +1,7 @@
+import "src/main"
+assert(i18n_format("Hello {name}", {"name": "Smith"}) == "Hello Smith", "format")
+assert(i18n_plural_en(1, "item", "items") == "item", "singular")
+assert(i18n_plural_en(3, "item", "items") == "items", "plural")
+assert(i18n_group_number(1234567) == "1,234,567", "group")
+assert(i18n_translate({"en": {"hi": "Hello"}}, "en", "hi", "?") == "Hello", "translate")
+say "i18n package: all tests passed"

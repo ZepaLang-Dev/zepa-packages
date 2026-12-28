@@ -1,0 +1,9 @@
+import "src/main"
+assert(xml_escape("<a&b>") == "&lt;a&amp;b&gt;", "escape")
+assert(xml_unescape("&lt;a&gt;") == "<a>", "unescape")
+assert(xml_text_element("p", {"id": "x"}, "hi") == "<p id=\"x\">hi</p>", "build")
+let doc = xml_parse("<root a=\"1\"><item>one</item><item>two</item></root>")
+assert(doc["tag"] == "root", "tag")
+assert(doc["attrs"]["a"] == "1", "attr")
+assert(doc["children"][1]["text"] == "two", "child")
+say "xml package: all tests passed"

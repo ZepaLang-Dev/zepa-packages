@@ -1,0 +1,56 @@
+# html 0.1.0 - escape + safe builders + strip. No permissions.
+export fn html_escape(text):
+    let out = replace(text, "&", "&amp;")
+    out = replace(out, "<", "&lt;")
+    out = replace(out, ">", "&gt;")
+    return replace(out, "\"", "&quot;")
+export fn html_unescape(text):
+    let out = replace(text, "&lt;", "<")
+    out = replace(out, "&gt;", ">")
+    out = replace(out, "&quot;", "\"")
+    out = replace(out, "&#39;", "'")
+    return replace(out, "&amp;", "&")
+export fn html_tag(tag, attrs, body):
+    let out = "<" + tag
+    for k in keys(attrs):
+        out = out + " " + k + "=\"" + html_escape(str(attrs[k])) + "\""
+    return out + ">" + body + "</" + tag + ">"
+export fn html_text_tag(tag, attrs, text):
+    return html_tag(tag, attrs, html_escape(text))
+export fn html_link(href, text):
+    return html_text_tag("a", {"href": href}, text)
+export fn html_img(src, alt):
+    return "<img src=\"" + html_escape(src) + "\" alt=\"" + html_escape(alt) + "\">"
+export fn html_list(items, ordered):
+    let tag = "ul"
+    if ordered:
+        tag = "ol"
+    let body = ""
+    for x in items:
+        body = body + html_text_tag("li", {}, str(x))
+    return html_tag(tag, {}, body)
+export fn html_table(headers, rows):
+    let head = ""
+    for h in headers:
+        head = head + html_text_tag("th", {}, str(h))
+    let body = html_tag("tr", {}, head)
+    for row in rows:
+        let cells = ""
+        for c in row:
+            cells = cells + html_text_tag("td", {}, str(c))
+        body = body + html_tag("tr", {}, cells)
+    return html_tag("table", {}, body)
+export fn html_strip_tags(text):
+    let out = ""
+    let in_tag = false
+    let i = 0
+    while i < len(text):
+        let c = substring(text, i, i + 1)
+        if c == "<":
+            in_tag = true
+        elif c == ">":
+            in_tag = false
+        elif not in_tag:
+            out = out + c
+        i = i + 1
+    return html_unescape(out)

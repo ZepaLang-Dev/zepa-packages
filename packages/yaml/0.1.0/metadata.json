@@ -1,0 +1,53 @@
+{
+  "artifact": "yaml-0.1.0.pkg",
+  "checksum": "6c7ffbee48295d0c8fe73aa11479b0614b62e7fa4e1cf3ff7e4662df0a0b6432",
+  "dependencies": {},
+  "description": "YAML subset parse/encode: nested maps by indent, lists, scalars.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "54a6fc04dfa0a9790f7d9315ddd37951507e62b6c2f28667de615f0f2deb09b1",
+      "size": 154
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "6c114c708f79cf7c1269b59cd7cc41b9ff32dfc4990e7ef0f36df1833773f008",
+      "size": 135
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "1ec9957dafd377dcb89f5a01a2dbf804c07d3658f1231e05b5f5fbff501c88a3",
+      "size": 3536
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "e9bffe0261bde563ae3faa2fa96251f95cd0d636cfd535557c2213174f23ea4a",
+      "size": 382
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "20933bf025fabcdd2a5bb14b185d51678778b853d9cb5bab26b416db6b0b3d1b",
+      "size": 279
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "yaml",
+    "config"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "yaml",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/yaml/0.1.0/yaml-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

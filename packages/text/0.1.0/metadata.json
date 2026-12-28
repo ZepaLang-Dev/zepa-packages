@@ -1,0 +1,53 @@
+{
+  "artifact": "text-0.1.0.pkg",
+  "checksum": "ad31d734231b7cf82256151d7819bca06680e4b7dba9b52b6f2e38ba273b7b33",
+  "dependencies": {},
+  "description": "Text helpers: pad, repeat, reverse, truncate, title, case conversion, wrap.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "04f53bf1e0245bee0930298fd46f9fbbe939a7583fea0b4f0ab6ced2ed17078a",
+      "size": 165
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "c54d6987e04ea5d04e9ece3a12d4695753fe1aea9233489edc48d00c4903bdbf",
+      "size": 146
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "eee3bfc0e5ffcf57a714f1f4322e3dfe1f9a007cdba2c68eeeff9f322ce5790e",
+      "size": 2264
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "d251dd5a746b3063fba6b9be93c26920a0192e62aac4c830710f34b8317e127c",
+      "size": 532
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "785bdf7042a1819ce732393287c2065f2dd0a0ac634008d915103f63395de775",
+      "size": 290
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "text",
+    "string"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "text",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/text/0.1.0/text-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

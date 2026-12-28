@@ -1,0 +1,12 @@
+[package]
+name = "terminal"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Terminal ANSI colors/styles, strip, visible width pad."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

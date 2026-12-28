@@ -1,0 +1,12 @@
+[package]
+name = "router"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Path router: /users/:id pattern match and path building."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

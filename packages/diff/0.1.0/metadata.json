@@ -1,0 +1,53 @@
+{
+  "artifact": "diff-0.1.0.pkg",
+  "checksum": "cd6f9b7909b3577b51e226571a7493c71116d05917d91beabf8314a7d820faee",
+  "dependencies": {},
+  "description": "Line diff (LCS): unified-style output and similarity permille.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "57c24b5ebbf23633ae06299715f0899642d5020ccb7fc57a17c2c7edc33d6b3b",
+      "size": 152
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "cfd8a26968d0f3af434a9ef725bf26c82d7fab3f85c7aa56d1da0491614a5ca2",
+      "size": 133
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "69f45b6c55c7a3804db2d6d7d08033a34d5aba416ae2681f73c5426995b97e9a",
+      "size": 1742
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "703a060c4396d7799ddd78fac38c3ecb30c55e9c1d1cf051b1836e1a0a703cc0",
+      "size": 336
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "321fd0c1a4813f89e1010980f1b81c3931d2a5effca60a1ad6f23801ae7d731a",
+      "size": 277
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "diff",
+    "text"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "diff",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/diff/0.1.0/diff-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

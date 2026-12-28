@@ -1,0 +1,42 @@
+# phone 0.1.0 - Myanmar numbers. No permissions.
+export fn phone_digits(text):
+    let out = ""
+    let i = 0
+    while i < len(text):
+        let c = codepoints(substring(text, i, i + 1))[0]
+        if c >= 48 and c <= 57:
+            out = out + substring(text, i, i + 1)
+        i = i + 1
+    return out
+export fn phone_normalize_mm(text):
+    let d = phone_digits(text)
+    if starts_with(d, "95"):
+        d = "0" + substring(d, 2, len(d))
+    return d
+export fn phone_is_valid_mm(text):
+    let d = phone_normalize_mm(text)
+    return starts_with(d, "09") and len(d) >= 9 and len(d) <= 11
+export fn phone_international_mm(text):
+    let d = phone_normalize_mm(text)
+    if starts_with(d, "0"):
+        return "+95" + substring(d, 1, len(d))
+    return "+" + d
+export fn phone_format_mm(text):
+    let d = phone_normalize_mm(text)
+    if len(d) <= 4:
+        return d
+    if len(d) <= 7:
+        return substring(d, 0, 4) + " " + substring(d, 4, len(d))
+    return substring(d, 0, 4) + " " + substring(d, 4, 7) + " " + substring(d, 7, len(d))
+export fn phone_operator_mm(text):
+    let d = phone_normalize_mm(text)
+    let p = substring(d, 0, 4)
+    if p == "0925" or p == "0942" or p == "0945" or p == "0944" or p == "0940" or p == "0941":
+        return "MPT"
+    if p == "0997" or p == "0996" or p == "0995" or p == "0994" or p == "0998" or p == "0999":
+        return "Ooredoo"
+    if p == "0979" or p == "0978" or p == "0977" or p == "0976" or p == "0975" or p == "0974":
+        return "Atom"
+    if p == "0969" or p == "0968" or p == "0967" or p == "0966" or p == "0965" or p == "0964":
+        return "Mytel"
+    return "unknown"

@@ -1,0 +1,7 @@
+import "src/main"
+assert(geojson_point_valid(96123456, 16789861), "yangon")
+assert(not geojson_point_valid(999999999, 0), "bad")
+assert(geojson_point(96123456, 16789861)["type"] == "Point", "point")
+assert(geojson_feature(geojson_point(1, 2), {"name": "x"})["properties"]["name"] == "x", "feature")
+assert(geojson_bbox([[1, 2], [5, 9]]) == [1, 2, 5, 9], "bbox")
+say "geojson package: all tests passed"

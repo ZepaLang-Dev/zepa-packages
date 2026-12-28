@@ -1,0 +1,43 @@
+# geo 0.1.0 - coordinates are integer microdegrees (deg * 1000000). No permissions.
+fn geo_sqrt(n):
+    if n <= 0:
+        return 0
+    let x = n
+    let y = (x + 1) / 2
+    while y < x:
+        x = y
+        y = (x + n / x) / 2
+    return x
+export fn geo_distance_m(lat1, lon1, lat2, lon2):
+    let dlat = lat2 - lat1
+    let dlon = lon2 - lon1
+    let mean_lat = (lat1 + lat2) / 2
+    let cos_permille = 1000 - mean_lat * mean_lat / 2000000000000
+    if cos_permille < 0:
+        cos_permille = 0
+    let dy = dlat * 111 / 1000
+    let dx = dlon * 111 * cos_permille / 1000000
+    return geo_sqrt(dx * dx + dy * dy)
+export fn geo_midpoint(lat1, lon1, lat2, lon2):
+    return [(lat1 + lat2) / 2, (lon1 + lon2) / 2]
+export fn geo_bbox(points):
+    if len(points) == 0:
+        raise "geo: bbox of empty"
+    let min_lat = points[0][0]
+    let max_lat = points[0][0]
+    let min_lon = points[0][1]
+    let max_lon = points[0][1]
+    for p in points:
+        if p[0] < min_lat:
+            min_lat = p[0]
+        if p[0] > max_lat:
+            max_lat = p[0]
+        if p[1] < min_lon:
+            min_lon = p[1]
+        if p[1] > max_lon:
+            max_lon = p[1]
+    return {"min_lat": min_lat, "max_lat": max_lat, "min_lon": min_lon, "max_lon": max_lon}
+export fn geo_in_bbox(lat, lon, bbox):
+    return lat >= bbox["min_lat"] and lat <= bbox["max_lat"] and lon >= bbox["min_lon"] and lon <= bbox["max_lon"]
+export fn geo_is_valid(lat, lon):
+    return lat >= 0 - 90000000 and lat <= 90000000 and lon >= 0 - 180000000 and lon <= 180000000

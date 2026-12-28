@@ -1,0 +1,61 @@
+# diff 0.1.0 - LCS line diff. No permissions.
+fn diff_lcs_table(a, b):
+    let rows = []
+    let i = 0
+    while i <= len(a):
+        let row = []
+        let j = 0
+        while j <= len(b):
+            row = append(row, 0)
+            j = j + 1
+        rows = append(rows, row)
+        i = i + 1
+    i = len(a) - 1
+    while i >= 0:
+        let j = len(b) - 1
+        while j >= 0:
+            if a[i] == b[j]:
+                rows[i][j] = rows[i + 1][j + 1] + 1
+            elif rows[i + 1][j] >= rows[i][j + 1]:
+                rows[i][j] = rows[i + 1][j]
+            else:
+                rows[i][j] = rows[i][j + 1]
+            j = j - 1
+        i = i - 1
+    return rows
+export fn diff_lines(a, b):
+    let table = diff_lcs_table(a, b)
+    let out = []
+    let i = 0
+    let j = 0
+    while i < len(a) and j < len(b):
+        if a[i] == b[j]:
+            out = append(out, "  " + a[i])
+            i = i + 1
+            j = j + 1
+        elif table[i + 1][j] >= table[i][j + 1]:
+            out = append(out, "- " + a[i])
+            i = i + 1
+        else:
+            out = append(out, "+ " + b[j])
+            j = j + 1
+    while i < len(a):
+        out = append(out, "- " + a[i])
+        i = i + 1
+    while j < len(b):
+        out = append(out, "+ " + b[j])
+        j = j + 1
+    return out
+export fn diff_text(a, b):
+    return join(diff_lines(split(a, "\n"), split(b, "\n")), "\n")
+export fn diff_changed_count(a, b):
+    let n = 0
+    for line in diff_lines(a, b):
+        if not starts_with(line, "  "):
+            n = n + 1
+    return n
+export fn diff_similarity_permille(a, b):
+    if len(a) == 0 and len(b) == 0:
+        return 1000
+    let common = diff_lcs_table(a, b)[0][0]
+    return common * 2000 / (len(a) + len(b))

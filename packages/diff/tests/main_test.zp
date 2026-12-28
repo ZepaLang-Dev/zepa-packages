@@ -1,0 +1,7 @@
+import "src/main"
+let d = diff_lines(["a", "b", "c"], ["a", "x", "c"])
+assert(contains(join(d, "\n"), "- b"), "removed")
+assert(contains(join(d, "\n"), "+ x"), "added")
+assert(diff_changed_count(["a"], ["a"]) == 0, "same")
+assert(diff_similarity_permille(["a", "b"], ["a", "b"]) == 1000, "similar")
+say "diff package: all tests passed"

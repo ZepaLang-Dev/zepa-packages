@@ -1,0 +1,7 @@
+import "src/main"
+let parsed = cookies_parse("session=abc; theme=dark")
+assert(parsed["session"] == "abc", "parse")
+assert(cookies_get("a=1; b=2", "b", "") == "2", "get")
+assert(contains(cookies_build({"a": "1"}), "a=1"), "build")
+assert(contains(cookies_set_cookie("s", "x", {"Path": "/", "HttpOnly": true}), "HttpOnly"), "set-cookie")
+say "cookies package: all tests passed"

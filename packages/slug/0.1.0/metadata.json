@@ -1,0 +1,54 @@
+{
+  "artifact": "slug-0.1.0.pkg",
+  "checksum": "d500e3aef08a324ae8ee32e2015395e87499e8908a65dea22e011804d25b3c7b",
+  "dependencies": {},
+  "description": "Slugify, slug check, unique slug.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "c4f9cba422457d4931cd7eeb58ac606cc6276d5bae42e038e9532b00a19aaa27",
+      "size": 123
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "f5018e37357efb680480a08136cd0df896942ee654600ebc54551046dafc59f1",
+      "size": 104
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "72efb11979ad9c665d26e9dba3ed3b234a876ba277c73f912a157344e0f895fd",
+      "size": 1069
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "49df599152330ae3bdf0ee14f4ceaf65331d5990f759efc9936f19315293c804",
+      "size": 298
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "7b2df82747ca4f13acaf6cbfddc05a762bccddb4122e0d8dd84a9dd8501d1a6a",
+      "size": 248
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "slug",
+    "text",
+    "web"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "slug",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/slug/0.1.0/slug-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

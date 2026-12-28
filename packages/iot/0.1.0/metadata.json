@@ -1,0 +1,55 @@
+{
+  "artifact": "iot-0.1.0.pkg",
+  "checksum": "8231acbd64b625e5e196a184726fa4278afc23e61fbc9557c3d3d55ccec02ac2",
+  "dependencies": {},
+  "description": "IoT helpers: temperature x10, sensor ranges/alerts, telemetry, battery percent.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "b45368c5bbd6cceca0b75f218a047a32aeaefd95b1eefc0d4cbae5773967e472",
+      "size": 188
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "956e482995a9a2be54f6a30e2fbd625e5cd8460eccecf7609d74dfb59eaa94b9",
+      "size": 215
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "f62808168817aa010bf22645d8dc403b7f91b7e3eab244e351c440e874309a77",
+      "size": 1265
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "4ba1e4253eeda4b7c5be2e7d95d210cbefd1a0f14b0d2efdb631b81aa01a99c8",
+      "size": 471
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "71c12c8d0127eff9675f91d5adbdadbec0222f55250b556d2126304c1e6ad6cc",
+      "size": 293
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "iot",
+    "sensor",
+    "telemetry",
+    "embedded"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "iot",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/iot/0.1.0/iot-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

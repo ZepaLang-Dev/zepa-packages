@@ -1,0 +1,54 @@
+{
+  "artifact": "mime-0.1.0.pkg",
+  "checksum": "1e92b37daa206f3acfeb8c5c99a1e33cea47dd66e921d69e385b87f3ae6beecb",
+  "dependencies": {},
+  "description": "MIME type by file extension + category checks. Text only.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "1c523950dbac9b2960c4a00dacdec70ee0c574845a30a2478f772f917d9430fd",
+      "size": 147
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "36d21ed8dbcda06d8a1d465871590ba679c45422ba72ec5f43c2538bd44c25ca",
+      "size": 128
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "0c126462f82768ccad95f96be23729a140dc8ecd89bd9adc3fb6d76ff55db11c",
+      "size": 1256
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "e098f837ec994010bb42633e2f0fa252c63646dadb521320b225ae3f1c21c5e9",
+      "size": 307
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "409352fd54a88517fa45bd2c550610bf52b0c47557776d610261bce518b09a38",
+      "size": 272
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "mime",
+    "http",
+    "file"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "mime",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/mime/0.1.0/mime-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

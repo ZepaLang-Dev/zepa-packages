@@ -1,0 +1,32 @@
+# retry 0.1.0 - pure schedule math, sleeping is caller's job. No permissions.
+export fn retry_delay_ms(attempt, base_ms, cap_ms):
+    if attempt < 0:
+        raise "retry: attempt must be >= 0"
+    let delay = base_ms
+    let i = 0
+    while i < attempt:
+        delay = delay * 2
+        if delay > cap_ms:
+            return cap_ms
+        i = i + 1
+    if delay > cap_ms:
+        return cap_ms
+    return delay
+export fn retry_schedule(attempts, base_ms, cap_ms):
+    let out = []
+    let i = 0
+    while i < attempts:
+        out = append(out, retry_delay_ms(i, base_ms, cap_ms))
+        i = i + 1
+    return out
+export fn retry_total_ms(attempts, base_ms, cap_ms):
+    let total = 0
+    for d in retry_schedule(attempts, base_ms, cap_ms):
+        total = total + d
+    return total
+export fn retry_jitter_ms(delay_ms, seed):
+    let h = sha256(str(seed) + ":" + str(delay_ms))
+    let c = codepoints(substring(h, 0, 1))[0]
+    return delay_ms + delay_ms * (c % 25) / 100
+export fn retry_should_retry(attempt, max_attempts):
+    return attempt < max_attempts

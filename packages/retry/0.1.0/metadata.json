@@ -1,0 +1,53 @@
+{
+  "artifact": "retry-0.1.0.pkg",
+  "checksum": "9f83fc4d67a1baf42d6bfdd128d70dfd6bf4f8e8401d183a24ff53d9abed5b1d",
+  "dependencies": {},
+  "description": "Retry backoff schedules: exponential, capped, deterministic jitter.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "64aecdfed9e06670b0436ff6c8726d78b081f3b22cf2414d16b87d7b83b57cc8",
+      "size": 159
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "6c7a7d0e0980f2a8446290e7589ede6d706744f96aea655b877524c19ff1249d",
+      "size": 139
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "fca6f16aa36f26af0d57381017ad25ea9ca4b34bc206b2a8aac2aa1f898e0d49",
+      "size": 1063
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "661c7579b86bbc6e96ce587e36a864b0103ce5407dbb4d02be23e8119dca69be",
+      "size": 286
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "c547d05aaf58d031d7a48f88b580e68baa17c81f575cab6530ef3a85d9b5a1a2",
+      "size": 283
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "retry",
+    "resilience"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "retry",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/retry/0.1.0/retry-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

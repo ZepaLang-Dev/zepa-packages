@@ -1,0 +1,53 @@
+{
+  "artifact": "geo-0.1.0.pkg",
+  "checksum": "7dc428e09548c97ccbdcb475ae3e72abe3b71b57a2f7a0eaf79aa90ce9a62838",
+  "dependencies": {},
+  "description": "Geo helpers in microdegrees: distance approx, bbox, midpoint.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "a1f01b851aad08a715673f90f6d5e74cc70695b37a8339371874dbf9470896df",
+      "size": 149
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "86949ad6a0639d11b8972b00a0137b101f8798f2a9d78f81f1237052297e724e",
+      "size": 131
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "3840beb9bf3bb8ed22a07c3510b99d82bdab604bfa68e418eaf4cf9c67cd10c5",
+      "size": 1542
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "a1531807c36f3cf957d4f0dc6f68dd1d2654ccbc7eea2b6e8cc3dd57fd3c1148",
+      "size": 440
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "08bdb67b984aef262c73ed6fe107455576838f72a684f1f6295c2005592e373f",
+      "size": 275
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "geo",
+    "maps"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "geo",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/geo/0.1.0/geo-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

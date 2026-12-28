@@ -1,0 +1,86 @@
+# math 0.1.0 - integer math (Zepa division is integer). No permissions.
+export fn math_clamp(v, lo, hi):
+    if v < lo:
+        return lo
+    if v > hi:
+        return hi
+    return v
+export fn math_min(items):
+    if len(items) == 0:
+        raise "math: min of empty list"
+    let best = items[0]
+    for x in items:
+        if x < best:
+            best = x
+    return best
+export fn math_max(items):
+    if len(items) == 0:
+        raise "math: max of empty list"
+    let best = items[0]
+    for x in items:
+        if x > best:
+            best = x
+    return best
+export fn math_sum(items):
+    let total = 0
+    for x in items:
+        total = total + x
+    return total
+export fn math_product(items):
+    let total = 1
+    for x in items:
+        total = total * x
+    return total
+export fn math_gcd(a, b):
+    let x = abs(a)
+    let y = abs(b)
+    while y != 0:
+        let r = x % y
+        x = y
+        y = r
+    return x
+export fn math_lcm(a, b):
+    if a == 0 or b == 0:
+        return 0
+    return abs(a / math_gcd(a, b) * b)
+export fn math_pow(base, exp):
+    if exp < 0:
+        raise "math: negative exponent"
+    let out = 1
+    let i = 0
+    while i < exp:
+        out = out * base
+        i = i + 1
+    return out
+export fn math_factorial(n):
+    if n < 0:
+        raise "math: factorial of negative"
+    let out = 1
+    let i = 2
+    while i <= n:
+        out = out * i
+        i = i + 1
+    return out
+export fn math_is_prime(n):
+    if n < 2:
+        return false
+    let i = 2
+    while i * i <= n:
+        if n % i == 0:
+            return false
+        i = i + 1
+    return true
+export fn math_sign(n):
+    if n > 0:
+        return 1
+    if n < 0:
+        return 0 - 1
+    return 0
+export fn math_percent_permille(part, whole):
+    if whole == 0:
+        raise "math: percent of zero"
+    return part * 1000 / whole
+export fn math_is_even(n):
+    return n % 2 == 0
+export fn math_is_odd(n):
+    return n % 2 != 0

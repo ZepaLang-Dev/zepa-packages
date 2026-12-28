@@ -1,0 +1,55 @@
+{
+  "artifact": "android-0.1.0.pkg",
+  "checksum": "6c4522fcd80472be0f2bd4c2f3c3d2574cd31e1eeb3eb4bd4ab24fcdaef92cd7",
+  "dependencies": {},
+  "description": "Android helpers: dp/px, version code, permission names, deep links, FCM payload.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "3a594b2962dab029be497a419000029c2927ad919b8131fcf300ca9beadb5e31",
+      "size": 197
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "69bf57d16cbeeda76a8f6d25c35a2dd980529e8b7fa00b3dbc4776c15c4c5f7e",
+      "size": 214
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "94a91c8a272d3f731ac1be3c10b90b326da6c32289ce853313fcbf176415817b",
+      "size": 1263
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "6e5b258a2635ab1899a1dc94240c49f744201265347bd6768d6e07183cf2567c",
+      "size": 563
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "94442969f97ce6d49dac6f887545dd7abcdcf8e67e5768ca50ec102bd38b6599",
+      "size": 298
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "android",
+    "mobile",
+    "fcm",
+    "deep-link"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "android",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/android/0.1.0/android-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

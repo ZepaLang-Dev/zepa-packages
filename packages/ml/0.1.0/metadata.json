@@ -1,0 +1,55 @@
+{
+  "artifact": "ml-0.1.0.pkg",
+  "checksum": "dafffb2136ac641d87f384a89249159e36a56f9666fcd660072e4b814d2c1198",
+  "dependencies": {},
+  "description": "Machine-learning metrics: accuracy/precision/recall/F1 permille, confusion, split, normalize.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "5df69f56a2900dc4aec150fa256fb963b91a9aa35961ffe9a85962be5ca3ac90",
+      "size": 200
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "c87c4cb4b743c7a45ca158e3b310364ad4347212262ec166bec4fa5243060029",
+      "size": 217
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "23abb5e019a8de48cd153bdda9483474b21a8a74a4981afd8fc7659109720a03",
+      "size": 2660
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "faa1927a713e8e5251d419b41fd3f4b9ecc1e1215a815586090a736605bedbf7",
+      "size": 479
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "886b4f84d6d00775a08348035e8fb32c32a0c388d04ec7c07f7a0abde3e1d901",
+      "size": 306
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "ml",
+    "machine-learning",
+    "metrics",
+    "data"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "ml",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/ml/0.1.0/ml-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

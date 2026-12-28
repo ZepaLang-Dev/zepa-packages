@@ -1,0 +1,6 @@
+import "src/main"
+assert(retry_schedule(4, 100, 1000) == [100, 200, 400, 800], "schedule")
+assert(retry_delay_ms(10, 100, 1000) == 1000, "cap")
+assert(retry_total_ms(3, 100, 1000) == 700, "total")
+assert(retry_jitter_ms(1000, 1) >= 1000, "jitter")
+say "retry package: all tests passed"

@@ -1,0 +1,7 @@
+import "src/main"
+assert(contains(seo_meta_tags("A & B", "d", "https://x.test/", ""), "A &amp; B"), "meta")
+assert(contains(seo_robots(["/admin"], "https://x.test/s.xml"), "Disallow: /admin"), "robots")
+assert(contains(seo_sitemap(["https://x.test/"]), "<loc>https://x.test/</loc>"), "sitemap")
+assert(seo_slug("Hello World! 2026") == "hello-world-2026", "slug")
+assert(seo_is_https("https://x.test"), "https")
+say "seo package: all tests passed"

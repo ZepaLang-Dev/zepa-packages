@@ -1,0 +1,53 @@
+{
+  "artifact": "cache-0.1.0.pkg",
+  "checksum": "1464cccec4b2e1276e7b985954917b6e744814f38cb059e4cec5ce783345f481",
+  "dependencies": {},
+  "description": "LRU cache as pure data: get/put/evict, capacity bound.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "0c91ab7908c94a3d5464879cea8938213ef15ef126a8b9755e8ace9fbc58f530",
+      "size": 146
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "6c0a5e662240f0cef597a464960f63ab112be049a4e6ab09c9aa3871432ee0b3",
+      "size": 126
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "e45ec0d15b80cf5fc8a0230ab10006e8280a4fe0c697d11a0a28cde609bf3dd2",
+      "size": 1443
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "9740fdb44890a64bd9539c65738f89aae2920b7ca6c5a6e15abfaed866f2b07e",
+      "size": 335
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "05df9356ccfff824ff0bd4a8b047399bd0be2667899d4a7b390ab9cbf1528e24",
+      "size": 270
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "cache",
+    "data"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "cache",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/cache/0.1.0/cache-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

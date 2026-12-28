@@ -1,0 +1,50 @@
+# encoding 0.1.0 - over guest crypto builtins. No permissions.
+fn encoding_hex2(v):
+    let digits = "0123456789abcdef"
+    return substring(digits, v / 16, v / 16 + 1) + substring(digits, v % 16, v % 16 + 1)
+export fn encoding_hex_encode(text):
+    let out = ""
+    for c in codepoints(text):
+        if c > 255:
+            raise "encoding: hex_encode is byte text only (codepoint > 255)"
+        out = out + encoding_hex2(c)
+    return out
+fn encoding_hexval(ch):
+    let c = codepoints(lower(ch))[0]
+    if c >= 48 and c <= 57:
+        return c - 48
+    if c >= 97 and c <= 102:
+        return c - 87
+    raise "encoding: invalid hex digit: " + ch
+export fn encoding_hex_decode(text):
+    if len(text) % 2 != 0:
+        raise "encoding: hex length must be even"
+    let out = ""
+    let i = 0
+    while i < len(text):
+        let v = encoding_hexval(substring(text, i, i + 1)) * 16 + encoding_hexval(substring(text, i + 1, i + 2))
+        out = out + encoding_chr(v)
+        i = i + 2
+    return out
+fn encoding_chr(v):
+    let table = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+    if v == 10:
+        return "\n"
+    if v == 9:
+        return "\t"
+    if v < 32 or v > 126:
+        raise "encoding: hex_decode printable ASCII + tab/newline only"
+    return substring(table, v - 32, v - 31)
+export fn encoding_base64url_encode(text):
+    return base64url_encode(text)
+export fn encoding_base64url_decode(text):
+    return base64url_decode(text)
+export fn encoding_sha256(text):
+    return sha256(text)
+export fn encoding_hmac_sha256(key, message):
+    return hmac_sha256(key, message)
+export fn encoding_constant_equals(a, b):
+    return constant_time_equals(a, b)
+export fn encoding_uuid_from_seed(seed):
+    let h = sha256(seed)
+    return substring(h, 0, 8) + "-" + substring(h, 8, 12) + "-4" + substring(h, 13, 16) + "-a" + substring(h, 17, 20) + "-" + substring(h, 20, 32)

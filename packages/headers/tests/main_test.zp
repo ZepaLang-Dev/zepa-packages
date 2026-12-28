@@ -1,0 +1,8 @@
+import "src/main"
+let h = headers_parse("Content-Type: text/html\nX-Test: 1\n")
+assert(headers_get(h, "content-type", "") == "text/html", "get ci")
+assert(headers_has(h, "X-TEST"), "has ci")
+h = headers_set(h, "Accept", "application/json")
+assert(headers_get(h, "accept", "") == "application/json", "set")
+assert(not headers_has(headers_delete(h, "accept"), "accept"), "delete")
+say "headers package: all tests passed"

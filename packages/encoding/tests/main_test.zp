@@ -1,0 +1,8 @@
+import "src/main"
+assert(encoding_hex_encode("hi") == "6869", "hex")
+assert(encoding_hex_decode("6869") == "hi", "unhex")
+assert(encoding_base64url_decode(encoding_base64url_encode("hello")) == "hello", "b64 roundtrip")
+assert(len(encoding_sha256("x")) == 64, "sha len")
+assert(encoding_uuid_from_seed("a") == encoding_uuid_from_seed("a"), "uuid deterministic")
+assert(len(encoding_uuid_from_seed("a")) == 36, "uuid len")
+say "encoding package: all tests passed"

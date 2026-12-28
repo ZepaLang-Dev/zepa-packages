@@ -1,0 +1,10 @@
+# webhook 0.1.0 - sign/verify webhook payloads over guest crypto builtins.
+export fn webhook_sign(secret, payload):
+    return "sha256=" + hmac_sha256(secret, payload)
+export fn webhook_verify(secret, payload, signature):
+    return constant_time_equals(webhook_sign(secret, payload), signature)
+export fn webhook_event(event_type, data_json, timestamp):
+    return {"type": event_type, "created": timestamp, "data": from_json(data_json)}
+export fn webhook_signed_payload(secret, event_type, data_json, timestamp):
+    let body = json(webhook_event(event_type, data_json, timestamp))
+    return {"body": body, "signature": webhook_sign(secret, body)}

@@ -1,0 +1,31 @@
+# android 0.1.0 - pure Android helpers. Density is permille (2000 = xhdpi 2.0).
+export fn android_dp_to_px(dp, density_permille):
+    return dp * density_permille / 1000
+export fn android_px_to_dp(px, density_permille):
+    if density_permille <= 0:
+        raise "android: density must be positive"
+    return px * 1000 / density_permille
+export fn android_version_code(major, minor, patch):
+    return major * 10000 + minor * 100 + patch
+export fn android_permission(name):
+    return "android.permission." + upper(name)
+export fn android_deep_link(scheme, host, path):
+    let p = path
+    if not starts_with(p, "/"):
+        p = "/" + p
+    return scheme + "://" + host + p
+export fn android_fcm_payload(token, title, body):
+    return {"message": {"token": token, "notification": {"title": title, "body": body}}}
+export fn android_is_package_name(name):
+    let parts = split(name, ".")
+    if len(parts) < 2:
+        return false
+    for part in parts:
+        if part == "":
+            return false
+        let c = codepoints(substring(part, 0, 1))[0]
+        if not (c >= 97 and c <= 122):
+            return false
+    return true
+export fn android_intent_uri(uri, package_name):
+    return "intent://" + uri + "#Intent;package=" + package_name + ";end"

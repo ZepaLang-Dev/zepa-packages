@@ -1,0 +1,43 @@
+# mqtt 0.1.0 - pure MQTT topic helpers. No network, no permissions.
+export fn mqtt_build_topic(parts):
+    for part in parts:
+        if part == "" or contains(part, "/") or contains(part, "+") or contains(part, "#"):
+            raise "mqtt: bad topic level"
+    return join(parts, "/")
+export fn mqtt_topic_valid(topic):
+    return topic != "" and not contains(topic, "+") and not contains(topic, "#") and not starts_with(topic, "/") and not ends_with(topic, "/")
+export fn mqtt_filter_valid(filter_topic):
+    let levels = split(filter_topic, "/")
+    let i = 0
+    while i < len(levels):
+        if levels[i] == "":
+            return false
+        if levels[i] == "#" and i != len(levels) - 1:
+            return false
+        if contains(levels[i], "#") and levels[i] != "#":
+            return false
+        if contains(levels[i], "+") and levels[i] != "+":
+            return false
+        i = i + 1
+    return len(levels) > 0
+export fn mqtt_topic_match(filter_topic, topic):
+    if not mqtt_filter_valid(filter_topic) or not mqtt_topic_valid(topic):
+        return false
+    let f = split(filter_topic, "/")
+    let t = split(topic, "/")
+    let i = 0
+    while i < len(f):
+        if f[i] == "#":
+            return true
+        if i >= len(t):
+            return false
+        if f[i] != "+" and f[i] != t[i]:
+            return false
+        i = i + 1
+    return len(f) == len(t)
+export fn mqtt_qos_valid(qos):
+    return qos == 0 or qos == 1 or qos == 2
+export fn mqtt_message(topic, payload, qos, retained):
+    if not mqtt_topic_valid(topic) or not mqtt_qos_valid(qos):
+        raise "mqtt: bad topic or qos"
+    return {"topic": topic, "payload": payload, "qos": qos, "retained": retained}

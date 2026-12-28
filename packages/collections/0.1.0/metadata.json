@@ -1,0 +1,55 @@
+{
+  "artifact": "collections-0.1.0.pkg",
+  "checksum": "c6ffd69f670d2f5f19e047db228f528e8bf8013e4ddf5ba58f49cce7fd88a96a",
+  "dependencies": {},
+  "description": "List/map/set helpers: sort, unique, chunk, zip, pick/omit, set operations.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "52a833a5766bb92f4811441ceeed824bdd72fb95d3114d7f4665920d23514f91",
+      "size": 178
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "81314d9ecd346f0b191278f022b89d2a8e98f8dfc23d6a7462e8d3c389d08897",
+      "size": 152
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "0a25e2ff70e4a611d0c86a75e5eedcfdb7673e7d596a938bdbb8ddf02684cf1c",
+      "size": 2900
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "52a4a5e2cdc4d4a31f8f2ccef1c074f1393ec2f320007094fc2fc837e8efbf21",
+      "size": 567
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "3a09540b0bd6e51bd0f18bf21eee11f22905ac0e33ff236666d0c0bd364f8ecf",
+      "size": 296
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "collections",
+    "list",
+    "map",
+    "set"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "collections",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/collections/0.1.0/collections-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

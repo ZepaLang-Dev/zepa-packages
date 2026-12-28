@@ -1,0 +1,9 @@
+import "src/main"
+let m = router_match("/users/:id/posts/:post", "/users/7/posts/9")
+assert(m["matched"], "matched")
+assert(m["params"]["id"] == "7", "param")
+assert(not router_match("/users/:id", "/teams/7")["matched"], "no match")
+assert(router_build("/users/:id", {"id": 7}) == "/users/7", "build")
+let r = router_match_routes([{"name": "home", "pattern": "/"}, {"name": "user", "pattern": "/users/:id"}], "/users/3")
+assert(r["name"] == "user", "routes")
+say "router package: all tests passed"

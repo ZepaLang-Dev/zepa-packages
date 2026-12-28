@@ -1,0 +1,12 @@
+[package]
+name = "android"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Android helpers: dp/px, version code, permission names, deep links, FCM payload."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

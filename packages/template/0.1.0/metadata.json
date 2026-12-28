@@ -1,0 +1,53 @@
+{
+  "artifact": "template-0.1.0.pkg",
+  "checksum": "eb8f68dc6378e953183b17d79315b6423eeb031179261d200147995490af82e2",
+  "dependencies": {},
+  "description": "Tiny {{key}} template render + HTML escaping. No code execution.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "2c5ba30e48e4914a793965fc8f24ee10052ac1ae246573eda4ac0dbd0522a60c",
+      "size": 162
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "18aea9a65f8db23585f3a6e6926600afb577ceaf7da7c27dc628ec2628f248ef",
+      "size": 139
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "88952ff83f736d6da1f5924653699ceaf21ced34066fb83d6c51c28a44d3278b",
+      "size": 1540
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "ad447d3411aa06bfaa18678f56d446001bdea6700875d6c8c12e6255e0f99696",
+      "size": 293
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "fc515d8b5083f8ecc4ab6997cea6cadcfd8761a8c4fd1b0681615a8d3d24559d",
+      "size": 283
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "template",
+    "html"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "template",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/template/0.1.0/template-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

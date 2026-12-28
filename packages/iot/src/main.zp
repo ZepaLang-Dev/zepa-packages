@@ -1,0 +1,35 @@
+# iot 0.1.0 - pure IoT helpers. Temperatures are x10 integers (255 = 25.5C).
+export fn iot_celsius_x10_to_fahrenheit_x10(c_x10):
+    return c_x10 * 9 / 5 + 320
+export fn iot_fahrenheit_x10_to_celsius_x10(f_x10):
+    return (f_x10 - 320) * 5 / 9
+export fn iot_sensor_ok(value, lo, hi):
+    return value >= lo and value <= hi
+export fn iot_alert_level(value, warn, critical):
+    if value >= critical:
+        return "critical"
+    if value >= warn:
+        return "warn"
+    return "ok"
+export fn iot_telemetry(device_id, metric, value, timestamp):
+    return {"device": device_id, "metric": metric, "value": value, "ts": timestamp}
+export fn iot_battery_percent(millivolts, empty_mv, full_mv):
+    if full_mv <= empty_mv:
+        raise "iot: full_mv must exceed empty_mv"
+    let pct = (millivolts - empty_mv) * 100 / (full_mv - empty_mv)
+    if pct < 0:
+        return 0
+    if pct > 100:
+        return 100
+    return pct
+export fn iot_duty_cycle_permille(on_ms, period_ms):
+    if period_ms <= 0:
+        raise "iot: period must be positive"
+    return on_ms * 1000 / period_ms
+export fn iot_average(values):
+    if len(values) == 0:
+        raise "iot: empty list"
+    let total = 0
+    for v in values:
+        total = total + v
+    return total / len(values)

@@ -1,0 +1,87 @@
+# ml 0.1.0 - pure ML metrics. Rates are integer permille. No permissions.
+fn ml_check(pred, actual):
+    if len(pred) != len(actual) or len(pred) == 0:
+        raise "ml: lists must match and be non-empty"
+export fn ml_accuracy_permille(pred, actual):
+    ml_check(pred, actual)
+    let ok = 0
+    let i = 0
+    while i < len(pred):
+        if pred[i] == actual[i]:
+            ok = ok + 1
+        i = i + 1
+    return ok * 1000 / len(pred)
+export fn ml_confusion(pred, actual, positive):
+    ml_check(pred, actual)
+    let tp = 0
+    let fp = 0
+    let tn = 0
+    let fn_count = 0
+    let i = 0
+    while i < len(pred):
+        if pred[i] == positive and actual[i] == positive:
+            tp = tp + 1
+        elif pred[i] == positive:
+            fp = fp + 1
+        elif actual[i] == positive:
+            fn_count = fn_count + 1
+        else:
+            tn = tn + 1
+        i = i + 1
+    return {"tp": tp, "fp": fp, "tn": tn, "fn": fn_count}
+export fn ml_precision_permille(pred, actual, positive):
+    let c = ml_confusion(pred, actual, positive)
+    if c["tp"] + c["fp"] == 0:
+        return 0
+    return c["tp"] * 1000 / (c["tp"] + c["fp"])
+export fn ml_recall_permille(pred, actual, positive):
+    let c = ml_confusion(pred, actual, positive)
+    if c["tp"] + c["fn"] == 0:
+        return 0
+    return c["tp"] * 1000 / (c["tp"] + c["fn"])
+export fn ml_f1_permille(pred, actual, positive):
+    let p = ml_precision_permille(pred, actual, positive)
+    let r = ml_recall_permille(pred, actual, positive)
+    if p + r == 0:
+        return 0
+    return 2 * p * r / (p + r)
+export fn ml_split(items, test_percent):
+    if test_percent < 0 or test_percent > 100:
+        raise "ml: test_percent 0-100"
+    let test_n = len(items) * test_percent / 100
+    let train = []
+    let test = []
+    let i = 0
+    while i < len(items):
+        if i < len(items) - test_n:
+            train = append(train, items[i])
+        else:
+            test = append(test, items[i])
+        i = i + 1
+    return {"train": train, "test": test}
+export fn ml_normalize_permille(values):
+    if len(values) == 0:
+        raise "ml: empty list"
+    let lo = values[0]
+    let hi = values[0]
+    for v in values:
+        if v < lo:
+            lo = v
+        if v > hi:
+            hi = v
+    let out = []
+    for v in values:
+        if hi == lo:
+            out = append(out, 0)
+        else:
+            out = append(out, (v - lo) * 1000 / (hi - lo))
+    return out
+export fn ml_dot(a, b):
+    if len(a) != len(b):
+        raise "ml: vectors must match"
+    let total = 0
+    let i = 0
+    while i < len(a):
+        total = total + a[i] * b[i]
+        i = i + 1
+    return total

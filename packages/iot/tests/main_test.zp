@@ -1,0 +1,9 @@
+import "src/main"
+assert(iot_celsius_x10_to_fahrenheit_x10(250) == 770, "c2f")
+assert(iot_fahrenheit_x10_to_celsius_x10(770) == 250, "f2c")
+assert(iot_sensor_ok(50, 0, 100), "ok")
+assert(iot_alert_level(95, 80, 90) == "critical", "alert")
+assert(iot_telemetry("d1", "temp", 250, 9)["device"] == "d1", "telemetry")
+assert(iot_battery_percent(3700, 3300, 4200) == 44, "battery")
+assert(iot_duty_cycle_permille(250, 1000) == 250, "duty")
+say "iot package: all tests passed"

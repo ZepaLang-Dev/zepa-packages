@@ -1,0 +1,8 @@
+import "src/main"
+let cfg = toml_parse("title = \"Demo\"\ncount = 3\non = true\ntags = [\"a\", \"b\"]\n[server]\nport = 8080\n")
+assert(toml_get(cfg, "", "title", "") == "Demo", "title")
+assert(toml_get(cfg, "", "count", 0) == 3, "int")
+assert(toml_get(cfg, "", "tags", []) == ["a", "b"], "list")
+assert(toml_get(cfg, "server", "port", 0) == 8080, "section")
+assert(contains(toml_encode(cfg), "[server]"), "encode")
+say "toml package: all tests passed"

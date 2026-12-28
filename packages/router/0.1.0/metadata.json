@@ -1,0 +1,53 @@
+{
+  "artifact": "router-0.1.0.pkg",
+  "checksum": "809daad6f69d9977d4db6ec8edf2fcdb5ae285f4f11e6a03ca19e3cd6b177826",
+  "dependencies": {},
+  "description": "Path router: /users/:id pattern match and path building.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "4bd8e81ceb62e626f55b0d67b969fb8b22cd8e17dd36df78aaccdcde6000cb29",
+      "size": 150
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "cb242fb444135ebad772a5f3f02b85efbb3b69cfada670b82f5dd50d08a6257e",
+      "size": 129
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "b38ae7393ee1350837416c410b45421adc55fb9fa7949febffe18e8b4a2d3134",
+      "size": 1707
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "bebaf97d2ee96f5959d6d4df8c5cf749bb853c818e6b507116a9dc390986fefa",
+      "size": 498
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "5874ba2e272abfcf6bed830a5da73e38ec05979e5ce06296ecf741560d2bf4e9",
+      "size": 273
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "router",
+    "web"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "router",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/router/0.1.0/router-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

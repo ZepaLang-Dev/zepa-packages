@@ -1,0 +1,53 @@
+{
+  "artifact": "i18n-0.1.0.pkg",
+  "checksum": "e90f9bc4b9931a2e50c4407154bc0b21a97b75eba265349d9d9bfe266eedf5ec",
+  "dependencies": {},
+  "description": "i18n helpers: message format, plural rules EN/MM, number grouping.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "7d74f9790645465c921f31e350fe64f595e4922330acc99bbb6af2004c887d3f",
+      "size": 156
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "870e48f85d995cd28873050c186e8d503087560c9e3b6c34dcc91f0f668c822e",
+      "size": 137
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "9c0f2aef2502fab3900f7d96524a7307959a6f72e93f815d21dee805a0374f73",
+      "size": 1007
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "bd40771d2be968bc8e41d82e3ed9a187b170a54329359f05d1fd573b5a630ba1",
+      "size": 414
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "31542576cb430ed4138a392306c25610417e6d587d74dfbde9ca410c4dd5626a",
+      "size": 281
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "i18n",
+    "locale"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "i18n",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/i18n/0.1.0/i18n-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

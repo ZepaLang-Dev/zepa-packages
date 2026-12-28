@@ -1,0 +1,46 @@
+# headers 0.1.0 - keys normalized to lower case. No permissions.
+export fn headers_normalize(name):
+    return lower(trim(name))
+export fn headers_set(headers, name, value):
+    headers[headers_normalize(name)] = value
+    return headers
+export fn headers_get(headers, name, fallback):
+    let key = headers_normalize(name)
+    for k in keys(headers):
+        if k == key:
+            return headers[k]
+    return fallback
+export fn headers_has(headers, name):
+    let key = headers_normalize(name)
+    for k in keys(headers):
+        if k == key:
+            return true
+    return false
+export fn headers_delete(headers, name):
+    let key = headers_normalize(name)
+    let out = {}
+    for k in keys(headers):
+        if k != key:
+            out[k] = headers[k]
+    return out
+export fn headers_parse(text):
+    let out = {}
+    for raw in split(replace(text, "\r\n", "\n"), "\n"):
+        let line = trim(raw)
+        if line == "":
+            continue
+        let colon = 0 - 1
+        let i = 0
+        while i < len(line):
+            if substring(line, i, i + 1) == ":" and colon < 0:
+                colon = i
+            i = i + 1
+        if colon < 0:
+            raise "headers: expected Name: value: " + line
+        out[headers_normalize(substring(line, 0, colon))] = trim(substring(line, colon + 1, len(line)))
+    return out
+export fn headers_encode(headers):
+    let lines = []
+    for k in keys(headers):
+        lines = append(lines, k + ": " + str(headers[k]))
+    return join(lines, "\n")

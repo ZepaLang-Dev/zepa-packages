@@ -1,0 +1,6 @@
+import "src/main"
+assert(mime_from_filename("photo.JPG") == "image/jpeg", "jpg")
+assert(mime_from_extension(".json") == "application/json", "json")
+assert(mime_from_filename("noext") == "application/octet-stream", "fallback")
+assert(mime_is_image("image/png"), "image")
+say "mime package: all tests passed"

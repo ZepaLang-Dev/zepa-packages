@@ -1,0 +1,53 @@
+{
+  "artifact": "html-0.1.0.pkg",
+  "checksum": "05753c61c727be043265fc10da49e6f1534e7e25273b20407ed5b85cccdd952f",
+  "dependencies": {},
+  "description": "HTML helpers: escape, builders, strip tags.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "4c461edf743a870e704bee306f369f860963255e5f98bb71129c47602006de4c",
+      "size": 133
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "59976eb066d4925252e1ae72a8ad4e8352084794a2f30b5f902b640e59c1ce09",
+      "size": 114
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "078aead773fc659a32a5a2298f1ada46e2bf16c03e7a14e43975dbf74db9c3f7",
+      "size": 1921
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "3dd7cdf62dcf4cfef36adc44b3e905eacb33a6a0e744bab9ab837733ba35880a",
+      "size": 413
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "f98409f95c83656d6c7a6f69f8f568f1f2e00d94f1a0689efdb9e2712abd7cc6",
+      "size": 258
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "html",
+    "web"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "html",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/html/0.1.0/html-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

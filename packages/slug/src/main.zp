@@ -1,0 +1,36 @@
+# slug 0.1.0 - ASCII slugs. No permissions.
+export fn slugify(text):
+    let out = ""
+    let last_dash = true
+    let i = 0
+    let s = lower(text)
+    while i < len(s):
+        let c = codepoints(substring(s, i, i + 1))[0]
+        let alnum = c >= 48 and c <= 57 or c >= 97 and c <= 122
+        if alnum:
+            out = out + substring(s, i, i + 1)
+            last_dash = false
+        elif not last_dash:
+            out = out + "-"
+            last_dash = true
+        i = i + 1
+    if ends_with(out, "-"):
+        out = substring(out, 0, len(out) - 1)
+    return out
+export fn slug_is_valid(text):
+    if text == "" or starts_with(text, "-") or ends_with(text, "-"):
+        return false
+    return slugify(text) == text
+export fn slug_unique(text, taken):
+    let base = slugify(text)
+    let candidate = base
+    let n = 2
+    while true:
+        let found = false
+        for x in taken:
+            if x == candidate:
+                found = true
+        if not found:
+            return candidate
+        candidate = base + "-" + str(n)
+        n = n + 1

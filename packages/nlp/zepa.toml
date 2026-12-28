@@ -1,0 +1,12 @@
+[package]
+name = "nlp"
+version = "0.1.0"
+main = "src/main.zp"
+description = "NLP helpers: tokenize, word frequency, top words, stopwords, simple sentiment."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

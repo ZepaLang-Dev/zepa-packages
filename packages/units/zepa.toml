@@ -1,0 +1,12 @@
+[package]
+name = "units"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Units: bytes/duration/length format+parse, temperature permille."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

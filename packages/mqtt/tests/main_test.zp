@@ -1,0 +1,8 @@
+import "src/main"
+assert(mqtt_build_topic(["home", "kitchen", "temp"]) == "home/kitchen/temp", "build")
+assert(mqtt_topic_match("home/+/temp", "home/kitchen/temp"), "plus")
+assert(mqtt_topic_match("home/#", "home/kitchen/temp"), "hash")
+assert(not mqtt_topic_match("home/+/temp", "home/kitchen/hum"), "nomatch")
+assert(mqtt_filter_valid("a/#/b") == false, "bad filter")
+assert(mqtt_message("a/b", "hi", 1, true)["qos"] == 1, "msg")
+say "mqtt package: all tests passed"

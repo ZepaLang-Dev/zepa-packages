@@ -1,0 +1,72 @@
+# stats 0.1.0 - integer statistics. Mean/variance are integer (floor). No permissions.
+fn stats_sorted(items):
+    let out = []
+    for x in items:
+        out = append(out, x)
+    let i = 0
+    while i < len(out):
+        let j = 0
+        while j + 1 < len(out) - i:
+            if out[j] > out[j + 1]:
+                let t = out[j]
+                out[j] = out[j + 1]
+                out[j + 1] = t
+            j = j + 1
+        i = i + 1
+    return out
+fn stats_need(items):
+    if len(items) == 0:
+        raise "stats: empty list"
+export fn stats_sum(items):
+    let total = 0
+    for x in items:
+        total = total + x
+    return total
+export fn stats_mean(items):
+    stats_need(items)
+    return stats_sum(items) / len(items)
+export fn stats_median(items):
+    stats_need(items)
+    let s = stats_sorted(items)
+    let n = len(s)
+    if n % 2 == 1:
+        return s[n / 2]
+    return (s[n / 2 - 1] + s[n / 2]) / 2
+export fn stats_mode(items):
+    stats_need(items)
+    let best = items[0]
+    let best_count = 0
+    for x in items:
+        let c = 0
+        for y in items:
+            if y == x:
+                c = c + 1
+        if c > best_count:
+            best_count = c
+            best = x
+    return best
+export fn stats_min(items):
+    stats_need(items)
+    return stats_sorted(items)[0]
+export fn stats_max(items):
+    stats_need(items)
+    let s = stats_sorted(items)
+    return s[len(s) - 1]
+export fn stats_range(items):
+    return stats_max(items) - stats_min(items)
+export fn stats_variance(items):
+    stats_need(items)
+    let m = stats_mean(items)
+    let total = 0
+    for x in items:
+        total = total + (x - m) * (x - m)
+    return total / len(items)
+export fn stats_percentile(items, p):
+    stats_need(items)
+    if p < 0 or p > 100:
+        raise "stats: percentile 0-100"
+    let s = stats_sorted(items)
+    let idx = p * (len(s) - 1) / 100
+    return s[idx]
+export fn stats_summary(items):
+    return {"count": len(items), "sum": stats_sum(items), "mean": stats_mean(items), "median": stats_median(items), "min": stats_min(items), "max": stats_max(items)}

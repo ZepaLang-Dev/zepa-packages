@@ -1,0 +1,53 @@
+{
+  "artifact": "xml-0.1.0.pkg",
+  "checksum": "342dabe84cfebd5fd831271b2c1fcf403c77d78f92533d98913c63c08e007331",
+  "dependencies": {},
+  "description": "XML subset: escape, element builder, simple parse to maps.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "55510d072e93f73c3dc56dd851317bf4a26c3e7ac38baadc6940520f4613d04f",
+      "size": 146
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "d106b92f6bee1813206235a50aca0617435addd716132fcbbaf991eb8840d82a",
+      "size": 128
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "4a61b514bee52655a0fa8bcd67fff9f014c151261fd060851e581dc22c6ba4cd",
+      "size": 2694
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "0f4234f494c63444c0581c07b677058b501ce765b4a14b8c3de0ea8d339b3504",
+      "size": 457
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "1306b3b01cb2c9dd443961a503d245917140c4217b9513edcaaeccf181891f1e",
+      "size": 272
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "xml",
+    "data"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "xml",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/xml/0.1.0/xml-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

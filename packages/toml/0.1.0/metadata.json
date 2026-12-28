@@ -1,0 +1,53 @@
+{
+  "artifact": "toml-0.1.0.pkg",
+  "checksum": "50dd3c51d47570563ff517534cc310919f888b56c75d6870d8706efdf954ce0e",
+  "dependencies": {},
+  "description": "TOML subset parse/encode: sections, strings, integers, booleans, string lists.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "309675eb46258e3da3247a76eaeb0c39e71cafb4c93bb8178fe067e426e948a0",
+      "size": 168
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "3bf0c18d67ed72043338b849662b81af5d219eff1a476c02ed087df4b002b1bd",
+      "size": 149
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "c8c7d024ddbb0425d933131f4b3ddb2c338fc311961910d2b73b8d5e83064e66",
+      "size": 2845
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "7f1283b0875eb77e508f533ee07dbf2adc8ac9e106260cc0c92996268020ee3b",
+      "size": 453
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "5f66716bc9b5415dfd93e2eba52d56dbe1ea3d5ed9177f038608da5eccd0d7ee",
+      "size": 293
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "toml",
+    "config"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "toml",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/toml/0.1.0/toml-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

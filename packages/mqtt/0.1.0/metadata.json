@@ -1,0 +1,54 @@
+{
+  "artifact": "mqtt-0.1.0.pkg",
+  "checksum": "21219dd07318b5f5e4af2d2e16ad0d24b00cdcc7ebf2e8bdf9739b7c813fdbeb",
+  "dependencies": {},
+  "description": "MQTT helpers: topic build/validate, +/# wildcard match, QoS, message envelope.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "a2f1f0a7fc942cdbae1aa24c9bc9d108f6bc769d6aea4b1e0cd4041c8034d698",
+      "size": 189
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "85351272c9493171332bc80f2346e9af63758fc5fe79e3c3765e4b936d6ef1e3",
+      "size": 203
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "11ec3727f810e3755507230d0f0e5f88e77eafbb083b605748412571fb3b03cd",
+      "size": 1706
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "9428e9903edd7dfdbe7e01fd3814603070e58150744d722aeff28c155f0fa807",
+      "size": 469
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "f77b582bcf9f4977ee174ec2d0390768307f78d45e49c6476a243a3b6f599682",
+      "size": 293
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "mqtt",
+    "iot",
+    "messaging"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "mqtt",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/mqtt/0.1.0/mqtt-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

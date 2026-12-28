@@ -37,6 +37,45 @@ A **static registry**: plain files served by GitHub Pages, no server.
 | `path` | 0.1.0 | none | Path text join/basename/dirname/extension/normalize (needs Zepa >=2.13.0) |
 | `money` | 0.1.0 | none | Minor-unit parse/format/add/sub/split (needs Zepa >=2.13.0) |
 | `color` | 0.1.0 | none | Hex/RGB parse/mix/lighten/darken/luminance (needs Zepa >=2.13.0) |
+| `text` | 0.1.0 | none | Text helpers: pad, repeat, reverse, truncate, title, case conversion, wrap. (needs Zepa >=2.13.0) |
+| `collections` | 0.1.0 | none | List/map/set helpers: sort, unique, chunk, zip, pick/omit, set operations. (needs Zepa >=2.13.0) |
+| `math` | 0.1.0 | none | Integer math: clamp, gcd/lcm, pow, prime, factorial, percent permille. (needs Zepa >=2.13.0) |
+| `stats` | 0.1.0 | none | Statistics over integer lists: mean, median, mode, variance, percentile. (needs Zepa >=2.13.0) |
+| `encoding` | 0.1.0 | none | Encoding/hash helpers: hex, base64url, SHA-256, HMAC, deterministic UUID. (needs Zepa >=2.13.0) |
+| `ini` | 0.1.0 | none | INI config text parse/encode: sections, key=value, comments. (needs Zepa >=2.13.0) |
+| `template` | 0.1.0 | none | Tiny {{key}} template render + HTML escaping. No code execution. (needs Zepa >=2.13.0) |
+| `glob` | 0.1.0 | none | Glob matching: * ? and character-free patterns, match_any. (needs Zepa >=2.13.0) |
+| `mime` | 0.1.0 | none | MIME type by file extension + category checks. Text only. (needs Zepa >=2.13.0) |
+| `toml` | 0.1.0 | none | TOML subset parse/encode: sections, strings, integers, booleans, string lists. (needs Zepa >=2.13.0) |
+| `yaml` | 0.1.0 | none | YAML subset parse/encode: nested maps by indent, lists, scalars. (needs Zepa >=2.13.0) |
+| `xml` | 0.1.0 | none | XML subset: escape, element builder, simple parse to maps. (needs Zepa >=2.13.0) |
+| `html` | 0.1.0 | none | HTML helpers: escape, builders, strip tags. (needs Zepa >=2.13.0) |
+| `diff` | 0.1.0 | none | Line diff (LCS): unified-style output and similarity permille. (needs Zepa >=2.13.0) |
+| `pagination` | 0.1.0 | none | Pagination: page slice, meta, page window. (needs Zepa >=2.13.0) |
+| `cache` | 0.1.0 | none | LRU cache as pure data: get/put/evict, capacity bound. (needs Zepa >=2.13.0) |
+| `queue` | 0.1.0 | none | Queue and stack as pure data. (needs Zepa >=2.13.0) |
+| `retry` | 0.1.0 | none | Retry backoff schedules: exponential, capped, deterministic jitter. (needs Zepa >=2.13.0) |
+| `geo` | 0.1.0 | none | Geo helpers in microdegrees: distance approx, bbox, midpoint. (needs Zepa >=2.13.0) |
+| `phone` | 0.1.0 | none | Myanmar phone normalize/format/operator prefix, international form. (needs Zepa >=2.13.0) |
+| `i18n` | 0.1.0 | none | i18n helpers: message format, plural rules EN/MM, number grouping. (needs Zepa >=2.13.0) |
+| `units` | 0.1.0 | none | Units: bytes/duration/length format+parse, temperature permille. (needs Zepa >=2.13.0) |
+| `slug` | 0.1.0 | none | Slugify, slug check, unique slug. (needs Zepa >=2.13.0) |
+| `password` | 0.1.0 | none | Password strength and policy checks. Generation needs CSPRNG (not included). (needs Zepa >=2.13.0) |
+| `cookies` | 0.1.0 | none | Cookie header parse/build and Set-Cookie builder. (needs Zepa >=2.13.0) |
+| `headers` | 0.1.0 | none | HTTP headers: case-insensitive map, parse/encode text block. (needs Zepa >=2.13.0) |
+| `router` | 0.1.0 | none | Path router: /users/:id pattern match and path building. (needs Zepa >=2.13.0) |
+| `cron` | 0.1.0 | none | Cron expression parse/match/next minute (5 fields). (needs Zepa >=2.13.0) |
+| `cli` | 0.1.0 | none | CLI argument parsing over a list: flags, values, positionals, help. (needs Zepa >=2.13.0) |
+| `terminal` | 0.1.0 | none | Terminal ANSI colors/styles, strip, visible width pad. (needs Zepa >=2.13.0) |
+| `ai` | 0.1.0 | none | AI helpers: token estimate, text chunking, chat messages, embedding cosine/top-k (integer permille). (needs Zepa >=2.13.0) |
+| `ml` | 0.1.0 | none | Machine-learning metrics: accuracy/precision/recall/F1 permille, confusion, split, normalize. (needs Zepa >=2.13.0) |
+| `nlp` | 0.1.0 | none | NLP helpers: tokenize, word frequency, top words, stopwords, simple sentiment. (needs Zepa >=2.13.0) |
+| `seo` | 0.1.0 | none | Web SEO helpers: meta/OpenGraph tags, robots.txt, sitemap.xml, slug. (needs Zepa >=2.13.0) |
+| `webhook` | 0.1.0 | none | Webhook helpers: HMAC-SHA256 sign/verify payloads, event envelope. (needs Zepa >=2.13.0) |
+| `android` | 0.1.0 | none | Android helpers: dp/px, version code, permission names, deep links, FCM payload. (needs Zepa >=2.13.0) |
+| `iot` | 0.1.0 | none | IoT helpers: temperature x10, sensor ranges/alerts, telemetry, battery percent. (needs Zepa >=2.13.0) |
+| `mqtt` | 0.1.0 | none | MQTT helpers: topic build/validate, +/# wildcard match, QoS, message envelope. (needs Zepa >=2.13.0) |
+| `geojson` | 0.1.0 | none | GeoJSON helpers: scaled-integer points/features/collections, bbox, validation. (needs Zepa >=2.13.0) |
 
 ## Honest status
 

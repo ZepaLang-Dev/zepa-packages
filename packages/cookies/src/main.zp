@@ -1,0 +1,30 @@
+# cookies 0.1.0 - pure header text. No permissions.
+export fn cookies_parse(header):
+    let out = {}
+    for part in split(header, ";"):
+        let item = trim(part)
+        if item == "":
+            continue
+        let kv = split(item, "=")
+        if len(kv) >= 2:
+            out[trim(kv[0])] = trim(substring(item, len(kv[0]) + 1, len(item)))
+    return out
+export fn cookies_get(header, name, fallback):
+    let parsed = cookies_parse(header)
+    for k in keys(parsed):
+        if k == name:
+            return parsed[k]
+    return fallback
+export fn cookies_build(values):
+    let parts = []
+    for k in keys(values):
+        parts = append(parts, k + "=" + str(values[k]))
+    return join(parts, "; ")
+export fn cookies_set_cookie(name, value, options):
+    let out = name + "=" + value
+    for k in keys(options):
+        if options[k] == true:
+            out = out + "; " + k
+        elif options[k] != false:
+            out = out + "; " + k + "=" + str(options[k])
+    return out

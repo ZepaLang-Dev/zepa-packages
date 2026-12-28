@@ -1,0 +1,8 @@
+import "src/main"
+assert(nlp_tokenize("Hello, World!") == ["hello", "world"], "tok")
+assert(nlp_word_freq("a b a")["a"] == 2, "freq")
+assert(nlp_top_words("x y x", 1)[0]["word"] == "x", "top")
+assert(nlp_remove_stopwords("the cat and dog") == ["cat", "dog"], "stop")
+assert(nlp_sentiment_score("good and bad") == 0, "sent")
+assert(nlp_sentence_count("Hi. Bye!") == 2, "sentences")
+say "nlp package: all tests passed"

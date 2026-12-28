@@ -1,0 +1,55 @@
+{
+  "artifact": "geojson-0.1.0.pkg",
+  "checksum": "21a623f677257a4510cf18ce55655c9f805cd992e1c5d6f9ed2dd6f8e77c8e8e",
+  "dependencies": {},
+  "description": "GeoJSON helpers: scaled-integer points/features/collections, bbox, validation.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "1ec6f96f2167b980ff6832efe8ea4fc680cd53e7150322c3c8cbabc64b0ef8c1",
+      "size": 195
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "0121ed35f9a00da87460e5a6c4243006a1037fe8b05fa53d86478f38d202b255",
+      "size": 223
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "0d805bd02da77f3de541f3ed1ee41e532cacaa75ff86c6ccaddd0de17a7ed2bc",
+      "size": 1229
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "71edac73f9cb0aaf113a99431aa8078b393863199fa6a10c501f2678fa287911",
+      "size": 402
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "7c2365c53110227f63fd655af90595858b6e2c086f49597911b4c1291e72e08b",
+      "size": 296
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "geojson",
+    "geo",
+    "maps",
+    "web"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "geojson",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/geojson/0.1.0/geojson-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

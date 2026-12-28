@@ -1,0 +1,41 @@
+# template 0.1.0 - {{key}} substitution only, no code execution. No permissions.
+export fn template_escape_html(text):
+    let out = replace(text, "&", "&amp;")
+    out = replace(out, "<", "&lt;")
+    out = replace(out, ">", "&gt;")
+    out = replace(out, "\"", "&quot;")
+    return out
+export fn template_render(text, values):
+    let out = text
+    for k in keys(values):
+        out = replace(out, "{{" + k + "}}", str(values[k]))
+        out = replace(out, "{{ " + k + " }}", str(values[k]))
+    return out
+export fn template_render_escaped(text, values):
+    let out = text
+    for k in keys(values):
+        out = replace(out, "{{" + k + "}}", template_escape_html(str(values[k])))
+        out = replace(out, "{{ " + k + " }}", template_escape_html(str(values[k])))
+    return out
+export fn template_missing(text, values):
+    let missing = []
+    let rest = text
+    while contains(rest, "{{"):
+        let start = 0
+        while substring(rest, start, start + 2) != "{{":
+            start = start + 1
+        let tail = substring(rest, start + 2, len(rest))
+        if not contains(tail, "}}"):
+            raise "template: unclosed {{"
+        let end = 0
+        while substring(tail, end, end + 2) != "}}":
+            end = end + 1
+        let key = trim(substring(tail, 0, end))
+        let found = false
+        for k in keys(values):
+            if k == key:
+                found = true
+        if not found:
+            missing = append(missing, key)
+        rest = substring(tail, end + 2, len(tail))
+    return missing

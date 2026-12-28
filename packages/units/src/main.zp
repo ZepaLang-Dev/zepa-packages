@@ -1,0 +1,58 @@
+# units 0.1.0 - integer based. No permissions.
+export fn units_format_bytes(n):
+    if n < 1024:
+        return str(n) + " B"
+    if n < 1048576:
+        return str(n / 1024) + " KiB"
+    if n < 1073741824:
+        return str(n / 1048576) + " MiB"
+    return str(n / 1073741824) + " GiB"
+fn units_number(text):
+    let n = 0
+    let i = 0
+    let seen = false
+    while i < len(text):
+        let c = codepoints(substring(text, i, i + 1))[0]
+        if c >= 48 and c <= 57:
+            n = n * 10 + c - 48
+            seen = true
+        elif seen:
+            return n
+        i = i + 1
+    return n
+export fn units_parse_bytes(text):
+    let n = units_number(text)
+    let t = lower(text)
+    if contains(t, "gib") or contains(t, "gb"):
+        return n * 1073741824
+    if contains(t, "mib") or contains(t, "mb"):
+        return n * 1048576
+    if contains(t, "kib") or contains(t, "kb"):
+        return n * 1024
+    return n
+export fn units_format_duration(seconds):
+    let h = seconds / 3600
+    let m = seconds % 3600 / 60
+    let s = seconds % 60
+    if h > 0:
+        return str(h) + "h " + str(m) + "m " + str(s) + "s"
+    if m > 0:
+        return str(m) + "m " + str(s) + "s"
+    return str(s) + "s"
+export fn units_parse_duration(text):
+    let total = 0
+    for part in split(trim(text), " "):
+        let n = units_number(part)
+        if ends_with(part, "h"):
+            total = total + n * 3600
+        elif ends_with(part, "m"):
+            total = total + n * 60
+        elif ends_with(part, "s"):
+            total = total + n
+    return total
+export fn units_mm_to_m(mm):
+    return mm / 1000
+export fn units_c_to_f_permille(celsius):
+    return celsius * 1800 + 32000
+export fn units_f_to_c_permille(fahrenheit):
+    return (fahrenheit - 32) * 5000 / 9

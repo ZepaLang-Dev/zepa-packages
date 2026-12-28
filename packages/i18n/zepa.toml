@@ -1,0 +1,12 @@
+[package]
+name = "i18n"
+version = "0.1.0"
+main = "src/main.zp"
+description = "i18n helpers: message format, plural rules EN/MM, number grouping."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

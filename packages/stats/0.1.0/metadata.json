@@ -1,0 +1,54 @@
+{
+  "artifact": "stats-0.1.0.pkg",
+  "checksum": "991dcd38b7e6663cd654e2b93af73bfc3a322433fa04da4994008e1e3bf34de0",
+  "dependencies": {},
+  "description": "Statistics over integer lists: mean, median, mode, variance, percentile.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "8fc5e7ae25f0ffe46d4991f513d8a112c29c4c6000bfbc3d075cd4626cbb46a4",
+      "size": 164
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "583a195a20fca404bc87dd504afd414eb8b70a8048047a58dba67af0600a82fc",
+      "size": 144
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "46fbf96a6c4ce9b8c9cba0b740059da584c591fa9dfecb89f2569709f368c630",
+      "size": 2100
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "e0719d6c3ad2f5264c957c781b59e3b88448eb98b029df1a2cdb363683633177",
+      "size": 359
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "a4d68268bc7ea36dd27f5baa941db1dc9782f62ab43136a02932726aa6d1b375",
+      "size": 288
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "stats",
+    "statistics",
+    "data"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "stats",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/stats/0.1.0/stats-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

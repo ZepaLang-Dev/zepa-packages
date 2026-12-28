@@ -1,0 +1,12 @@
+[package]
+name = "collections"
+version = "0.1.0"
+main = "src/main.zp"
+description = "List/map/set helpers: sort, unique, chunk, zip, pick/omit, set operations."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

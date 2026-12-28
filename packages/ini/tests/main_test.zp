@@ -1,0 +1,7 @@
+import "src/main"
+let cfg = ini_parse("title = Demo\n[server]\nhost = localhost\nport = 8080\n; comment\n")
+assert(ini_get(cfg, "", "title", "") == "Demo", "root key")
+assert(ini_get(cfg, "server", "port", "") == "8080", "section key")
+assert(ini_get(cfg, "server", "missing", "x") == "x", "fallback")
+assert(contains(ini_encode(cfg), "[server]"), "encode")
+say "ini package: all tests passed"

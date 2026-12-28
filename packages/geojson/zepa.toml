@@ -1,0 +1,12 @@
+[package]
+name = "geojson"
+version = "0.1.0"
+main = "src/main.zp"
+description = "GeoJSON helpers: scaled-integer points/features/collections, bbox, validation."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

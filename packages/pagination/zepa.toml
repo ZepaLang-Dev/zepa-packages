@@ -1,0 +1,12 @@
+[package]
+name = "pagination"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Pagination: page slice, meta, page window."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

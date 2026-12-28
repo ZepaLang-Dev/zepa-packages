@@ -1,0 +1,41 @@
+# cli 0.1.0 - pure parsing over argv list. No permissions.
+export fn cli_parse(args):
+    let flags = {}
+    let positional = []
+    let i = 0
+    while i < len(args):
+        let arg = args[i]
+        if starts_with(arg, "--"):
+            let body = substring(arg, 2, len(arg))
+            if contains(body, "="):
+                let kv = split(body, "=")
+                flags[kv[0]] = substring(body, len(kv[0]) + 1, len(body))
+            elif i + 1 < len(args) and not starts_with(args[i + 1], "-"):
+                flags[body] = args[i + 1]
+                i = i + 1
+            else:
+                flags[body] = true
+        elif starts_with(arg, "-") and len(arg) > 1:
+            let j = 1
+            while j < len(arg):
+                flags[substring(arg, j, j + 1)] = true
+                j = j + 1
+        else:
+            positional = append(positional, arg)
+        i = i + 1
+    return {"flags": flags, "positional": positional}
+export fn cli_get(parsed, name, fallback):
+    for k in keys(parsed["flags"]):
+        if k == name:
+            return parsed["flags"][k]
+    return fallback
+export fn cli_has(parsed, name):
+    for k in keys(parsed["flags"]):
+        if k == name:
+            return true
+    return false
+export fn cli_help(program, description, options):
+    let lines = ["Usage: " + program + " [options]", "", description, "", "Options:"]
+    for opt in options:
+        lines = append(lines, "  " + opt[0] + "  " + opt[1])
+    return join(lines, "\n")

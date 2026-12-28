@@ -1,0 +1,92 @@
+# ai 0.1.0 - pure AI/LLM helpers. No network, no permissions.
+# Scores are integer permille (1000 = 1.0); token count is an estimate.
+export fn ai_estimate_tokens(text):
+    if text == "":
+        return 0
+    let by_chars = (len(text) + 3) / 4
+    let words = 0
+    let in_word = false
+    let i = 0
+    while i < len(text):
+        let c = substring(text, i, i + 1)
+        if c == " " or c == "\n" or c == "\t":
+            in_word = false
+        elif not in_word:
+            words = words + 1
+            in_word = true
+        i = i + 1
+    if by_chars > words:
+        return by_chars
+    return words
+export fn ai_chunk_text(text, size, overlap):
+    if size <= 0 or overlap < 0 or overlap >= size:
+        raise "ai: need 0 <= overlap < size"
+    let out = []
+    let start = 0
+    while start < len(text):
+        let end = start + size
+        if end > len(text):
+            end = len(text)
+        out = append(out, substring(text, start, end))
+        if end == len(text):
+            start = len(text)
+        else:
+            start = end - overlap
+    return out
+export fn ai_message(role, content):
+    if role != "system" and role != "user" and role != "assistant" and role != "tool":
+        raise "ai: unknown role"
+    return {"role": role, "content": content}
+export fn ai_prompt(system_text, user_text):
+    if system_text == "":
+        return user_text
+    return system_text + "\n\n" + user_text
+fn ai_isqrt(n):
+    if n <= 0:
+        return 0
+    let x = n
+    let y = (x + 1) / 2
+    while y < x:
+        x = y
+        y = (x + n / x) / 2
+    return x
+export fn ai_cosine_permille(a, b):
+    if len(a) != len(b) or len(a) == 0:
+        raise "ai: vectors must match and be non-empty"
+    let dot = 0
+    let na = 0
+    let nb = 0
+    let i = 0
+    while i < len(a):
+        dot = dot + a[i] * b[i]
+        na = na + a[i] * a[i]
+        nb = nb + b[i] * b[i]
+        i = i + 1
+    let denom = ai_isqrt(na * nb)
+    if denom == 0:
+        return 0
+    return dot * 1000 / denom
+export fn ai_top_k(scores, k):
+    let idx = []
+    let i = 0
+    while i < len(scores):
+        idx = append(idx, i)
+        i = i + 1
+    let a = 0
+    while a < len(idx):
+        let b = 0
+        while b + 1 < len(idx) - a:
+            if scores[idx[b]] < scores[idx[b + 1]]:
+                let t = idx[b]
+                idx[b] = idx[b + 1]
+                idx[b + 1] = t
+            b = b + 1
+        a = a + 1
+    let out = []
+    let j = 0
+    while j < k and j < len(idx):
+        out = append(out, idx[j])
+        j = j + 1
+    return out
+export fn ai_fits_context(text, limit_tokens):
+    return ai_estimate_tokens(text) <= limit_tokens

@@ -1,0 +1,12 @@
+import "src/main"
+let c = cache_new(2)
+c = cache_put(c, "a", 1)
+c = cache_put(c, "b", 2)
+let got = cache_get(c, "a", 0)
+c = got[1]
+c = cache_put(c, "c", 3)
+assert(got[0] == 1, "get")
+assert(cache_has(c, "a"), "a kept")
+assert(not cache_has(c, "b"), "b evicted")
+assert(cache_size(c) == 2, "size")
+say "cache package: all tests passed"

@@ -1,0 +1,8 @@
+import "src/main"
+assert(geo_distance_m(16780000, 96150000, 16780000, 96150000) == 0, "same point")
+assert(geo_distance_m(0, 0, 1000000, 0) > 100000, "one degree lat")
+assert(geo_midpoint(0, 0, 1000000, 2000000) == [500000, 1000000], "midpoint")
+let box = geo_bbox([[0, 0], [1000000, 2000000]])
+assert(geo_in_bbox(500000, 500000, box), "in bbox")
+assert(geo_is_valid(16780000, 96150000), "yangon valid")
+say "geo package: all tests passed"

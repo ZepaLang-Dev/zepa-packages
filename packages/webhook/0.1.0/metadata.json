@@ -1,0 +1,55 @@
+{
+  "artifact": "webhook-0.1.0.pkg",
+  "checksum": "8e9fe3bc8e1b4ac789f8eea9bae96371726585f41eb003e84738f6617c10b6a7",
+  "dependencies": {},
+  "description": "Webhook helpers: HMAC-SHA256 sign/verify payloads, event envelope.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "c2c4a6ee2248042c56d8d3ea93377532d45e33eb0775dd8c127e40f282e9af65",
+      "size": 183
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "5608c4fbcfc87f63382278261d25f20931da6a7aa739cbc356afbe3ee619aaba",
+      "size": 182
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "3d11c3b4d688e01f070120eae757614e238f39c73fcb58dbfa80e6685788c604",
+      "size": 651
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "5409c70f9856dfa6b0c1c761185c130a3cadcdf0b09cf7e07240847273445cf9",
+      "size": 369
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "6b2326480fdc5db95edf52c3fd5e47a353f1928f6adc1c637b91bc34838b1eb2",
+      "size": 284
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "webhook",
+    "web",
+    "hmac",
+    "events"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "webhook",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/webhook/0.1.0/webhook-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

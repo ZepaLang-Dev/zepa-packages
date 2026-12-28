@@ -1,0 +1,5 @@
+import "src/main"
+assert(terminal_strip(terminal_red("hi")) == "hi", "strip")
+assert(terminal_visible_width(terminal_bold("hello")) == 5, "width")
+assert(terminal_strip(terminal_color("cyan", "x")) == "x", "color")
+say "terminal package: all tests passed"

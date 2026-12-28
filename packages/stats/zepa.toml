@@ -1,0 +1,12 @@
+[package]
+name = "stats"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Statistics over integer lists: mean, median, mode, variance, percentile."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

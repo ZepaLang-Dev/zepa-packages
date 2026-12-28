@@ -1,0 +1,71 @@
+# nlp 0.1.0 - pure NLP helpers. ASCII words lowercased; non-ASCII kept.
+export fn nlp_tokenize(text):
+    let out = []
+    let cur = ""
+    let i = 0
+    while i < len(text):
+        let ch = substring(text, i, i + 1)
+        let c = codepoints(ch)[0]
+        let keep = c >= 48 and c <= 57 or c >= 65 and c <= 90 or c >= 97 and c <= 122 or c > 127
+        if keep:
+            cur = cur + lower(ch)
+        elif cur != "":
+            out = append(out, cur)
+            cur = ""
+        i = i + 1
+    if cur != "":
+        out = append(out, cur)
+    return out
+export fn nlp_word_freq(text):
+    let freq = {}
+    for w in nlp_tokenize(text):
+        if contains(keys(freq), w):
+            freq[w] = freq[w] + 1
+        else:
+            freq[w] = 1
+    return freq
+export fn nlp_top_words(text, k):
+    let freq = nlp_word_freq(text)
+    let words = keys(freq)
+    let a = 0
+    while a < len(words):
+        let b = 0
+        while b + 1 < len(words) - a:
+            if freq[words[b]] < freq[words[b + 1]]:
+                let t = words[b]
+                words[b] = words[b + 1]
+                words[b + 1] = t
+            b = b + 1
+        a = a + 1
+    let out = []
+    let i = 0
+    while i < k and i < len(words):
+        out = append(out, {"word": words[i], "count": freq[words[i]]})
+        i = i + 1
+    return out
+export fn nlp_remove_stopwords(text):
+    let stop = ["the", "a", "an", "and", "or", "of", "to", "in", "is", "it"]
+    let out = []
+    for w in nlp_tokenize(text):
+        if not contains(stop, w):
+            out = append(out, w)
+    return out
+export fn nlp_sentiment_score(text):
+    let good = ["good", "great", "love", "happy", "best", "fast", "easy"]
+    let bad = ["bad", "hate", "sad", "worst", "slow", "hard", "broken"]
+    let score = 0
+    for w in nlp_tokenize(text):
+        if contains(good, w):
+            score = score + 1
+        if contains(bad, w):
+            score = score - 1
+    return score
+export fn nlp_sentence_count(text):
+    let n = 0
+    let i = 0
+    while i < len(text):
+        let c = substring(text, i, i + 1)
+        if c == "." or c == "!" or c == "?":
+            n = n + 1
+        i = i + 1
+    return n

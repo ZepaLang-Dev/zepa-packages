@@ -1,0 +1,12 @@
+[package]
+name = "toml"
+version = "0.1.0"
+main = "src/main.zp"
+description = "TOML subset parse/encode: sections, strings, integers, booleans, string lists."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

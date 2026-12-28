@@ -1,0 +1,54 @@
+{
+  "artifact": "nlp-0.1.0.pkg",
+  "checksum": "4b4b3806207eef6b0bed4c72dfe051a3b06967a795602267504c9f07b07e6b9b",
+  "dependencies": {},
+  "description": "NLP helpers: tokenize, word frequency, top words, stopwords, simple sentiment.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "c0fa9652b4cd8c18b3a0629a2e96afbbd34600ab34fefce24230dcdba592524e",
+      "size": 187
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "2d38bc836c8cd63b10680ef3439219a9eeb1337f5403b8be4673930095c8a8e3",
+      "size": 204
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "627723aa3499f07e7c643f53c52be136aeb574ae01af02c901001c06d6d55292",
+      "size": 2175
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "3d09b67ed35f1270046d43e1d1244b071558d19ea664edf03667c7449d3017e4",
+      "size": 417
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "e041053f0edb8b4287819695947e3df859d33f65a55c4ebd3e018fde11eae6df",
+      "size": 292
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "nlp",
+    "text",
+    "sentiment"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "nlp",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/nlp/0.1.0/nlp-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

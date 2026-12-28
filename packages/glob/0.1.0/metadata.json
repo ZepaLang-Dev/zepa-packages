@@ -1,0 +1,54 @@
+{
+  "artifact": "glob-0.1.0.pkg",
+  "checksum": "d0f42519360c579b77ba99ae339211c6c331e1048f86dbaa7ecf8ef0e16032cc",
+  "dependencies": {},
+  "description": "Glob matching: * ? and character-free patterns, match_any.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "3b0a60097d084511ab64d5aae8a68351a1c01f0167a3b59cb0b106897cb1ab1a",
+      "size": 148
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "46d71d8ca469e7abed26ff576661708d7eab69a33cdbb92f35f55924a9fc9bd0",
+      "size": 129
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "a1cb7a739ba8e39f7247f7132f62ce16ccb2b878f1813128178d9d5156265884",
+      "size": 1121
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "abc75ddccb419d815fdecc940afb90b44ff5d0a86ed9291c9145fe53d6bd746c",
+      "size": 355
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "6b46aa3782a9285ec61369f0a150069c4d00f34c250519817d93462bd63609de",
+      "size": 273
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "glob",
+    "pattern",
+    "path"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "glob",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/glob/0.1.0/glob-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

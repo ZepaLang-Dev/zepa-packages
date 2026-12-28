@@ -1,0 +1,53 @@
+{
+  "artifact": "cli-0.1.0.pkg",
+  "checksum": "ff8f9617f9db3acfbb07bfddbb7b80b21bc22302903c144ad4c9b54ea44cbe49",
+  "dependencies": {},
+  "description": "CLI argument parsing over a list: flags, values, positionals, help.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "668c1e8a95e10df1305cd43ae6752ebd5860688764d81745d6689158d7032dc9",
+      "size": 155
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "ed5c2401dc2154e081b66cce8f91eb4d2620afb1fa7c719503746deb918b2206",
+      "size": 137
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "5fc5de3d0018632bdd77c808246342996629fb5e5fb4e12fb407e30267067e54",
+      "size": 1492
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "db9102aa5b26604274d35c8ea0b5409f98e08cfb9d21d20213aa870bfc4d056b",
+      "size": 434
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "4314e93f844261d2340fa944d3f221d58177cf7cced76f58b4c4506d699a0094",
+      "size": 281
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "cli",
+    "args"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "cli",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/cli/0.1.0/cli-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

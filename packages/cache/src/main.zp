@@ -1,0 +1,42 @@
+# cache 0.1.0 - LRU over plain maps/lists, returns updated cache. No permissions.
+export fn cache_new(capacity):
+    if capacity <= 0:
+        raise "cache: capacity must be positive"
+    return {"capacity": capacity, "order": [], "values": {}}
+fn cache_touch(cache, key):
+    let order = []
+    for k in cache["order"]:
+        if k != key:
+            order = append(order, k)
+    return append(order, key)
+export fn cache_has(cache, key):
+    for k in keys(cache["values"]):
+        if k == key:
+            return true
+    return false
+export fn cache_put(cache, key, value):
+    cache["values"][key] = value
+    cache["order"] = cache_touch(cache, key)
+    while len(cache["order"]) > cache["capacity"]:
+        let evict = cache["order"][0]
+        let rest = []
+        let i = 1
+        while i < len(cache["order"]):
+            rest = append(rest, cache["order"][i])
+            i = i + 1
+        cache["order"] = rest
+        let values = {}
+        for k in keys(cache["values"]):
+            if k != evict:
+                values[k] = cache["values"][k]
+        cache["values"] = values
+    return cache
+export fn cache_get(cache, key, fallback):
+    if not cache_has(cache, key):
+        return [fallback, cache]
+    cache["order"] = cache_touch(cache, key)
+    return [cache["values"][key], cache]
+export fn cache_size(cache):
+    return len(cache["order"])
+export fn cache_clear(cache):
+    return cache_new(cache["capacity"])

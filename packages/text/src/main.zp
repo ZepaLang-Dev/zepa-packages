@@ -1,0 +1,79 @@
+# text 0.1.0 - pure text helpers. No permissions.
+export fn text_repeat(s, n):
+    let out = ""
+    let i = 0
+    while i < n:
+        out = out + s
+        i = i + 1
+    return out
+export fn text_pad_left(s, width, ch):
+    if len(s) >= width:
+        return s
+    return text_repeat(ch, width - len(s)) + s
+export fn text_pad_right(s, width, ch):
+    if len(s) >= width:
+        return s
+    return s + text_repeat(ch, width - len(s))
+export fn text_reverse(s):
+    let out = ""
+    let i = len(s) - 1
+    while i >= 0:
+        out = out + substring(s, i, i + 1)
+        i = i - 1
+    return out
+export fn text_truncate(s, width):
+    if len(s) <= width:
+        return s
+    if width <= 3:
+        return substring(s, 0, width)
+    return substring(s, 0, width - 3) + "..."
+export fn text_capitalize(s):
+    if s == "":
+        return s
+    return upper(substring(s, 0, 1)) + lower(substring(s, 1, len(s)))
+export fn text_title(s):
+    let out = []
+    for w in split(s, " "):
+        out = append(out, text_capitalize(w))
+    return join(out, " ")
+fn text_words(s):
+    let words = []
+    let cur = ""
+    let i = 0
+    while i < len(s):
+        let c = codepoints(substring(s, i, i + 1))[0]
+        let alnum = c >= 48 and c <= 57 or c >= 65 and c <= 90 or c >= 97 and c <= 122
+        if alnum:
+            cur = cur + substring(s, i, i + 1)
+        elif cur != "":
+            words = append(words, lower(cur))
+            cur = ""
+        i = i + 1
+    if cur != "":
+        words = append(words, lower(cur))
+    return words
+export fn text_snake_case(s):
+    return join(text_words(s), "_")
+export fn text_kebab_case(s):
+    return join(text_words(s), "-")
+export fn text_camel_case(s):
+    let words = text_words(s)
+    if len(words) == 0:
+        return ""
+    let out = words[0]
+    let i = 1
+    while i < len(words):
+        out = out + text_capitalize(words[i])
+        i = i + 1
+    return out
+export fn text_word_count(s):
+    return len(text_words(s))
+export fn text_lines(s):
+    return split(replace(s, "\r\n", "\n"), "\n")
+export fn text_indent(s, prefix):
+    return prefix + replace(s, "\n", "\n" + prefix)
+export fn text_initials(s):
+    let out = ""
+    for w in text_words(s):
+        out = out + upper(substring(w, 0, 1))
+    return out

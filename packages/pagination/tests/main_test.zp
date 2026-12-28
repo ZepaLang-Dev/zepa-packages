@@ -1,0 +1,6 @@
+import "src/main"
+assert(pagination_page_count(25, 10) == 3, "pages")
+assert(pagination_slice([1, 2, 3, 4, 5], 2, 2) == [3, 4], "slice")
+assert(pagination_meta(25, 2, 10)["has_next"], "meta")
+assert(pagination_window(5, 10, 2) == [3, 4, 5, 6, 7], "window")
+say "pagination package: all tests passed"

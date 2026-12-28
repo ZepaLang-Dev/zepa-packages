@@ -1,0 +1,10 @@
+import "src/main"
+assert(collections_sort([3, 1, 2]) == [1, 2, 3], "sort")
+assert(collections_unique([1, 1, 2]) == [1, 2], "unique")
+assert(collections_chunk([1, 2, 3], 2) == [[1, 2], [3]], "chunk")
+assert(collections_zip([1, 2], ["a"]) == [[1, "a"]], "zip")
+assert(collections_range(0, 6, 2) == [0, 2, 4], "range")
+assert(collections_pick({"a": 1, "b": 2}, ["a"]) == {"a": 1}, "pick")
+assert(collections_intersection([1, 2], [2, 3]) == [2], "intersection")
+assert(collections_difference([1, 2], [2]) == [1], "difference")
+say "collections package: all tests passed"

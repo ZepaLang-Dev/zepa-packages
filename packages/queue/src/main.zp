@@ -1,0 +1,39 @@
+# queue 0.1.0 - FIFO queue + LIFO stack over lists. No permissions.
+export fn queue_new():
+    return []
+export fn queue_push(queue, value):
+    return append(queue, value)
+export fn queue_pop(queue):
+    if len(queue) == 0:
+        raise "queue: pop from empty"
+    let rest = []
+    let i = 1
+    while i < len(queue):
+        rest = append(rest, queue[i])
+        i = i + 1
+    return [queue[0], rest]
+export fn queue_peek(queue):
+    if len(queue) == 0:
+        raise "queue: peek empty"
+    return queue[0]
+export fn queue_size(queue):
+    return len(queue)
+export fn queue_is_empty(queue):
+    return len(queue) == 0
+export fn stack_new():
+    return []
+export fn stack_push(stack, value):
+    return append(stack, value)
+export fn stack_pop(stack):
+    if len(stack) == 0:
+        raise "stack: pop from empty"
+    let rest = []
+    let i = 0
+    while i + 1 < len(stack):
+        rest = append(rest, stack[i])
+        i = i + 1
+    return [stack[len(stack) - 1], rest]
+export fn stack_peek(stack):
+    if len(stack) == 0:
+        raise "stack: peek empty"
+    return stack[len(stack) - 1]

@@ -1,0 +1,8 @@
+import "src/main"
+let parsed = cli_parse(["build", "--output=dist", "--verbose", "-f", "src"])
+assert(parsed["positional"][0] == "build", "positional")
+assert(cli_get(parsed, "output", "") == "dist", "flag value")
+assert(cli_has(parsed, "verbose"), "flag bool")
+assert(cli_has(parsed, "f"), "short flag")
+assert(contains(cli_help("zepa", "Build it", [["--output", "dir"]]), "Usage: zepa"), "help")
+say "cli package: all tests passed"

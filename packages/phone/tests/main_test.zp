@@ -1,0 +1,7 @@
+import "src/main"
+assert(phone_normalize_mm("+95 9 446 941 632") == "09446941632", "normalize")
+assert(phone_is_valid_mm("09446941632"), "valid")
+assert(not phone_is_valid_mm("12345"), "invalid")
+assert(phone_international_mm("09446941632") == "+959446941632", "intl")
+assert(phone_format_mm("09446941632") == "0944 694 1632", "format")
+say "phone package: all tests passed"

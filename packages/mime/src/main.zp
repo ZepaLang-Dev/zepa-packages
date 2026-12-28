@@ -1,0 +1,21 @@
+# mime 0.1.0 - extension to MIME type, text only. No permissions.
+fn mime_table():
+    return {"html": "text/html", "css": "text/css", "js": "text/javascript", "json": "application/json", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "gif": "image/gif", "svg": "image/svg+xml", "webp": "image/webp", "pdf": "application/pdf", "zip": "application/zip", "txt": "text/plain", "md": "text/markdown", "csv": "text/csv", "xml": "application/xml", "mp3": "audio/mpeg", "mp4": "video/mp4", "wasm": "application/wasm", "zp": "text/x-zepa", "toml": "application/toml", "yaml": "application/yaml", "yml": "application/yaml"}
+export fn mime_from_extension(ext):
+    let e = lower(trim(ext))
+    if starts_with(e, "."):
+        e = substring(e, 1, len(e))
+    let table = mime_table()
+    for k in keys(table):
+        if k == e:
+            return table[k]
+    return "application/octet-stream"
+export fn mime_from_filename(name):
+    let parts = split(name, ".")
+    if len(parts) < 2:
+        return "application/octet-stream"
+    return mime_from_extension(parts[len(parts) - 1])
+export fn mime_is_image(mime):
+    return starts_with(mime, "image/")
+export fn mime_is_text(mime):
+    return starts_with(mime, "text/") or mime == "application/json"

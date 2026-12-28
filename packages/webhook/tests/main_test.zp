@@ -1,0 +1,7 @@
+import "src/main"
+let sig = webhook_sign("s3cret", "{\"a\":1}")
+assert(starts_with(sig, "sha256="), "prefix")
+assert(webhook_verify("s3cret", "{\"a\":1}", sig), "verify")
+assert(not webhook_verify("wrong", "{\"a\":1}", sig), "reject")
+assert(webhook_event("order.created", "{\"id\":7}", 100)["type"] == "order.created", "event")
+say "webhook package: all tests passed"

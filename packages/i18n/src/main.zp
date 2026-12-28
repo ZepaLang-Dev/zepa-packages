@@ -1,0 +1,35 @@
+# i18n 0.1.0 - pure. No permissions.
+export fn i18n_format(template, values):
+    let out = template
+    for k in keys(values):
+        out = replace(out, "{" + k + "}", str(values[k]))
+    return out
+export fn i18n_plural_en(count, singular, plural):
+    if count == 1:
+        return singular
+    return plural
+export fn i18n_plural_mm(count, noun):
+    return str(count) + " " + noun
+export fn i18n_group_number(n):
+    let neg = n < 0
+    let s = str(abs(n))
+    let out = ""
+    let i = len(s)
+    let group = 0
+    while i > 0:
+        out = substring(s, i - 1, i) + out
+        group = group + 1
+        i = i - 1
+        if group == 3 and i > 0:
+            out = "," + out
+            group = 0
+    if neg:
+        return "-" + out
+    return out
+export fn i18n_translate(messages, locale, key, fallback):
+    for loc in keys(messages):
+        if loc == locale:
+            for k in keys(messages[loc]):
+                if k == key:
+                    return messages[loc][k]
+    return fallback

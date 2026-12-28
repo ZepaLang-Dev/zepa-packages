@@ -1,0 +1,8 @@
+import "src/main"
+assert(stats_mean([1, 2, 3, 4]) == 2, "mean floor")
+assert(stats_median([3, 1, 2]) == 2, "median")
+assert(stats_mode([1, 2, 2, 3]) == 2, "mode")
+assert(stats_range([1, 9, 3]) == 8, "range")
+assert(stats_percentile([1, 2, 3, 4, 5], 100) == 5, "p100")
+assert(stats_summary([2, 4])["sum"] == 6, "summary")
+say "stats package: all tests passed"

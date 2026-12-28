@@ -1,0 +1,83 @@
+# toml 0.1.0 - subset: [section], key = "str"|int|true|false|["a","b"]. No permissions.
+fn toml_int(text):
+    let neg = starts_with(text, "-")
+    let s = text
+    if neg or starts_with(s, "+"):
+        s = substring(s, 1, len(s))
+    if s == "":
+        raise "toml: bad integer: " + text
+    let n = 0
+    let i = 0
+    while i < len(s):
+        let c = codepoints(substring(s, i, i + 1))[0]
+        if c < 48 or c > 57:
+            raise "toml: bad integer: " + text
+        n = n * 10 + c - 48
+        i = i + 1
+    if neg:
+        return 0 - n
+    return n
+fn toml_value(text):
+    let v = trim(text)
+    if v == "true":
+        return true
+    if v == "false":
+        return false
+    if starts_with(v, "\"") and ends_with(v, "\"") and len(v) >= 2:
+        return replace(replace(substring(v, 1, len(v) - 1), "\\\"", "\""), "\\\\", "\\")
+    if starts_with(v, "[") and ends_with(v, "]"):
+        let inner = trim(substring(v, 1, len(v) - 1))
+        if inner == "":
+            return []
+        let out = []
+        for part in split(inner, ","):
+            out = append(out, toml_value(part))
+        return out
+    return toml_int(replace(v, "_", ""))
+export fn toml_parse(text):
+    let out = {}
+    let section = ""
+    out[section] = {}
+    for raw in split(replace(text, "\r\n", "\n"), "\n"):
+        let line = trim(raw)
+        if line == "" or starts_with(line, "#"):
+            continue
+        if starts_with(line, "[") and ends_with(line, "]"):
+            section = trim(substring(line, 1, len(line) - 1))
+            out[section] = {}
+            continue
+        let eq = 0 - 1
+        let i = 0
+        while i < len(line):
+            if substring(line, i, i + 1) == "=" and eq < 0:
+                eq = i
+            i = i + 1
+        if eq < 0:
+            raise "toml: expected key = value: " + line
+        out[section][trim(substring(line, 0, eq))] = toml_value(substring(line, eq + 1, len(line)))
+    return out
+export fn toml_get(config, section, key, fallback):
+    for s in keys(config):
+        if s == section:
+            for k in keys(config[s]):
+                if k == key:
+                    return config[s][k]
+    return fallback
+fn toml_encode_value(v):
+    if type(v) == "text":
+        return "\"" + replace(replace(v, "\\", "\\\\"), "\"", "\\\"") + "\""
+    if type(v) == "list":
+        let parts = []
+        for x in v:
+            parts = append(parts, toml_encode_value(x))
+        return "[" + join(parts, ", ") + "]"
+    return str(v)
+export fn toml_encode(config):
+    let lines = []
+    for section in keys(config):
+        if section != "":
+            lines = append(lines, "[" + section + "]")
+        for k in keys(config[section]):
+            lines = append(lines, k + " = " + toml_encode_value(config[section][k]))
+        lines = append(lines, "")
+    return join(lines, "\n")

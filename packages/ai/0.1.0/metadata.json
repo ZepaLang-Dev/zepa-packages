@@ -1,0 +1,55 @@
+{
+  "artifact": "ai-0.1.0.pkg",
+  "checksum": "58f715946d39bd30189b76b92f31e0b472c9f3527c04585f19d15373ba76e89f",
+  "dependencies": {},
+  "description": "AI helpers: token estimate, text chunking, chat messages, embedding cosine/top-k (integer permille).",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "466624ee652bef6a177861f1814346bf64eda7eef979bd48458fb6364a35aa92",
+      "size": 207
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "450d9c02f7feccab849d3c45e9ad5711dd42b2fe206ca139a8607a9924cdc040",
+      "size": 236
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "2da673a0b0797e3849c47620fb8d177dff88ae2ec2274646f74f8b5fb85bc05f",
+      "size": 2655
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "ce0d39cf3676c36505d779ccde131af96b1a7159e84b980182a039c9d1f01a7a",
+      "size": 492
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "364dda2fdca8bc16ff763867c352df83ea80d62eb6e89d174b59eb60a6907473",
+      "size": 313
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "ai",
+    "llm",
+    "embeddings",
+    "prompt"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "ai",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/ai/0.1.0/ai-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

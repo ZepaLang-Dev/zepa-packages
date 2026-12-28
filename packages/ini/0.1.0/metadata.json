@@ -1,0 +1,53 @@
+{
+  "artifact": "ini-0.1.0.pkg",
+  "checksum": "b229899125bb34822f00351514cb33fb0364b0dd91660f0786b56754caded26c",
+  "dependencies": {},
+  "description": "INI config text parse/encode: sections, key=value, comments.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "a32df392ed4e3e5bde61e639659517a1183fed24002ea2ab651a20c0556649da",
+      "size": 148
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "e0000213bec00fbc28ba91e4b57975e0b19c75e6ee168a96805aa431a79d527b",
+      "size": 130
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "5df3d0f3496a6069459e0d152217ccccce380154793c00864d74af2283884e92",
+      "size": 1613
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "493c1d910f5673e323d9cc99953ebc5a33cc2c2822c870a5b8fcb32c8fbedc45",
+      "size": 394
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "a97469b5887c57351c427e62bbaabc9a76fc351587e9232531c41fa9359c3ba5",
+      "size": 274
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "ini",
+    "config"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "ini",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/ini/0.1.0/ini-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

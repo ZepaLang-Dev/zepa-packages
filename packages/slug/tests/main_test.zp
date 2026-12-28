@@ -1,0 +1,6 @@
+import "src/main"
+assert(slugify("Hello, World! 2026") == "hello-world-2026", "slugify")
+assert(slug_is_valid("hello-world"), "valid")
+assert(not slug_is_valid("Hello World"), "invalid")
+assert(slug_unique("hello", ["hello", "hello-2"]) == "hello-3", "unique")
+say "slug package: all tests passed"

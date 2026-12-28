@@ -1,0 +1,53 @@
+{
+  "artifact": "pagination-0.1.0.pkg",
+  "checksum": "ba9c699f92bc8859dca5863e66fc9277bfcf2eeb4395f8dcc3e393fab72987fe",
+  "dependencies": {},
+  "description": "Pagination: page slice, meta, page window.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "a1b69112dd0f0fe8c17a0802d03eaa775f873a51c1626b15ff1c0f25ba7be431",
+      "size": 144
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "02e0fbef25a691123cad1ad918e73cc2d07f82468828a246fcfb3b9a860d7338",
+      "size": 119
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "6363eae3b02740be4e13942fc0610900229c89d9057e26291f661f86c7970677",
+      "size": 1113
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "6450e8b3ca44a1984db750ea1155575488b6b367ae093d9f8608bd887099070b",
+      "size": 300
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "4b7bf3830f5fd47751a69bb5dfd17957dd1e955d76a694aeb3ca7b45dd9e25a6",
+      "size": 263
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "pagination",
+    "web"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "pagination",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/pagination/0.1.0/pagination-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

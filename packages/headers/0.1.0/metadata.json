@@ -1,0 +1,53 @@
+{
+  "artifact": "headers-0.1.0.pkg",
+  "checksum": "5ef452db18fea6b6253f81e3cfdb2487b2913c75039d70d2ddc47d036c52ac93",
+  "dependencies": {},
+  "description": "HTTP headers: case-insensitive map, parse/encode text block.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "5e47f55c36aeb0dc7c8f3cd97b96a691a6d81f3e8c778266383c18c432aaf552",
+      "size": 156
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "a9921e648c8b37514023dc21bb429afebff45acabd4fb08dffaba3f8f7f4c1ea",
+      "size": 134
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "c3b91ae0b259efc92193de617a25abd5a65964d87b2ed0597114da38cbe219ea",
+      "size": 1512
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "1ec0250ea4f96e5a86e4de709fd68019819c8c7ca6cef69b6787f4f5e9730e78",
+      "size": 419
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "8cc259e22d09ef0c21b888ac8a7a7f03253c12860b8b1e1c068ba92a7294cef7",
+      "size": 278
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "headers",
+    "http"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "headers",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/headers/0.1.0/headers-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

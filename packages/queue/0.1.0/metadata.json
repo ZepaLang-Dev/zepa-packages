@@ -1,0 +1,54 @@
+{
+  "artifact": "queue-0.1.0.pkg",
+  "checksum": "3b38d5134e55cc8f736adf236bf1bf5d3bd73f199696e83c495d5c23b83d622c",
+  "dependencies": {},
+  "description": "Queue and stack as pure data.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "99a0a979fdbb3dd9c0970a6f6cd5980993fc6e9712061f4b759e680010eecb32",
+      "size": 121
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "559f77811d082a7df242841b7f01835023d0fcfe7a78523bf1deddd967edc95a",
+      "size": 101
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "86e8e2974aa64d7ae6606eb30de46472508a0b95464876755b763d99d57027f3",
+      "size": 1097
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "335902fd003bb65fcb44ed087f1bd0723c43ae585979343ad1e720f9bae733e5",
+      "size": 298
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "edf656b0c5c598d91f5cf7fe9a87b518357ed3691f347ea3eb1cefe3dd51a041",
+      "size": 245
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "queue",
+    "stack",
+    "data"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "queue",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/queue/0.1.0/queue-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

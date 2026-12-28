@@ -1,0 +1,7 @@
+import "src/main"
+assert(units_format_bytes(2048) == "2 KiB", "bytes")
+assert(units_parse_bytes("2 MiB") == 2097152, "parse bytes")
+assert(units_format_duration(3661) == "1h 1m 1s", "duration")
+assert(units_parse_duration("1h 1m 1s") == 3661, "parse duration")
+assert(units_c_to_f_permille(100) == 212000, "c to f")
+say "units package: all tests passed"

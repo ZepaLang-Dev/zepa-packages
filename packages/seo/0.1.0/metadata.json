@@ -1,0 +1,55 @@
+{
+  "artifact": "seo-0.1.0.pkg",
+  "checksum": "5977dd22e16682db5a90f1d622c5b9b55c2a30ff4f9ac71e6df17fadf42cb2e6",
+  "dependencies": {},
+  "description": "Web SEO helpers: meta/OpenGraph tags, robots.txt, sitemap.xml, slug.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "93cbf1428d0cb872fc93cdefd7fb0190872a043b579b82173353d9272a6a3ff1",
+      "size": 177
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "376b1cfcd06c53623c4135e0eaf160582834c6e6d36b398c88a596cd50bd6cf8",
+      "size": 188
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "cb6a90d1af4082491cc610b18c8b0752a67330a1553d80659ba5466e155f649c",
+      "size": 2027
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "9bd287f784f02830040a5e9ede435359a7d1516c5f3c90a5cdf3bc726fdb6099",
+      "size": 447
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "c71ab0a07a6f5ed246e79c16465927239edd49b3fbf92b266a7067a022a59120",
+      "size": 282
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "seo",
+    "web",
+    "meta",
+    "sitemap"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "seo",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/seo/0.1.0/seo-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

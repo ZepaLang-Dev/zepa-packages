@@ -1,0 +1,12 @@
+[package]
+name = "encoding"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Encoding/hash helpers: hex, base64url, SHA-256, HMAC, deterministic UUID."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

@@ -1,0 +1,10 @@
+import "src/main"
+assert(text_pad_left("7", 3, "0") == "007", "pad")
+assert(text_reverse("abc") == "cba", "reverse")
+assert(text_truncate("hello world", 8) == "hello...", "truncate")
+assert(text_title("hello WORLD") == "Hello World", "title")
+assert(text_snake_case("Hello World-again") == "hello_world_again", "snake")
+assert(text_camel_case("hello world") == "helloWorld", "camel")
+assert(text_word_count("one two  three") == 3, "words")
+assert(text_initials("Arkar Yan") == "AY", "initials")
+say "text package: all tests passed"

@@ -1,0 +1,10 @@
+import "src/main"
+assert(android_dp_to_px(16, 2000) == 32, "dp")
+assert(android_px_to_dp(32, 2000) == 16, "px")
+assert(android_version_code(1, 2, 3) == 10203, "vc")
+assert(android_permission("camera") == "android.permission.CAMERA", "perm")
+assert(android_deep_link("zepa", "open", "lesson/1") == "zepa://open/lesson/1", "link")
+assert(android_fcm_payload("t", "Hi", "Body")["message"]["token"] == "t", "fcm")
+assert(android_is_package_name("net.arkaryan.app"), "pkg")
+assert(not android_is_package_name("App"), "pkg bad")
+say "android package: all tests passed"

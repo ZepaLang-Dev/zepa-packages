@@ -1,0 +1,9 @@
+import "src/main"
+assert(ml_accuracy_permille([1, 0, 1], [1, 1, 1]) == 666, "acc")
+assert(ml_confusion([1, 1, 0], [1, 0, 0], 1)["tp"] == 1, "tp")
+assert(ml_precision_permille([1, 1], [1, 0], 1) == 500, "prec")
+assert(ml_recall_permille([1, 0], [1, 1], 1) == 500, "rec")
+assert(len(ml_split([1, 2, 3, 4], 25)["test"]) == 1, "split")
+assert(ml_normalize_permille([0, 5, 10]) == [0, 500, 1000], "norm")
+assert(ml_dot([1, 2], [3, 4]) == 11, "dot")
+say "ml package: all tests passed"

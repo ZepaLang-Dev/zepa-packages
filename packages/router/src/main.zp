@@ -1,0 +1,47 @@
+# router 0.1.0 - pure path matching. No permissions.
+fn router_segments(path):
+    let p = path
+    if starts_with(p, "/"):
+        p = substring(p, 1, len(p))
+    if ends_with(p, "/") and len(p) > 0:
+        p = substring(p, 0, len(p) - 1)
+    if p == "":
+        return []
+    return split(p, "/")
+export fn router_match(pattern, path):
+    let wanted = router_segments(pattern)
+    let actual = router_segments(path)
+    if len(wanted) != len(actual):
+        return {"matched": false, "params": {}}
+    let params = {}
+    let i = 0
+    while i < len(wanted):
+        if starts_with(wanted[i], ":"):
+            params[substring(wanted[i], 1, len(wanted[i]))] = actual[i]
+        elif wanted[i] == "*":
+            params["wildcard"] = actual[i]
+        elif wanted[i] != actual[i]:
+            return {"matched": false, "params": {}}
+        i = i + 1
+    return {"matched": true, "params": params}
+export fn router_build(pattern, params):
+    let parts = []
+    for seg in router_segments(pattern):
+        if starts_with(seg, ":"):
+            let key = substring(seg, 1, len(seg))
+            let found = false
+            for k in keys(params):
+                if k == key:
+                    parts = append(parts, str(params[k]))
+                    found = true
+            if not found:
+                raise "router: missing param " + key
+        else:
+            parts = append(parts, seg)
+    return "/" + join(parts, "/")
+export fn router_match_routes(routes, path):
+    for route in routes:
+        let result = router_match(route["pattern"], path)
+        if result["matched"]:
+            return {"name": route["name"], "params": result["params"]}
+    return {"name": "", "params": {}}

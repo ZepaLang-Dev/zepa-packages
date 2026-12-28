@@ -1,0 +1,53 @@
+{
+  "artifact": "phone-0.1.0.pkg",
+  "checksum": "09b3701d4234015c6487f6229304ada27c9b3029dbccceb9b9503480b058426b",
+  "dependencies": {},
+  "description": "Myanmar phone normalize/format/operator prefix, international form.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "48a4ab66a49107c5b5defa007ecfc0f1dfa6f052994c60e4bb4b1b2ce5336078",
+      "size": 159
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "465db8d2c6b712506cd53799da0b189534d678fa91cf69ce4820e996dc7bc5bd",
+      "size": 139
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "086a45db00094ebe7764c621d31f0d2d10be8004dc6798e544c13216120880d0",
+      "size": 1643
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "afc3725c8f07b695e01cd4af454f0d7f3246dfe5d6f725b0c904a2f17a89aef1",
+      "size": 375
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "828d2181ac884dbf1ea8293cbd85eec7981780f0474b0202209db2a17db0d1f9",
+      "size": 283
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "phone",
+    "myanmar"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "phone",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/phone/0.1.0/phone-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

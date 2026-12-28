@@ -1,0 +1,71 @@
+# xml 0.1.0 - escape/build + parse simple elements (attrs, text, children). No permissions.
+export fn xml_escape(text):
+    let out = replace(text, "&", "&amp;")
+    out = replace(out, "<", "&lt;")
+    out = replace(out, ">", "&gt;")
+    out = replace(out, "\"", "&quot;")
+    return replace(out, "'", "&apos;")
+export fn xml_unescape(text):
+    let out = replace(text, "&lt;", "<")
+    out = replace(out, "&gt;", ">")
+    out = replace(out, "&quot;", "\"")
+    out = replace(out, "&apos;", "'")
+    return replace(out, "&amp;", "&")
+export fn xml_element(tag, attrs, body):
+    let out = "<" + tag
+    for k in keys(attrs):
+        out = out + " " + k + "=\"" + xml_escape(str(attrs[k])) + "\""
+    if body == "":
+        return out + "/>"
+    return out + ">" + body + "</" + tag + ">"
+export fn xml_text_element(tag, attrs, text):
+    return xml_element(tag, attrs, xml_escape(text))
+fn xml_find(text, needle, start):
+    let i = start
+    while i + len(needle) <= len(text):
+        if substring(text, i, i + len(needle)) == needle:
+            return i
+        i = i + 1
+    return 0 - 1
+fn xml_parse_at(text, pos):
+    let open_end = xml_find(text, ">", pos)
+    if open_end < 0:
+        raise "xml: unclosed tag"
+    let inside = trim(substring(text, pos + 1, open_end))
+    let self_close = ends_with(inside, "/")
+    if self_close:
+        inside = trim(substring(inside, 0, len(inside) - 1))
+    let parts = split(inside, " ")
+    let tag = parts[0]
+    let attrs = {}
+    let i = 1
+    while i < len(parts):
+        if contains(parts[i], "="):
+            let kv = split(parts[i], "=")
+            attrs[kv[0]] = xml_unescape(replace(kv[1], "\"", ""))
+        i = i + 1
+    if self_close:
+        return [{"tag": tag, "attrs": attrs, "text": "", "children": []}, open_end + 1]
+    let children = []
+    let body = ""
+    let cur = open_end + 1
+    while true:
+        if starts_with(substring(text, cur, len(text)), "</"):
+            let close_end = xml_find(text, ">", cur)
+            return [{"tag": tag, "attrs": attrs, "text": xml_unescape(trim(body)), "children": children}, close_end + 1]
+        if substring(text, cur, cur + 1) == "<":
+            let sub = xml_parse_at(text, cur)
+            children = append(children, sub[0])
+            cur = sub[1]
+        else:
+            let nxt = xml_find(text, "<", cur)
+            if nxt < 0:
+                raise "xml: missing closing tag for " + tag
+            body = body + substring(text, cur, nxt)
+            cur = nxt
+export fn xml_parse(text):
+    let s = trim(text)
+    if starts_with(s, "<?"):
+        let end = xml_find(s, "?>", 0)
+        s = trim(substring(s, end + 2, len(s)))
+    return xml_parse_at(s, 0)[0]

@@ -1,0 +1,54 @@
+{
+  "artifact": "cookies-0.1.0.pkg",
+  "checksum": "9b04192d34105aed54dcdd10b5d1af9de85c5489b30870f3de07edd103236cee",
+  "dependencies": {},
+  "description": "Cookie header parse/build and Set-Cookie builder.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "b7f174e4d389f7d2a1e7a0288031d2acaae8620bf6f5949cafdea63c44f13212",
+      "size": 145
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "33f9167f1f230e0bdf17d31976e3071d5c61378e598587ef0396b701318e53c4",
+      "size": 123
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "c9534fe919470dc7c6dd1d5421e991e3d5183604fce32c7d662bf9660a3801d9",
+      "size": 997
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "5ca452ed76ebd02833c65bb683577b91411e0180a826ec71c64612d9ee4caf78",
+      "size": 377
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "465e7db36560290510cd7316b85b1c1a1e0c7a4b259c363d356b3aaaa635a50b",
+      "size": 267
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "cookies",
+    "http",
+    "web"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "cookies",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/cookies/0.1.0/cookies-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

@@ -1,0 +1,53 @@
+{
+  "artifact": "math-0.1.0.pkg",
+  "checksum": "b7c3957a71db95a2616bb9157b5cd10f8d75208166b2bc0b9d35d999f1fc7365",
+  "dependencies": {},
+  "description": "Integer math: clamp, gcd/lcm, pow, prime, factorial, percent permille.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "1d6f60102e9eb80046300812186cc87e245b6575759d7011980056605526a5b9",
+      "size": 160
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "9173261b841afcd58e9c6d9d1848451c484cfe478aa294a04551e826ff269e68",
+      "size": 141
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "0e47efd231c1d8db6fb5702571b8c5340b091e0c8394b5b78683ea7fcb15dbe2",
+      "size": 1941
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "3b3b615029c380d319c3c9df46b63b8bbe643b43ecaa1c6e408aaa968b918749",
+      "size": 386
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "c064e677e70cce086311334e59fda30e745732aa39e0b76de6978fb9f7ff01e1",
+      "size": 285
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "math",
+    "numbers"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "math",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/math/0.1.0/math-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

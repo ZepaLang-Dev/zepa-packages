@@ -1,0 +1,8 @@
+import "src/main"
+let q = queue_push(queue_push(queue_new(), "a"), "b")
+let first = queue_pop(q)
+assert(first[0] == "a", "fifo")
+assert(queue_peek(first[1]) == "b", "peek")
+let s = stack_push(stack_push(stack_new(), 1), 2)
+assert(stack_pop(s)[0] == 2, "lifo")
+say "queue package: all tests passed"

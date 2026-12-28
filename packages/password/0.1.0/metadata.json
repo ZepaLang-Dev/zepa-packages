@@ -1,0 +1,54 @@
+{
+  "artifact": "password-0.1.0.pkg",
+  "checksum": "10e5fbd25fe53c1532eb2afea8e4f6cdc1523b9bba8631014361735000a876eb",
+  "dependencies": {},
+  "description": "Password strength and policy checks. Generation needs CSPRNG (not included).",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "4cb5b9f6f2427c4f5e56a88747298847fd5c5a30570157de42f186643b252ea2",
+      "size": 174
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "aa94b86f91b423a4ca28f9319ab29921942a8c9227ed872101d9ccb61280e6fd",
+      "size": 151
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "e5dca037a88f5000dc341687f6377953db847d9aff69052d4799fa6584083ef9",
+      "size": 1753
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "14a6c88476228553e5641ae34a25c83619bdba1e94d91ebe7c79080b4517fb5b",
+      "size": 312
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "4a17459910f18e45236123874be36c79361e2d90c508cb8f1ed84c1bf6d269a4",
+      "size": 295
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "password",
+    "auth",
+    "security"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "password",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/password/0.1.0/password-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

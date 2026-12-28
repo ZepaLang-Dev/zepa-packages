@@ -1,0 +1,53 @@
+{
+  "artifact": "cron-0.1.0.pkg",
+  "checksum": "57827300c95639fdee8d80903bfae90ef5e3f7daa3c2da65a9bbf281c037f403",
+  "dependencies": {},
+  "description": "Cron expression parse/match/next minute (5 fields).",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "d5bbaf69936c96c630bb5d72c47dadf9d69a4c369d3cba81cd9fab3d0d1f44ef",
+      "size": 141
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "34ef97a43e5908cd4902a7816e0a90515cd714d0e069fbfec15489d54f681435",
+      "size": 122
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "740f733ef608806a65e7dd47c37cb7719cc6c7149e8a4870c51d6071bc45d50b",
+      "size": 1631
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "b7e4fd7c26b9c22aeb5efad9c9d7cbc447172f2ba8d34a6f491eb94de268055b",
+      "size": 319
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "31a5be44369ef6e352f915e71b31b283e6375e141b6a22b1378fb4dc4fdbe2dc",
+      "size": 266
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "cron",
+    "schedule"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "cron",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/cron/0.1.0/cron-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

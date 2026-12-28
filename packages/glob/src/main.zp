@@ -1,0 +1,36 @@
+# glob 0.1.0 - * matches any run, ? one char. No filesystem access.
+export fn glob_match(pattern, text):
+    return glob_at(pattern, 0, text, 0)
+fn glob_at(p, pi, t, ti):
+    while pi < len(p):
+        let pc = substring(p, pi, pi + 1)
+        if pc == "*":
+            let rest = pi
+            while rest < len(p) and substring(p, rest, rest + 1) == "*":
+                rest = rest + 1
+            if rest == len(p):
+                return true
+            let k = ti
+            while k <= len(t):
+                if glob_at(p, rest, t, k):
+                    return true
+                k = k + 1
+            return false
+        if ti >= len(t):
+            return false
+        if pc != "?" and pc != substring(t, ti, ti + 1):
+            return false
+        pi = pi + 1
+        ti = ti + 1
+    return ti == len(t)
+export fn glob_match_any(patterns, text):
+    for p in patterns:
+        if glob_match(p, text):
+            return true
+    return false
+export fn glob_filter(pattern, items):
+    let out = []
+    for x in items:
+        if glob_match(pattern, x):
+            out = append(out, x)
+    return out

@@ -1,0 +1,56 @@
+{
+  "artifact": "encoding-0.1.0.pkg",
+  "checksum": "73c9a0e56fcb43eef25f8326871d835b5a1d2b2a664d4205647d81b627c6a6f9",
+  "dependencies": {},
+  "description": "Encoding/hash helpers: hex, base64url, SHA-256, HMAC, deterministic UUID.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "346bb13b495464670e54d6d34b396f1dc412841e0ab5b658e07cbb4c62331709",
+      "size": 171
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "16af96d856005cb453485627b66ba719f647a4ff5f07519ad9f1b81e38a8a193",
+      "size": 148
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "1e3d95295020fe03a55a2d2e794e2dbdc88391ca9637ae7f700a3d4e9a82b6b6",
+      "size": 1940
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "cacd996f882fa7672af0038a5232434ee22b2af8f4abff70f4b6230cab985268",
+      "size": 463
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "255a25c3d2c92f0b03f4455004f48399ab4de32a76fb3ebb883829751e76a8fd",
+      "size": 292
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "encoding",
+    "hex",
+    "base64",
+    "hash",
+    "uuid"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "encoding",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/encoding/0.1.0/encoding-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

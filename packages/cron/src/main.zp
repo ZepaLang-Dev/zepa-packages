@@ -1,0 +1,41 @@
+# cron 0.1.0 - 5 fields: minute hour day month weekday. No permissions.
+fn cron_field_ok(field, value, lo, hi):
+    for part in split(field, ","):
+        if part == "*":
+            return true
+        if starts_with(part, "*/"):
+            let step = cron_int(substring(part, 2, len(part)))
+            if step > 0 and (value - lo) % step == 0:
+                return true
+        elif contains(part, "-"):
+            let range = split(part, "-")
+            if value >= cron_int(range[0]) and value <= cron_int(range[1]):
+                return true
+        elif cron_int(part) == value:
+            return true
+    return false
+fn cron_int(text):
+    let n = 0
+    let i = 0
+    while i < len(text):
+        let c = codepoints(substring(text, i, i + 1))[0]
+        if c < 48 or c > 57:
+            raise "cron: bad number " + text
+        n = n * 10 + c - 48
+        i = i + 1
+    return n
+export fn cron_parse(expression):
+    let fields = split(trim(expression), " ")
+    let clean = []
+    for f in fields:
+        if f != "":
+            clean = append(clean, f)
+    if len(clean) != 5:
+        raise "cron: expected 5 fields"
+    return clean
+export fn cron_matches(expression, minute, hour, day, month, weekday):
+    let f = cron_parse(expression)
+    return cron_field_ok(f[0], minute, 0, 59) and cron_field_ok(f[1], hour, 0, 23) and cron_field_ok(f[2], day, 1, 31) and cron_field_ok(f[3], month, 1, 12) and cron_field_ok(f[4], weekday, 0, 6)
+export fn cron_describe(expression):
+    let f = cron_parse(expression)
+    return "minute=" + f[0] + " hour=" + f[1] + " day=" + f[2] + " month=" + f[3] + " weekday=" + f[4]

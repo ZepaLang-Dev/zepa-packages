@@ -1,0 +1,53 @@
+{
+  "artifact": "units-0.1.0.pkg",
+  "checksum": "be38806cd210ebe6ba096a69fc68260fa648db310f4047919b704078966b6c7e",
+  "dependencies": {},
+  "description": "Units: bytes/duration/length format+parse, temperature permille.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "8deafd7667cc6db5619f7efd29d20ed6e55c91c9a2206773a26b84f67478d11d",
+      "size": 156
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "dc9fa7742e4dbbdb68de517dacaeb2ecb2c545f1b56fdc8ee131c92f6dfda5bb",
+      "size": 136
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "21eb7fd70bdf44bfd573d0698949a978d9d34c4d82d457bbd8dd75129feef214",
+      "size": 1775
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "c28a10e7583c80a778cd5ae0c6e8e6781fdbc09741dca61c62435f6ebff5e0b4",
+      "size": 354
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "22d2950b914110b874bb7d4423e93ee6633bc913c477460041af4e154a232b12",
+      "size": 280
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "units",
+    "format"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "units",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/units/0.1.0/units-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

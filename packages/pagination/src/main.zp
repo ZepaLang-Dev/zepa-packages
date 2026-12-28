@@ -1,0 +1,31 @@
+# pagination 0.1.0 - pure. Pages are 1-based. No permissions.
+export fn pagination_page_count(total, per_page):
+    if per_page <= 0:
+        raise "pagination: per_page must be positive"
+    if total <= 0:
+        return 0
+    return (total + per_page - 1) / per_page
+export fn pagination_slice(items, page, per_page):
+    if page < 1:
+        raise "pagination: page is 1-based"
+    let start = (page - 1) * per_page
+    let out = []
+    let i = start
+    while i < len(items) and i < start + per_page:
+        out = append(out, items[i])
+        i = i + 1
+    return out
+export fn pagination_meta(total, page, per_page):
+    let pages = pagination_page_count(total, per_page)
+    return {"total": total, "page": page, "per_page": per_page, "pages": pages, "has_prev": page > 1, "has_next": page < pages}
+export fn pagination_window(page, pages, radius):
+    let out = []
+    let i = page - radius
+    if i < 1:
+        i = 1
+    while i <= pages and i <= page + radius:
+        out = append(out, i)
+        i = i + 1
+    return out
+export fn pagination_offset(page, per_page):
+    return (page - 1) * per_page

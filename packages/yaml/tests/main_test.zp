@@ -1,0 +1,8 @@
+import "src/main"
+let doc = yaml_parse("name: Demo\ncount: 3\nserver:\n  host: localhost\n  port: 8080\ntags:\n  - a\n  - b\n")
+assert(doc["name"] == "Demo", "name")
+assert(doc["count"] == 3, "int")
+assert(doc["server"]["port"] == 8080, "nested")
+assert(doc["tags"] == ["a", "b"], "list")
+assert(contains(yaml_encode(doc), "server:"), "encode")
+say "yaml package: all tests passed"

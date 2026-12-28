@@ -1,0 +1,6 @@
+import "src/main"
+assert(password_label("abc") == "weak", "weak")
+assert(password_strength("Correct-Horse-9!") >= 90, "strong")
+assert(len(password_policy_failures("short", 8)) > 0, "policy")
+assert(len(password_policy_failures("Correct-Horse-9!", 8)) == 0, "policy ok")
+say "password package: all tests passed"

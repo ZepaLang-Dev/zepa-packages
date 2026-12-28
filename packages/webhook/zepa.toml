@@ -1,0 +1,12 @@
+[package]
+name = "webhook"
+version = "0.1.0"
+main = "src/main.zp"
+description = "Webhook helpers: HMAC-SHA256 sign/verify payloads, event envelope."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]

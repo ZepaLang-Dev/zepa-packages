@@ -1,0 +1,48 @@
+# seo 0.1.0 - pure web SEO text builders. No network, no permissions.
+export fn seo_escape(text):
+    let out = replace(text, "&", "&amp;")
+    out = replace(out, "<", "&lt;")
+    out = replace(out, ">", "&gt;")
+    out = replace(out, "\"", "&quot;")
+    return out
+export fn seo_meta_tags(title, description, url, image):
+    let out = "<title>" + seo_escape(title) + "</title>\n"
+    out = out + "<meta name=\"description\" content=\"" + seo_escape(description) + "\">\n"
+    out = out + "<link rel=\"canonical\" href=\"" + seo_escape(url) + "\">\n"
+    out = out + "<meta property=\"og:title\" content=\"" + seo_escape(title) + "\">\n"
+    out = out + "<meta property=\"og:description\" content=\"" + seo_escape(description) + "\">\n"
+    out = out + "<meta property=\"og:url\" content=\"" + seo_escape(url) + "\">"
+    if image != "":
+        out = out + "\n<meta property=\"og:image\" content=\"" + seo_escape(image) + "\">"
+    return out
+export fn seo_robots(disallow, sitemap_url):
+    let out = "User-agent: *\n"
+    for path in disallow:
+        out = out + "Disallow: " + path + "\n"
+    if sitemap_url != "":
+        out = out + "Sitemap: " + sitemap_url + "\n"
+    return out
+export fn seo_sitemap(urls):
+    let out = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
+    for u in urls:
+        out = out + "<url><loc>" + seo_escape(u) + "</loc></url>\n"
+    return out + "</urlset>"
+export fn seo_slug(title):
+    let out = ""
+    let last_dash = true
+    let i = 0
+    while i < len(title):
+        let ch = lower(substring(title, i, i + 1))
+        let c = codepoints(ch)[0]
+        if c >= 97 and c <= 122 or c >= 48 and c <= 57:
+            out = out + ch
+            last_dash = false
+        elif not last_dash:
+            out = out + "-"
+            last_dash = true
+        i = i + 1
+    if ends_with(out, "-"):
+        out = substring(out, 0, len(out) - 1)
+    return out
+export fn seo_is_https(url):
+    return starts_with(url, "https://")

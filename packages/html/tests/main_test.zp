@@ -1,0 +1,7 @@
+import "src/main"
+assert(html_escape("<b>") == "&lt;b&gt;", "escape")
+assert(html_link("/x?a=1&b=2", "go") == "<a href=\"/x?a=1&amp;b=2\">go</a>", "link")
+assert(html_list(["a", "b"], false) == "<ul><li>a</li><li>b</li></ul>", "list")
+assert(contains(html_table(["n"], [["1"]]), "<td>1</td>"), "table")
+assert(html_strip_tags("<p>hi <b>there</b></p>") == "hi there", "strip")
+say "html package: all tests passed"

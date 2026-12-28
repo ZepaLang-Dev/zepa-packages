@@ -1,0 +1,53 @@
+{
+  "artifact": "terminal-0.1.0.pkg",
+  "checksum": "b4e8e41b67626206507e6b9396c9c9b69b699cedb4e5f3540c352902dde69444",
+  "dependencies": {},
+  "description": "Terminal ANSI colors/styles, strip, visible width pad.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "ab485bc97e71c70330581e8e82094d76783ced9119ce5322003f7b59feed8fbe",
+      "size": 152
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "899946dd1934561aa497fd0a2c4b5d40e30db3283ebe96189062f552e1457a3a",
+      "size": 129
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "8ad55fc80e7225093e227a084f0dace312c8d6c826794d104e7b53ea1ed029c6",
+      "size": 1354
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "73ea03156d6d0c41f265eaa25b04fcfb4a0a5ee7e5855aca654d5792ea80091b",
+      "size": 256
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "8090c9e5edeef0351677053bb04720a79258abc4b5747a0a514ad1f6de2b95f4",
+      "size": 273
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "terminal",
+    "cli"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "terminal",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/terminal/0.1.0/terminal-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}
