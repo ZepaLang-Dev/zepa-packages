@@ -1,0 +1,10 @@
+import "src/main"
+assert(money_parse("1,234.5") == 123450, "parse")
+assert(money_parse("-2") == -200, "parse neg")
+assert(money_format(123450) == "1,234.50", "format")
+assert(money_format(-5) == "-0.05", "format neg")
+assert(money_add(100, 250) == 350, "add")
+assert(money_sub(100, 250) == -150, "sub")
+let parts = money_split(100, 3)
+assert(parts[0] == 34 and parts[1] == 33 and parts[2] == 33, "split")
+say "money package: all tests passed"
