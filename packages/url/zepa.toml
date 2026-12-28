@@ -1,0 +1,12 @@
+[package]
+name = "url"
+version = "0.1.0"
+main = "src/main.zp"
+description = "URL parse/build, query strings, origin. Text in, parts out, no network."
+license = "MIT"
+repository = "https://github.com/ZepaLang-Dev/zepa-packages"
+authors = ["ZepaLang-Dev"]
+
+[dependencies]
+
+[permissions]
