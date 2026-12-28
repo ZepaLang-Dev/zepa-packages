@@ -1,0 +1,70 @@
+import "src/main"
+
+let parts = url_parse("https://Example.com:8443/docs/intro?q=zepa+lang&page=2#top")
+assert(parts["scheme"] == "https", "parse scheme lowercased")
+assert(parts["host"] == "example.com", "parse host lowercased")
+assert(parts["port"] == 8443, "parse port")
+assert(parts["path"] == "/docs/intro", "parse path")
+assert(parts["query"] == "q=zepa+lang&page=2", "parse raw query")
+assert(parts["fragment"] == "top", "parse fragment")
+assert(parts["params"]["q"] == "zepa lang", "query plus is space")
+assert(parts["params"]["page"] == "2", "query page")
+
+let bare = url_parse("http://localhost")
+assert(bare["port"] == 0 and bare["path"] == "/" and bare["query"] == "", "bare defaults")
+assert(len(keys(bare["params"])) == 0, "bare params empty")
+
+let params = url_query_parse("a=1&flag&b=x%2By&a=last")
+assert(params["a"] == "last", "repeated key last wins")
+assert(params["flag"] == "", "bare key empty value")
+assert(params["b"] == "x+y", "percent plus stays plus")
+assert(len(keys(url_query_parse(""))) == 0, "empty query")
+
+assert(url_query_string({"b": "two words", "a": 1}) == "a=1&b=two%20words", "query string sorted")
+assert(url_query_string({}) == "", "query string empty")
+assert(url_query_string({"a": none}) == "a=", "query string none")
+
+let built = url_build({"scheme": "HTTPS", "host": "Example.com", "path": "docs", "params": {"q": "a b"}})
+assert(built == "https://example.com/docs?q=a%20b", "build normalizes")
+assert(url_build(url_parse("https://example.com:8443/a?x=1#f")) == "https://example.com:8443/a?x=1#f", "parse/build round-trip")
+
+let merged = url_with_params("https://example.com/list?page=1#end", {"page": 2, "q": "hi there"})
+assert(merged == "https://example.com/list?page=2&q=hi%20there#end", "with_params replaces and keeps fragment")
+
+assert(url_is_http("https://example.com"), "is_http https")
+assert(url_is_http("http://localhost:8080/x"), "is_http localhost")
+assert(not url_is_http("ftp://example.com"), "is_http ftp false")
+assert(not url_is_http("example.com/no-scheme"), "is_http relative false")
+assert(not url_is_http("https://"), "is_http empty host false")
+
+assert(url_origin("https://example.com:443/a?b=1") == "https://example.com", "origin drops default port")
+assert(url_origin("http://example.com:8080/a") == "http://example.com:8080", "origin keeps custom port")
+
+fn bad_port():
+    return url_parse("https://example.com:99999/")
+let caught = ""
+try:
+    bad_port()
+except error:
+    caught = str(error)
+assert(contains(caught, "port out of range"), "bad port raises")
+
+fn userinfo():
+    return url_parse("https://user:pass@example.com/")
+caught = ""
+try:
+    userinfo()
+except error:
+    caught = str(error)
+assert(contains(caught, "userinfo"), "userinfo raises, not guessed")
+
+fn spaced():
+    return url_parse("https://example.com/a b")
+caught = ""
+try:
+    spaced()
+except error:
+    caught = str(error)
+assert(contains(caught, "whitespace"), "space raises")
+
+say "url package: all tests passed"
