@@ -1,0 +1,53 @@
+{
+  "artifact": "semver-0.1.0.pkg",
+  "checksum": "84f72dc5999c96ad0bafa5a76c258211170d3614d632611e20e98aeae73dc21d",
+  "dependencies": {},
+  "description": "Semantic Versioning parse, compare, bump, and CLI-style requirements.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "c64fbded706aea0ad8a782e0fd9f786f005382f3f5a1d9b4a62361fe6b6ecc83",
+      "size": 932
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "b3d7f554268a8c9b32b6ff5f66c9adf73378e1d9e84df4223be8807cda1976bf",
+      "size": 948
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "c724c68ff6b0405f0d9c70a6a901e5b4e835b50c614f0ad9613901ed3ee8d71b",
+      "size": 9798
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "2a68a8bcd016924be1d271cf95629d8e71a36dac71ca7205c7d8fbc90962e9fb",
+      "size": 3231
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "cd6152e2225b0ce6aa1305f1a352f88451fda5cb8029d34d19bd07f20d132534",
+      "size": 286
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "semver",
+    "versioning"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "semver",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/semver/0.1.0/semver-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}
