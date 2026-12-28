@@ -1,0 +1,53 @@
+{
+  "artifact": "path-0.1.0.pkg",
+  "checksum": "ab668fc68e06879eaf2ae21284488267fa17ea3837bf0d7804776e3e2b4351c7",
+  "dependencies": {},
+  "description": "Path text helpers: join, basename, dirname, extension, normalize. No filesystem access.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "389558a01f4919751bba875409028d1023c7d39591c355599d57b4b0c6233964",
+      "size": 191
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "5f057ef8f5e3eed4dda775c2e4c61ba335f68c59b7b198f5fb4d14547fb5d00a",
+      "size": 172
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "6398c2029a9d148ae82ef6fb9c571bc49be2d8fe4b644325a34a0cb7c3ac1cd5",
+      "size": 2028
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "028793de8e98c9bf82cfb55a5a6e1feddeb93544d5e795fa31096d007a014853",
+      "size": 584
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "2896f52b098c3ea02816ac0e4d4e0554c30b03a308e6c60ce51a03e0986222dd",
+      "size": 316
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "path",
+    "filesystem"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "path",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/path/0.1.0/path-0.1.0.pkg",
+  "version": "0.1.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}
