@@ -1,0 +1,60 @@
+{
+  "artifact": "web-0.2.0.pkg",
+  "checksum": "224490cdf1abe60bee0961b93805bb3c4218bf1bbcde87ec61f34a1caa96c957",
+  "dependencies": {},
+  "description": "Zepa Web framework core (Shape/Action/Screen): routing, ORM/migrations, admin, auth/session/CSRF, templates, forms, SPA/Inertia protocol. Dispatch core; http_serve handler pending.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "9da0d316fab2c836a3c351707917d08a30bfffe145be002cb629338d645e0a88",
+      "size": 2703
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "ce8eb3d487179992f4819d3053e8c510f470291187068c9fe05329de6c9dac84",
+      "size": 3044
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "ea49218f26098bb129bf2d1b43bfea301bbc15abd976e6accda04bbd9b5043a1",
+      "size": 94011
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "a5acb26b93b5857abf629541db90da5af91d6bd4b7baf1019b2bb3ced283fb53",
+      "size": 29875
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "cb880f0af82625894fcc95e07360f3043aaada8d26e8fe6700252849868058ed",
+      "size": 394
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "web",
+    "framework",
+    "django",
+    "laravel",
+    "orm",
+    "admin",
+    "auth",
+    "spa",
+    "inertia"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "web",
+  "official": true,
+  "permissions": [],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/web/0.2.0/web-0.2.0.pkg",
+  "version": "0.2.0",
+  "yanked": false,
+  "zepa": ">=2.13.0"
+}

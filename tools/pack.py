@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE_URL = "https://zepalang-dev.github.io/zepa-packages"
-GENERATED = "2026-12-26T00:00:00Z"
+GENERATED = "2026-12-29T00:00:00Z"
 
 # Publish spec. Bump GENERATED and version here on each release;
 # versions are immutable once published.
@@ -188,7 +188,7 @@ PACKAGES = [
     {"name": "iot", "version": "0.1.0", "description": "IoT helpers: temperature x10, sensor ranges/alerts, telemetry, battery percent.", "keywords": ["iot", "sensor", "telemetry", "embedded"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "mqtt", "version": "0.1.0", "description": "MQTT helpers: topic build/validate, +/# wildcard match, QoS, message envelope.", "keywords": ["mqtt", "iot", "messaging"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "geojson", "version": "0.1.0", "description": "GeoJSON helpers: scaled-integer points/features/collections, bbox, validation.", "keywords": ["geojson", "geo", "maps", "web"], "permissions": [], "zepa": ">=2.13.0"},
-    {"name": "web", "version": "0.1.0", "description": "Django/Laravel-style web framework core: routing, ORM/migrations, admin, auth/session/CSRF, templates, forms. Dispatch core; HTTP server builtin pending.", "keywords": ["web", "framework", "django", "laravel", "orm", "admin", "auth"], "permissions": [], "zepa": ">=2.13.0"},
+    {"name": "web", "version": "0.2.0", "description": "Zepa Web framework core (Shape/Action/Screen): routing, ORM/migrations, admin, auth/session/CSRF, templates, forms, SPA/Inertia protocol. Dispatch core; http_serve handler pending.", "keywords": ["web", "framework", "django", "laravel", "orm", "admin", "auth", "spa", "inertia"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "mongodb", "version": "0.1.0", "description": "MongoDB pure builders: connection URI, filter/update documents, aggregation pipeline, index spec, BSON-ish JSON. No driver yet.", "keywords": ["mongodb", "database"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "mysql", "version": "0.1.0", "description": "MySQL dialect SQL builder: DSN, placeholders, quoting, DDL, upsert. No driver yet.", "keywords": ["mysql", "database"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "orm", "version": "0.1.0", "description": "Pure SQL builder: models, relations, querysets, additive migrations; ? binds only.", "keywords": ["orm", "database"], "permissions": [], "zepa": ">=2.13.0"},

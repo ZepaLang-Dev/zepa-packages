@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-26T00:00:00Z",
+  "generated": "2026-12-29T00:00:00Z",
   "packages": [
     {
       "checksum": "58f715946d39bd30189b76b92f31e0b472c9f3527c04585f19d15373ba76e89f",
@@ -1499,9 +1499,9 @@
       "zepa": ">=2.13.0"
     },
     {
-      "checksum": "7331377bc773b1655f2b4ee694e35e45a30af5bc21a82271dbae81fd3a668708",
+      "checksum": "224490cdf1abe60bee0961b93805bb3c4218bf1bbcde87ec61f34a1caa96c957",
       "dependencies": {},
-      "description": "Django/Laravel-style web framework core: routing, ORM/migrations, admin, auth/session/CSRF, templates, forms. Dispatch core; HTTP server builtin pending.",
+      "description": "Zepa Web framework core (Shape/Action/Screen): routing, ORM/migrations, admin, auth/session/CSRF, templates, forms, SPA/Inertia protocol. Dispatch core; http_serve handler pending.",
       "keywords": [
         "web",
         "framework",
@@ -1509,7 +1509,9 @@
         "laravel",
         "orm",
         "admin",
-        "auth"
+        "auth",
+        "spa",
+        "inertia"
       ],
       "kind": "library",
       "license": "MIT",
@@ -1517,8 +1519,8 @@
       "official": true,
       "permissions": [],
       "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
-      "source": "https://zepalang-dev.github.io/zepa-packages/packages/web/0.1.0/web-0.1.0.pkg",
-      "version": "0.1.0",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/web/0.2.0/web-0.2.0.pkg",
+      "version": "0.2.0",
       "yanked": false,
       "zepa": ">=2.13.0"
     },
