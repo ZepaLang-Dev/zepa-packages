@@ -109,7 +109,7 @@ A **static registry**: plain files served by GitHub Pages, no server.
   `python3 tools/pack.py --check`.
 - `zepa search/info/add/remove/clean/publish --dry-run`, `.pkg`
   extraction/import, and the baked-in default registry URL are on
-  Zepa master and ship in the next release after v2.12.0; packages
+  the Zepa v2.14.0 release (current latest, Linux + Windows); packages
   marked >=2.13.0 need that binary. Index signing
   (`index.json.asc`) is still pending — checksum verification only.
   No download counts are tracked or claimed.
