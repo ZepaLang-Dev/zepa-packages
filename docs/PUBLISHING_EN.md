@@ -46,6 +46,8 @@ name, format, and per-file SHA-256), `index.json`, and
 
 ## Signing
 
+Current status (2026-12-31): signing is **pending** — no `index.json.asc` is published yet; SHA-256 checksum verification only. The procedure below is for when the maintainer signing key is ready.
+
 Maintainer step, after packing, with the Zepa release signing key
 (fingerprint `19FE3F5143F57EE78D7F5CC976717B15611204BC`, the same key
 as the v2.12.0 release artifacts):

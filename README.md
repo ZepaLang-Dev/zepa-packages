@@ -17,7 +17,9 @@ A **static registry**: plain files served by GitHub Pages, no server.
 - [`schema/`](schema/) — JSON Schemas for both indexes
 - [`tools/`](tools/) — deterministic packer and validator (stdlib Python)
 
-## Official packages
+## Official packages (79 live)
+
+Registry live: **79 packages** (`web` 0.2.0, the other 78 at 0.1.0), install with `zepa add <name>` on Zepa v2.14.0. Index signing is pending — SHA-256 checksum verification only.
 
 | Package | Version | Permissions | What it does |
 | --- | --- | --- | --- |
@@ -76,7 +78,7 @@ A **static registry**: plain files served by GitHub Pages, no server.
 | `iot` | 0.1.0 | none | IoT helpers: temperature x10, sensor ranges/alerts, telemetry, battery percent. (needs Zepa >=2.13.0) |
 | `mqtt` | 0.1.0 | none | MQTT helpers: topic build/validate, +/# wildcard match, QoS, message envelope. (needs Zepa >=2.13.0) |
 | `geojson` | 0.1.0 | none | GeoJSON helpers: scaled-integer points/features/collections, bbox, validation. (needs Zepa >=2.13.0) |
-| `web` | 0.2.0 | none | Zepa Web framework core (Shape/Action/Screen): routing, ORM/migrations, admin, auth/session/CSRF, templates, forms, SPA/Inertia protocol (dispatch core; http_serve handler pending) (needs Zepa >=2.13.0) |
+| `web` | 0.2.0 | none | Zepa Web framework core (Shape/Action/Screen): routing, ORM/migrations, admin, auth/session/CSRF, templates, forms, SPA/Inertia protocol (dispatch core in v2.14; http_serve on master for v2.15, not in v2.14.0) (needs Zepa >=2.13.0) |
 | `mongodb` | 0.1.0 | none | MongoDB pure builders: connection URI, filter/update documents, aggregation pipeline, index spec, BSON-ish JSON. No driver yet. (needs Zepa >=2.13.0) |
 | `mysql` | 0.1.0 | none | MySQL dialect SQL builder: DSN, placeholders, quoting, DDL, upsert. No driver yet. (needs Zepa >=2.13.0) |
 | `orm` | 0.1.0 | none | Pure SQL builder: models, relations, querysets, additive migrations; ? binds only. (needs Zepa >=2.13.0) |

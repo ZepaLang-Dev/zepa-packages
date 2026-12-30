@@ -40,6 +40,8 @@ Release လုပ်ရင် `tools/pack.py` ထဲက version နှင့် 
 
 ## Signing
 
+လက်ရှိအခြေအနေ (2026-12-31): signing **ကျန်သေးသည်** — `index.json.asc` မထုတ်ရသေးပါ; SHA-256 checksum စစ်ဆေးမှုသာဖြစ်သည်။ အောက်ပါ လုပ်ထုံးသည် maintainer signing key အသင့်ဖြစ်မှ သုံးရန်ဖြစ်သည်။
+
 Pack ပြီးနောက် maintainer က Zepa release signing key
 (fingerprint `19FE3F5143F57EE78D7F5CC976717B15611204BC`) ဖြင့်:
 

@@ -17,7 +17,9 @@ file သက်သက်၊ server မလိုပါ။
 - [`schema/`](schema/) — index နှစ်ခုရဲ့ JSON Schema
 - [`tools/`](tools/) — deterministic packer နှင့် validator
 
-## Official packages
+## Official packages (79 live)
+
+Registry live: **package 79 ခု** (`web` 0.2.0, ကျန် 78 ခု 0.1.0), Zepa v2.14.0 တွင် `zepa add <name>` ဖြင့် install လုပ်နိုင်သည်။ Index signing ကျန်သေးသည် — SHA-256 checksum စစ်ဆေးမှုသာဖြစ်သည်။
 
 | Package | Version | Permission | လုပ်ဆောင်ချက် |
 | --- | --- | --- | --- |
@@ -76,7 +78,7 @@ file သက်သက်၊ server မလိုပါ။
 | `iot` | 0.1.0 | မရှိ | IoT helpers: temperature x10, sensor ranges/alerts, telemetry, battery percent. (needs Zepa >=2.13.0) |
 | `mqtt` | 0.1.0 | မရှိ | MQTT helpers: topic build/validate, +/# wildcard match, QoS, message envelope. (needs Zepa >=2.13.0) |
 | `geojson` | 0.1.0 | မရှိ | GeoJSON helpers: scaled-integer points/features/collections, bbox, validation. (needs Zepa >=2.13.0) |
-| `web` | 0.2.0 | မရှိ | Zepa Web framework core (Shape/Action/Screen): routing, ORM/migrations, admin, auth/session/CSRF, templates, forms, SPA/Inertia protocol (dispatch core; http_serve handler pending) (needs Zepa >=2.13.0) |
+| `web` | 0.2.0 | မရှိ | Zepa Web framework core (Shape/Action/Screen): routing, ORM/migrations, admin, auth/session/CSRF, templates, forms, SPA/Inertia protocol (dispatch core v2.14 တွင်ပါ; http_serve master တွင် v2.15 အတွက်, v2.14.0 တွင်မပါ) (needs Zepa >=2.13.0) |
 | `mongodb` | 0.1.0 | မရှိ | MongoDB pure builders: connection URI, filter/update documents, aggregation pipeline, index spec, BSON-ish JSON. No driver yet. (needs Zepa >=2.13.0) |
 | `mysql` | 0.1.0 | မရှိ | MySQL dialect SQL builder: DSN, placeholders, quoting, DDL, upsert. No driver yet. (needs Zepa >=2.13.0) |
 | `orm` | 0.1.0 | မရှိ | Pure SQL builder: models, relations, querysets, additive migrations; ? binds only. (needs Zepa >=2.13.0) |
@@ -108,9 +110,9 @@ file သက်သက်၊ server မလိုပါ။
   Checksum များ အစစ်ဖြစ်ပြီး `python3 tools/pack.py --check` ဖြင့်
   ပြန်စစ်နိုင်သည်။
 - `zepa search/info/add/remove/clean/publish --dry-run`, `.pkg`
-  extraction/import နှင့် default registry URL တို့သည် Zepa master
-  တွင်ရှိပြီး v2.12.0 နောက် release တွင် ပါမည်; >=2.13.0 package
-  များက ထို binary လိုသည်။ Index signing (`index.json.asc`)
+  extraction/import နှင့် default registry URL တို့သည် Zepa
+  v2.14.0 release (current latest, Linux + Windows) တွင်ပါပြီး;
+  >=2.13.0 package များက ထို binary လိုသည်။ Index signing (`index.json.asc`)
   ကျန်သေးသည် — checksum စစ်ဆေးမှုသာဖြစ်သည်။
   Download count မမှတ်ထားပါ၊ မဆိုထားပါ။
 - Package များသည် source သက်သက်ဖြစ်သည်။ **Install script
