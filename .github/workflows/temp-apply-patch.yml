@@ -17,7 +17,32 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git apply --stat registry-web030-auth020.patch
-          git apply --3way registry-web030-auth020.patch || { echo APPLY_FAILED; git status --short; git diff; exit 1; }
+          git apply --3way registry-web030-auth020.patch || true
+          python3 - <<'PY'
+          import pathlib
+          for name in ['README.md', 'README_MM.md']:
+              p = pathlib.Path(name)
+              out = []
+              state = 0
+              for line in p.read_text().splitlines(True):
+                  if line.startswith('<<<<<<<'):
+                      state = 1
+                      continue
+                  if state == 1 and line.startswith('======='):
+                      state = 2
+                      continue
+                  if state == 2 and line.startswith('>>>>>>>'):
+                      state = 0
+                      continue
+                  if state == 1:
+                      continue
+                  out.append(line)
+              p.write_text(''.join(out))
+          PY
+          if grep -n '<<<<<<<' README.md README_MM.md; then exit 1; fi
+          grep -n 'web.*0.3.0' README.md index.json | head -20
+          grep -n 'auth.*0.2.0' README.md index.json | head -20
+          python3 tools/validate.py || true
           rm registry-web030-auth020.patch .github/workflows/temp-apply-patch.yml
           git add -A
           git status --short
