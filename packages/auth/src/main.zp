@@ -1,6 +1,11 @@
-# auth 0.1.0 - pure auth helpers. No permissions.
-# WARNING: iterated SHA-256 is NOT bcrypt/argon2. Use only until a
-# password-hash builtin exists; do not ship real passwords on this alone.
+# auth 0.2.0 - auth helpers. Declared permission: crypto
+# (password_hash/password_verify/password_needs_rehash/
+# random_bytes builtins, Zepa v2.15+; untrusted/WASM fail closed).
+# Password hashing is argon2id (PHC $argon2id$v=19$m=19456,t=2,p=1$,
+# OWASP minimum, fresh CSPRNG salt per hash). The 0.1.0 iterated
+# SHA-256 helpers survive as *_legacy, verify-only, so existing
+# rows can log in once and upgrade - never store a new password
+# with them.
 export fn auth_password_policy(password, min_len):
     let errors = []
     if len(password) < min_len:
@@ -22,7 +27,40 @@ export fn auth_password_policy(password, min_len):
     if not has_digit:
         errors = append(errors, "needs digit")
     return errors
-export fn auth_hash(password, salt, rounds):
+
+# The only way to store a new password. No caller salt: the
+# builtin generates one and the PHC string carries it.
+export fn auth_hash(password):
+    return password_hash(password)
+
+# True only for a current argon2id PHC row and the right
+# password; wrong/malformed/tampered stored values return false
+# and never raise (login path). Legacy rows need
+# auth_verify_legacy / auth_verify_legacy_and_upgrade because
+# 0.1.0 stored salt and rounds in separate columns.
+export fn auth_verify(password, stored):
+    if not starts_with(stored, "$argon2id$"):
+        return false
+    return password_verify(password, stored)
+
+# True when the stored row should be re-hashed at next login:
+# legacy format, other algorithm, or argon2id params below the
+# current floor. Garbage also returns true (it can never verify,
+# so the account needs a reset either way).
+export fn auth_needs_rehash(stored):
+    return password_needs_rehash(stored)
+
+# Login helper for PHC rows: {valid, upgraded, hash}; hash is ""
+# unless upgraded. A failed login never produces a hash.
+export fn auth_verify_and_upgrade(password, stored):
+    if not auth_verify(password, stored):
+        return {"valid": false, "upgraded": false, "hash": ""}
+    if auth_needs_rehash(stored):
+        return {"valid": true, "upgraded": true, "hash": auth_hash(password)}
+    return {"valid": true, "upgraded": false, "hash": ""}
+
+# --- legacy 0.1.0 iterated SHA-256 (verify-only migration) ---
+export fn auth_hash_legacy(password, salt, rounds):
     if rounds < 1:
         raise "auth: rounds must be >= 1"
     let h = sha256(salt + ":" + password)
@@ -31,8 +69,22 @@ export fn auth_hash(password, salt, rounds):
         h = sha256(h + ":" + salt)
         i = i + 1
     return h
-export fn auth_verify(password, salt, rounds, expected):
-    return constant_time_equals(auth_hash(password, salt, rounds), expected)
+export fn auth_verify_legacy(password, salt, rounds, expected):
+    return constant_time_equals(auth_hash_legacy(password, salt, rounds), expected)
+
+# Login helper for 0.1.0 rows: on success always hand back a
+# fresh argon2id hash for the caller to UPDATE (and then drop
+# the salt/rounds columns). A failed login never produces one.
+export fn auth_verify_legacy_and_upgrade(password, salt, rounds, expected):
+    if not auth_verify_legacy(password, salt, rounds, expected):
+        return {"valid": false, "upgraded": false, "hash": ""}
+    return {"valid": true, "upgraded": true, "hash": auth_hash(password)}
+
+# CSPRNG session id (base64url, 32 random bytes). Store only
+# sha256(id) server-side so a database leak does not hand out
+# live sessions.
+export fn auth_new_session_id():
+    return random_bytes(32)
 export fn auth_session_token(user_id, expires, secret):
     let body = user_id + "." + str(expires)
     return base64url_encode(body) + "." + hmac_sha256_base64url(secret, body)

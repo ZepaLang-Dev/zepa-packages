@@ -1,8 +1,8 @@
 [package]
 name = "web"
-version = "0.2.0"
+version = "0.3.0"
 main = "src/main.zp"
-description = "Zepa Web framework core (Shape/Action/Screen): routing, ORM/migrations, admin, auth/session/CSRF, templates, forms, SPA/Inertia protocol. Dispatch core; http_serve handler pending."
+description = "Zepa Web framework core: Shape/Action/Screen, routing, ORM/migrations, admin, argon2id auth/session/CSRF, templates, forms, Inertia. Requires Zepa v2.15+."
 license = "MIT"
 repository = "https://github.com/ZepaLang-Dev/zepa-packages"
 authors = ["ZepaLang-Dev"]
@@ -10,3 +10,4 @@ authors = ["ZepaLang-Dev"]
 [dependencies]
 
 [permissions]
+crypto = true

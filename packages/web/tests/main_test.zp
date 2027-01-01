@@ -1,7 +1,7 @@
 import "src/main"
 
 fn home(request):
-    return web_html(web_render("<h1>{{title}}</h1>", {"title": "Hi <b>"}))
+    return web_html(web_render("<h1>@{title}</h1>", {"title": "Hi <b>"}))
 
 fn user_page(request):
     return web_json_response({"id": request["params"]["id"], "q": request["query"]["tab"]})
@@ -31,13 +31,34 @@ let post2 = web_model("posts", [web_field("title", "text", true, false), web_fie
 let mig = web_migration(post, post2)
 assert(len(mig["statements"]) == 1 and contains(mig["statements"][0], "ADD COLUMN slug"), "migration")
 
-let stored = web_password_hash("secret123", "salt1")
+let stored = web_password_hash("secret123")
+assert(starts_with(stored, "$argon2id$v=19$m=19456,t=2,p=1$"), "password argon2id phc")
+assert(web_argon2_phc_ok(stored), "password phc shape ok")
+assert(web_password_hash("secret123") != stored, "password fresh salt each hash")
 assert(web_password_verify("secret123", stored), "password ok")
 assert(not web_password_verify("wrong", stored), "password bad")
+assert(not web_password_verify("secret123", "garbage"), "password malformed stored")
+assert(not web_password_verify("secret123", "$argon2id$v=19$m=999999999,t=2,p=1$AAAA$AAAA"), "password oversized params capped")
+assert(not web_password_needs_rehash(stored), "password current no rehash")
+let legacy = web_password_hash_legacy("secret123", "salt1")
+assert(web_password_verify("secret123", legacy), "legacy password ok")
+assert(not web_password_verify("wrong", legacy), "legacy password bad")
+assert(web_password_needs_rehash(legacy), "legacy needs rehash")
+let upgraded = web_password_verify_and_upgrade("secret123", legacy)
+assert(upgraded["valid"] and upgraded["upgraded"], "legacy upgrade offered")
+assert(starts_with(upgraded["hash"], "$argon2id$"), "legacy upgrade is argon2id")
+assert(web_password_verify("secret123", upgraded["hash"]), "upgraded hash verifies")
+let current = web_password_verify_and_upgrade("secret123", stored)
+assert(current["valid"] and not current["upgraded"] and current["hash"] == "", "current row no upgrade")
+let failed = web_password_verify_and_upgrade("wrong", legacy)
+assert(not failed["valid"] and not failed["upgraded"] and failed["hash"] == "", "failed login no hash")
 let token = web_session_token("key", "smith", 2000)
 assert(web_session_verify("key", token, 1000)["user"] == "smith", "session ok")
 assert(not web_session_verify("key", token, 3000)["valid"], "session expired")
 assert(web_csrf_verify("key", token, web_csrf_token("key", token)), "csrf")
+let new_session_id = web_session_new_id()
+assert(len(new_session_id) == 43, "session id random_bytes(32) base64url")
+assert(web_session_new_id() != new_session_id, "session id fresh each time")
 
 let guard = web_login_required("key", 1000)
 let denied = web_dispatch(routes, [guard], web_request("GET", "/", "", {}, ""))
@@ -109,6 +130,9 @@ assert(len(plan["blocked"]) == 1, "migration drop blocked")
 assert(len(plan["review"]) >= 3, "migration review rename/tighten")
 assert(len(plan["safe"]) >= 1, "migration safe add/index")
 assert(web_ship_check({"debug": false, "password_hash": "argon2id", "schema_lock": true, "secret": "0123456789abcdef"})["ok"], "ship ok")
+assert(web_ship_check({"debug": false, "schema_lock": true, "secret": "0123456789abcdef"})["ok"], "ship ok hashing default argon2id")
+assert(not web_ship_check({"debug": false, "password_hash": "sha256", "schema_lock": true, "secret": "0123456789abcdef"})["ok"], "ship gate blocks legacy sha256 claim")
+assert(not web_ship_check({"debug": false, "password_hash": "bcrypt", "schema_lock": true, "secret": "0123456789abcdef"})["ok"], "ship gate blocks unimplemented bcrypt claim")
 assert(not web_ship_check({"debug": true, "password_hash": "sha256", "schema_lock": false, "secret": "x"})["ok"], "ship gate blocks")
 assert(contains(web_api_error(404, "not_found", "Post not found")["body"], "\"code\":\"not_found\""), "api error envelope")
 say "web package: all tests passed"
@@ -210,6 +234,29 @@ assert(web_check([], [spa_shape], {})["ok"], "spa expose surface valid")
 assert(len(web_shape_props(spa_shape, spa_posts)) == 1, "spa props draft filtered")
 say "web spa/inertia/vite: all tests passed"
 
+# --- Inertia protocol completion (Dec 31 harness findings) ---
+# Partial-except: everything but the named props; errors survive;
+# an excluded lazy prop is never evaluated.
+fn load_boom():
+    raise "lazy prop must not run when excluded"
+let excepted = web_page_object("Posts/Index", {"posts": [1], "stats": web_lazy(load_boom), "errors": {"title": "required"}}, web_request("GET", "/posts", "page=2", {"x-inertia": "true", "x-inertia-partial-component": "Posts/Index", "x-inertia-partial-except": "stats, errors"}, ""), frontend)
+assert(len(excepted["props"]["posts"]) == 1, "partial-except keeps other props")
+assert(not contains(json(excepted["props"]), "\"stats\""), "partial-except drops named prop")
+assert(excepted["props"]["errors"]["title"] == "required", "errors survive partial-except")
+assert(excepted["props"]["auth"]["user"] == "smith", "shared props survive partial-except")
+# Page object url keeps the raw query string (http_serve shape).
+let queried = web_request("GET", "/posts", "page=2", {"x-inertia": "true"}, "")
+queried["query_string"] = "page=2&tag=mm"
+assert(web_page_object("Posts/Index", {}, queried, frontend)["url"] == "/posts?page=2&tag=mm", "page url keeps query string")
+# External redirect: Inertia visit -> 409 + X-Inertia-Location;
+# plain browser -> 302 Location; internal stays 302/303.
+let ext_visit = web_external_redirect(web_request("POST", "/pay", "", {"x-inertia": "true"}, ""), "https://pay.example/checkout")
+assert(ext_visit["status"] == 409 and ext_visit["headers"]["x-inertia-location"] == "https://pay.example/checkout", "external redirect inertia 409")
+let ext_plain = web_page_redirect(web_request("POST", "/pay", "", {}, ""), "https://pay.example/checkout")
+assert(ext_plain["status"] == 302 and ext_plain["headers"]["location"] == "https://pay.example/checkout", "external redirect browser 302")
+assert(web_page_redirect(web_request("POST", "/posts", "", {"x-inertia": "true"}, ""), "/posts")["status"] == 302, "internal inertia redirect stays 302")
+say "web inertia protocol completion: all tests passed"
+
 # --- v2.3 freeze patches ---
 # 1. auto CRUD conflict is a check error; custom path is fine
 let conflict = web_check([web_route("POST", "/api/v1/posts", "create_api", save_post)], [post_shape], {})
@@ -295,6 +342,7 @@ assert(contains(web_session_logout_cookie("prod"), "Max-Age=0"), "logout cookie 
 
 # 7. legacy template warning + quote rule
 assert(len(web_template_warnings("<h1>{{title}}</h1>")) == 1, "legacy {{}} warning")
+assert(web_render("<h1>{{title}}</h1>", {"title": "Hi"}) == "<h1>{{title}}</h1>", "{{key}} removed in 0.3.0: literal pass-through")
 assert(len(web_template_warnings("<h1>@{title}</h1>")) == 0, "canonical @{} no warning")
 let legacy_check = web_check([], [], {"old": "<h1>{{title}}</h1>"})
 assert(legacy_check["ok"] and len(legacy_check["warnings"]) == 1, "check warns legacy, not error")

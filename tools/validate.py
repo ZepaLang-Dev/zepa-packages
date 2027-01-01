@@ -29,12 +29,27 @@ ALLOWED_SECTIONS = {
 
 # Capability builtins by permission. Conservative: a name appearing
 # as a call in package source requires the permission declared.
+# Mirror of PUBLISH_CAPABILITY_BUILTINS in the runtime
+# (native/src/project.rs): keep the two tables identical, or
+# publish and registry validation disagree about a package.
+# tcp_* ride under network (raw sockets, incl. tcp_open handles);
+# password_*/random_bytes + binary auth helpers (sha256_b64,
+# hmac_sha256_b64, pbkdf2_hmac_sha256_b64, sha1_b64, xor_bytes_b64
+# for SCRAM/MySQL drivers) under the new crypto permission
+# (CPU/memory hashing surface + CSPRNG entropy, denied in
+# untrusted mode at runtime). ONE crypto entry: the runtime
+# publish table must not split it (argon vs SCRAM batches). The
+# crypto permission only exists once the runtime manifest
+# parser + index schema accept it - land those together with
+# this table, before any package declares crypto.
 CAPABILITY_BUILTINS = {
     "env": ["env", "has_env", "env_get", "config_dir", "config_path"],
-    "network": ["http_get", "http_request", "http_serve_once", "web_serve"],
+    "network": ["http_get", "http_request", "http_serve_once", "web_serve", "http_serve", "http_serve_options", "tcp_exchange", "tcp_exchange_b64", "tcp_open", "tcp_send", "tcp_send_b64", "tcp_recv", "tcp_recv_b64", "tcp_close"],
     "filesystem:read": ["read_text", "exists", "file_metadata", "list_dir"],
     "filesystem:write": ["write_text", "append_text", "delete_file", "make_dir", "db_open", "db_exec", "db_query", "db_close"],
     "process": ["run_command", "spawn_process"],
+    "stdio": ["stdin_read_line", "stdin_read_exact", "stdout_write", "stdout_flush"],
+    "crypto": ["password_hash", "password_verify", "password_needs_rehash", "random_bytes", "sha256_b64", "hmac_sha256_b64", "pbkdf2_hmac_sha256_b64", "sha1_b64", "xor_bytes_b64"],
 }
 
 errors = []

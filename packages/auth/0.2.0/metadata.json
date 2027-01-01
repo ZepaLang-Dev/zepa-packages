@@ -1,0 +1,58 @@
+{
+  "artifact": "auth-0.2.0.pkg",
+  "checksum": "6344cfd3497c829c963b52692ad475dfa9b4a6e1d23728a0a2cde92a6d315f45",
+  "dependencies": {},
+  "description": "Auth helpers: argon2id password hashing with legacy verify-and-upgrade, password policy, session tokens/ids, RBAC checks, lockout. Requires Zepa v2.15+.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "5cd2c5d11344acbd5db3ac179eb4235a32df6bc8278f5c65bd81999a61d339c7",
+      "size": 1500
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "c361392388c492046ec7a838710e61e6c3daf70168666094532f36479f611802",
+      "size": 2126
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "8ad023cbfda879b161300fa1a3b319ecf76fd3dd3828fc105639bfb470ffdf4c",
+      "size": 4774
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "e632c565475791f63cd8e8993fe3a2e583d19e52e5c11dd48d13867183744ce2",
+      "size": 2421
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "f9198b5ce8735ed264c684145caeed793bed89dcbf750fec26eaef906002685d",
+      "size": 381
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "auth",
+    "security",
+    "session",
+    "rbac",
+    "argon2id"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "auth",
+  "official": true,
+  "permissions": [
+    "crypto"
+  ],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/auth/0.2.0/auth-0.2.0.pkg",
+  "version": "0.2.0",
+  "yanked": false,
+  "zepa": ">=2.15.0"
+}

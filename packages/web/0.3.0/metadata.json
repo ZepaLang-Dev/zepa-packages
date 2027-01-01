@@ -1,0 +1,60 @@
+{
+  "artifact": "web-0.3.0.pkg",
+  "checksum": "fc499d56025c404389d65de6a5897a279defbe3bff7bd7df16a447cc58d42432",
+  "dependencies": {},
+  "description": "Zepa Web framework core: Shape/Action/Screen, routing, ORM/migrations, admin, argon2id auth/session/CSRF, templates, forms, Inertia. Requires Zepa v2.15+.",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "6ff918310be41a215ec54236d4fc7c71d876379a9dc877e494f1eb7e6e4a2478",
+      "size": 1082
+    },
+    {
+      "path": "README.md",
+      "sha256": "de4f2b75b5983a2015621046adcd8f5d597824f842556a9e35d7f79d0cc838e6",
+      "size": 4047
+    },
+    {
+      "path": "README_MM.md",
+      "sha256": "b8533f70064a147765f77133d178de73db1996aa0fe0189bfac828dd107fefe1",
+      "size": 5083
+    },
+    {
+      "path": "src/main.zp",
+      "sha256": "db1356e04dd8a9f43faf24038b8d40d5b17c917511c169c3b85779e2318f356b",
+      "size": 98553
+    },
+    {
+      "path": "tests/main_test.zp",
+      "sha256": "4e058ee7e3e3d78d8e8823aeca073cc919f771ef952854fb5797d01067eb13e6",
+      "size": 34168
+    },
+    {
+      "path": "zepa.toml",
+      "sha256": "96568a09ea952d49c74d10e1d61547e842633d6627e799a5644047ea26d5fc97",
+      "size": 382
+    }
+  ],
+  "format": "ustar-tar-v1",
+  "keywords": [
+    "web",
+    "framework",
+    "orm",
+    "admin",
+    "auth",
+    "spa",
+    "inertia"
+  ],
+  "kind": "library",
+  "license": "MIT",
+  "name": "web",
+  "official": true,
+  "permissions": [
+    "crypto"
+  ],
+  "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+  "source": "https://zepalang-dev.github.io/zepa-packages/packages/web/0.3.0/web-0.3.0.pkg",
+  "version": "0.3.0",
+  "yanked": false,
+  "zepa": ">=2.15.0"
+}

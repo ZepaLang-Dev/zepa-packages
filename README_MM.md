@@ -78,7 +78,7 @@ Registry live: **package 79 ခု** (`web` 0.2.0, ကျန် 78 ခု 0.1.0)
 | `iot` | 0.1.0 | မရှိ | IoT helpers: temperature x10, sensor ranges/alerts, telemetry, battery percent. (needs Zepa >=2.13.0) |
 | `mqtt` | 0.1.0 | မရှိ | MQTT helpers: topic build/validate, +/# wildcard match, QoS, message envelope. (needs Zepa >=2.13.0) |
 | `geojson` | 0.1.0 | မရှိ | GeoJSON helpers: scaled-integer points/features/collections, bbox, validation. (needs Zepa >=2.13.0) |
-| `web` | 0.2.0 | မရှိ | Zepa Web framework core (Shape/Action/Screen): routing, ORM/migrations, admin, auth/session/CSRF, templates, forms, SPA/Inertia protocol (dispatch core v2.14 တွင်ပါ; http_serve master တွင် v2.15 အတွက်, v2.14.0 တွင်မပါ) (needs Zepa >=2.13.0) |
+| `web` | 0.3.0 | crypto | Zepa Web framework core: Shape/Action/Screen, routing, ORM/migrations, admin, argon2id auth/session/CSRF, templates, forms, Inertia (Zepa >=2.15.0 လို) |
 | `mongodb` | 0.1.0 | မရှိ | MongoDB pure builders: connection URI, filter/update documents, aggregation pipeline, index spec, BSON-ish JSON. No driver yet. (needs Zepa >=2.13.0) |
 | `mysql` | 0.1.0 | မရှိ | MySQL dialect SQL builder: DSN, placeholders, quoting, DDL, upsert. No driver yet. (needs Zepa >=2.13.0) |
 | `orm` | 0.1.0 | မရှိ | Pure SQL builder: models, relations, querysets, additive migrations; ? binds only. (needs Zepa >=2.13.0) |
@@ -98,7 +98,7 @@ Registry live: **package 79 ခု** (`web` 0.2.0, ကျန် 78 ခု 0.1.0)
 | `nmea` | 0.1.0 | မရှိ | NMEA အကူ: checksum ဆောက်/စစ်၊ field ဖတ်၊ GGA/RMC position microdegree။ (needs Zepa >=2.13.0) |
 | `ble` | 0.1.0 | မရှိ | BLE အကူ: advertising AD encode/parse (hex)၊ UUID စစ်။ (needs Zepa >=2.13.0) |
 | `ota` | 0.1.0 | မရှိ | OTA အကူ: manifest စစ်၊ version နှိုင်း၊ chunk plan၊ SHA-256 စစ်၊ rollback ဆုံးဖြတ်။ (needs Zepa >=2.13.0) |
-| `auth` | 0.1.0 | မရှိ | Auth အကူ: password policy၊ salted hash၊ session token၊ RBAC၊ lockout။ (needs Zepa >=2.13.0) |
+| `auth` | 0.2.0 | crypto | Auth အကူ: argon2id password hashing (legacy verify-and-upgrade ပါ), password policy, session token/id, RBAC, lockout (Zepa >=2.15.0 လို) |
 | `oauth` | 0.1.0 | မရှိ | OAuth အကူ: authorization URL၊ PKCE S256၊ state စစ်၊ token response ဖတ်။ (needs Zepa >=2.13.0) |
 | `s3` | 0.1.0 | မရှိ | S3 အကူ: bucket/key စစ်၊ URL ဆောက်၊ key encode၊ multipart plan။ (needs Zepa >=2.13.0) |
 | `faker` | 0.1.0 | မရှိ | Faker အကူ: seed နဲ့ deterministic fake name/email/city/company/uuid။ (needs Zepa >=2.13.0) |

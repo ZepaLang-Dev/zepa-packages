@@ -78,7 +78,7 @@ Registry live: **79 packages** (`web` 0.2.0, the other 78 at 0.1.0), install wit
 | `iot` | 0.1.0 | none | IoT helpers: temperature x10, sensor ranges/alerts, telemetry, battery percent. (needs Zepa >=2.13.0) |
 | `mqtt` | 0.1.0 | none | MQTT helpers: topic build/validate, +/# wildcard match, QoS, message envelope. (needs Zepa >=2.13.0) |
 | `geojson` | 0.1.0 | none | GeoJSON helpers: scaled-integer points/features/collections, bbox, validation. (needs Zepa >=2.13.0) |
-| `web` | 0.2.0 | none | Zepa Web framework core (Shape/Action/Screen): routing, ORM/migrations, admin, auth/session/CSRF, templates, forms, SPA/Inertia protocol (dispatch core in v2.14; http_serve on master for v2.15, not in v2.14.0) (needs Zepa >=2.13.0) |
+| `web` | 0.3.0 | crypto | Zepa Web framework core: Shape/Action/Screen, routing, ORM/migrations, admin, argon2id auth/session/CSRF, templates, forms, Inertia (needs Zepa >=2.15.0) |
 | `mongodb` | 0.1.0 | none | MongoDB pure builders: connection URI, filter/update documents, aggregation pipeline, index spec, BSON-ish JSON. No driver yet. (needs Zepa >=2.13.0) |
 | `mysql` | 0.1.0 | none | MySQL dialect SQL builder: DSN, placeholders, quoting, DDL, upsert. No driver yet. (needs Zepa >=2.13.0) |
 | `orm` | 0.1.0 | none | Pure SQL builder: models, relations, querysets, additive migrations; ? binds only. (needs Zepa >=2.13.0) |
@@ -98,7 +98,7 @@ Registry live: **79 packages** (`web` 0.2.0, the other 78 at 0.1.0), install wit
 | `nmea` | 0.1.0 | none | NMEA helpers: sentence checksum build/verify, field parsing, GGA/RMC position to microdegrees. (needs Zepa >=2.13.0) |
 | `ble` | 0.1.0 | none | BLE helpers: advertising AD structure encode/parse as hex, UUID validation, service data. (needs Zepa >=2.13.0) |
 | `ota` | 0.1.0 | none | OTA helpers: update manifest validation, version compare, chunk plan, SHA-256 verify, rollback decision. (needs Zepa >=2.13.0) |
-| `auth` | 0.1.0 | none | Auth helpers: password policy, salted iterated hash, session tokens, RBAC checks, lockout decision. (needs Zepa >=2.13.0) |
+| `auth` | 0.2.0 | crypto | Auth helpers: argon2id password hashing with legacy verify-and-upgrade, password policy, session tokens/ids, RBAC, lockout (needs Zepa >=2.15.0) |
 | `oauth` | 0.1.0 | none | OAuth helpers: authorization URL, PKCE verifier/challenge (S256), state check, token response parsing. (needs Zepa >=2.13.0) |
 | `s3` | 0.1.0 | none | S3 helpers: bucket/key validation, URL building, key encoding, multipart part plan, ETag compare. (needs Zepa >=2.13.0) |
 | `faker` | 0.1.0 | none | Faker helpers: deterministic seeded fake names (incl. Myanmar), email, city, company, uuid, numbers. (needs Zepa >=2.13.0) |

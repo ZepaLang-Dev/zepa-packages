@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE_URL = "https://zepalang-dev.github.io/zepa-packages"
-GENERATED = "2026-12-29T00:00:00Z"
+GENERATED = "2027-01-02T00:00:00Z"
 
 # Publish spec. Bump GENERATED and version here on each release;
 # versions are immutable once published.
@@ -188,7 +188,7 @@ PACKAGES = [
     {"name": "iot", "version": "0.1.0", "description": "IoT helpers: temperature x10, sensor ranges/alerts, telemetry, battery percent.", "keywords": ["iot", "sensor", "telemetry", "embedded"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "mqtt", "version": "0.1.0", "description": "MQTT helpers: topic build/validate, +/# wildcard match, QoS, message envelope.", "keywords": ["mqtt", "iot", "messaging"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "geojson", "version": "0.1.0", "description": "GeoJSON helpers: scaled-integer points/features/collections, bbox, validation.", "keywords": ["geojson", "geo", "maps", "web"], "permissions": [], "zepa": ">=2.13.0"},
-    {"name": "web", "version": "0.2.0", "description": "Zepa Web framework core (Shape/Action/Screen): routing, ORM/migrations, admin, auth/session/CSRF, templates, forms, SPA/Inertia protocol. Dispatch core; http_serve handler pending.", "keywords": ["web", "framework", "django", "laravel", "orm", "admin", "auth", "spa", "inertia"], "permissions": [], "zepa": ">=2.13.0"},
+    {"name": "web", "version": "0.3.0", "description": "Zepa Web framework core: Shape/Action/Screen, routing, ORM/migrations, admin, argon2id auth/session/CSRF, templates, forms, Inertia. Requires Zepa v2.15+.", "keywords": ["web", "framework", "orm", "admin", "auth", "spa", "inertia"], "permissions": ["crypto"], "zepa": ">=2.15.0"},
     {"name": "mongodb", "version": "0.1.0", "description": "MongoDB pure builders: connection URI, filter/update documents, aggregation pipeline, index spec, BSON-ish JSON. No driver yet.", "keywords": ["mongodb", "database"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "mysql", "version": "0.1.0", "description": "MySQL dialect SQL builder: DSN, placeholders, quoting, DDL, upsert. No driver yet.", "keywords": ["mysql", "database"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "orm", "version": "0.1.0", "description": "Pure SQL builder: models, relations, querysets, additive migrations; ? binds only.", "keywords": ["orm", "database"], "permissions": [], "zepa": ">=2.13.0"},
@@ -208,7 +208,7 @@ PACKAGES = [
     {"name": "nmea", "version": "0.1.0", "description": "NMEA helpers: sentence checksum build/verify, field parsing, GGA/RMC position to microdegrees.", "keywords": ["nmea", "gps", "iot", "marine"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "ble", "version": "0.1.0", "description": "BLE helpers: advertising AD structure encode/parse as hex, UUID validation, service data.", "keywords": ["ble", "bluetooth", "iot", "embedded"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "ota", "version": "0.1.0", "description": "OTA helpers: update manifest validation, version compare, chunk plan, SHA-256 verify, rollback decision.", "keywords": ["ota", "iot", "update", "firmware"], "permissions": [], "zepa": ">=2.13.0"},
-    {"name": "auth", "version": "0.1.0", "description": "Auth helpers: password policy, salted iterated hash, session tokens, RBAC checks, lockout decision.", "keywords": ["auth", "security", "session", "rbac"], "permissions": [], "zepa": ">=2.13.0"},
+    {"name": "auth", "version": "0.2.0", "description": "Auth helpers: argon2id password hashing with legacy verify-and-upgrade, password policy, session tokens/ids, RBAC checks, lockout. Requires Zepa v2.15+.", "keywords": ["auth", "security", "session", "rbac", "argon2id"], "permissions": ["crypto"], "zepa": ">=2.15.0"},
     {"name": "oauth", "version": "0.1.0", "description": "OAuth helpers: authorization URL, PKCE verifier/challenge (S256), state check, token response parsing.", "keywords": ["oauth", "auth", "pkce", "security"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "s3", "version": "0.1.0", "description": "S3 helpers: bucket/key validation, URL building, key encoding, multipart part plan, ETag compare.", "keywords": ["s3", "storage", "aws", "cloud"], "permissions": [], "zepa": ">=2.13.0"},
     {"name": "faker", "version": "0.1.0", "description": "Faker helpers: deterministic seeded fake names (incl. Myanmar), email, city, company, uuid, numbers.", "keywords": ["faker", "testing", "data", "seed"], "permissions": [], "zepa": ">=2.13.0"},

@@ -1,12 +1,15 @@
-# web 0.2.0 - Zepa Web framework core (Shape/Action/Screen), dispatch core.
+# web 0.3.0 - Zepa Web framework core (Shape/Action/Screen).
 # Pure dispatch core (WSGI-style): request map in, response map out.
-# No socket builtin exists yet, so serving needs the planned
-# http_serve builtin (see DESIGN.md); everything here is testable
-# today and the starter runs handlers through web_dispatch.
-# Flat namespace: exports carry web_ prefix. No permissions.
+# Serving runs through the http_serve builtin (Zepa v2.15+); the
+# starter passes web_dispatch as its handler. Everything here is
+# testable without a socket.
+# Flat namespace: exports carry web_ prefix. Declared
+# permission: crypto (password_hash/password_verify/
+# password_needs_rehash/random_bytes builtins, v2.15+).
 # Integrates registry packages by convention: router patterns,
-# template {{key}} escaped rendering, validate-style forms,
-# sqlite parameterized SQL, jwt/hmac auth, cookies/headers maps.
+# template @{key} escaped rendering ({{key}} removed in 0.3.0),
+# validate-style forms, sqlite parameterized SQL, jwt/hmac auth,
+# cookies/headers maps.
 
 # ---------- routing ----------
 fn web_segments(path):
@@ -184,7 +187,9 @@ export fn web_dispatch(routes, middleware, request):
                 response["headers"][name] = req[k][name]
     return response
 
-# ---------- templates (escaped {{key}}, no code execution) ----------
+# ---------- templates (escaped @{key}, no code execution) ----------
+# {{key}} legacy rendering was removed in 0.3.0 (deprecated in
+# 0.2.0): it now passes through as literal text. Use @{key}.
 export fn web_escape(text):
     let out = replace(text, "&", "&amp;")
     out = replace(out, "<", "&lt;")
@@ -195,8 +200,8 @@ export fn web_escape(text):
 export fn web_render(text, values):
     let out = text
     for k in keys(values):
-        out = replace(out, "{{" + k + "}}", web_escape(str(values[k])))
-        out = replace(out, "{{ " + k + " }}", web_escape(str(values[k])))
+        out = replace(out, "@{" + k + "}", web_escape(str(values[k])))
+        out = replace(out, "@{ " + k + " }", web_escape(str(values[k])))
     return out
 
 # ---------- forms ----------
@@ -422,9 +427,20 @@ export fn web_delete(model, id):
     return {"sql": "DELETE FROM " + model["table"] + " WHERE id = ?", "params": [id]}
 
 # ---------- auth / sessions / csrf ----------
-# Iterated SHA-256 with per-user salt. Honest limit: not bcrypt/
-# argon2; swap when a password-hash builtin lands (DESIGN.md).
-export fn web_password_hash(password, salt):
+# Password hashing is argon2id via the runtime builtin
+# (PHC $argon2id$v=19$m=19456,t=2,p=1$..., OWASP minimum, fresh
+# CSPRNG salt per hash). The caller no longer supplies a salt:
+# web_password_hash(password) is the only way to store a new
+# password. Needs the crypto capability (declared as the
+# `crypto` package permission); untrusted/WASM builds fail
+# closed in the builtin, never fall back to a weaker hash.
+export fn web_password_hash(password):
+    return password_hash(password)
+
+# Legacy iterated SHA-256 ("salt$hex", pre-argon2id releases).
+# Verify-only migration path: never store a new password with
+# this. Kept so existing rows can log in once and upgrade.
+export fn web_password_hash_legacy(password, salt):
     let out = salt + ":" + password
     let i = 0
     while i < 10000:
@@ -432,11 +448,45 @@ export fn web_password_hash(password, salt):
         i = i + 1
     return salt + "$" + out
 
-export fn web_password_verify(password, stored):
-    let parts = split(stored, "$")
-    if len(parts) != 2:
+fn web_const_eq(a, b):
+    if len(a) != len(b):
         return false
-    return web_password_hash(password, parts[0]) == stored
+    let diff = 0
+    let i = 0
+    while i < len(a):
+        if char_at(a, i) != char_at(b, i):
+            diff = diff + 1
+        i = i + 1
+    return diff == 0
+
+# True for both current argon2id PHC rows and legacy rows;
+# false for a wrong password or a malformed/tampered stored
+# value (the builtin never raises on the login path).
+export fn web_password_verify(password, stored):
+    if starts_with(stored, "$argon2id$"):
+        return password_verify(password, stored)
+    let parts = split(stored, "$")
+    if len(parts) != 2 or len(parts[1]) != 64:
+        return false
+    return web_const_eq(web_password_hash_legacy(password, parts[0]), stored)
+
+# True when the stored row should be re-hashed at next login:
+# legacy format, other algorithm, or argon2id params below the
+# current floor. Garbage also returns true (it can never
+# verify, so the account needs a reset either way).
+export fn web_password_needs_rehash(stored):
+    return password_needs_rehash(stored)
+
+# Login helper: verify, and when the row is legacy/weak hand
+# back a fresh argon2id hash for the caller to UPDATE in the
+# same request. {valid, upgraded, hash}: hash is "" unless
+# upgraded is true. A failed login never produces a hash.
+export fn web_password_verify_and_upgrade(password, stored):
+    if not web_password_verify(password, stored):
+        return {"valid": false, "upgraded": false, "hash": ""}
+    if web_password_needs_rehash(stored):
+        return {"valid": true, "upgraded": true, "hash": web_password_hash(password)}
+    return {"valid": true, "upgraded": false, "hash": ""}
 
 export fn web_session_token(secret, user, expiry):
     let payload = user + "." + str(expiry)
@@ -517,7 +567,7 @@ export fn web_admin_form_fields(model):
 #   @slot title ... @endslot named slot; layout uses @yield title
 #   @yield                   layout placeholder for page content
 # No arbitrary code: expressions are dotted paths only, checked by
-# web_template_check. Legacy {{key}} still renders (flat keys).
+# web_template_check. Legacy {{key}} was removed in 0.3.0.
 # Other @words (@media in CSS, emails) are left untouched.
 
 fn web_index_of(text, needle, start):
@@ -716,7 +766,7 @@ fn web_render_block(text, values):
                 rest = substring(rest, 1, len(rest))
     return out
 
-# Render a screen (own @ syntax + legacy {{key}}).
+# Render a screen (own @ syntax only; {{key}} removed in 0.3.0).
 export fn web_screen_render(text, values):
     return web_render_block(text, values)
 
@@ -1168,13 +1218,18 @@ export fn web_migration_plan(old_shape, new_shape):
 # Ship gate for `zepa web ship`: fail closed on weak hashing,
 # debug mode, missing schema.lock, or a weak secret.
 # config: {debug, password_hash, schema_lock, secret}
+# Hashing flipped with the argon2id builtin: omitted means the
+# framework default (argon2id) and passes; anything else named
+# explicitly still blocks, including "bcrypt" (not implemented
+# here - claiming it would be a lie) and legacy "sha256"
+# (existing rows upgrade on login, new rows are argon2id).
 export fn web_ship_check(config):
     let errors = []
     if web_opt(config, "debug", false):
         errors = append(errors, "debug is on")
-    let hashing = web_opt(config, "password_hash", "")
-    if hashing != "argon2id" and hashing != "bcrypt":
-        errors = append(errors, "password hashing must be argon2id or bcrypt (got: " + hashing + ")")
+    let hashing = web_opt(config, "password_hash", "argon2id")
+    if hashing != "argon2id":
+        errors = append(errors, "password hashing must be argon2id (got: " + hashing + "); legacy rows upgrade on login via web_password_verify_and_upgrade")
     if not web_opt(config, "schema_lock", false):
         errors = append(errors, "schema.lock missing (project root, version-controlled)")
     if len(web_opt(config, "secret", "")) < 16:
@@ -1483,8 +1538,9 @@ export fn web_screen_render_mode(text, values, mode):
             i = close + 1
     return web_screen_render(text, values)
 
-# Argon2id PHC string format, fixed from day one so stored hashes
-# never break: $argon2id$v=19$m=19456,t=2,p=1$<salt>$<hash>
+# Argon2id PHC string format the builtin emits (kept as a
+# format check for stored rows / imports):
+# $argon2id$v=19$m=19456,t=2,p=1$<salt>$<hash>
 export fn web_argon2_phc(salt, hash):
     return "$argon2id$v=19$m=19456,t=2,p=1$" + salt + "$" + hash
 
@@ -1504,12 +1560,12 @@ export fn web_argon2_phc_ok(stored):
 # the asset tool in both modes:
 #   dev  - Vite dev server (HMR) on dev_url; Zepa serves the HTML
 #          shell and proxies asset/HMR paths (web_dev_proxy decides,
-#          the future http_serve executes it).
+#          http_serve (v2.15) executes it).
 #   prod - `vite build` writes .vite/manifest.json; web_asset_tags
 #          emits hashed css/js + modulepreload from that manifest.
 # Everything here is pure (maps/text in, maps/text out): no socket,
-# no filesystem, no permissions. Serving/proxying itself still
-# waits for the http_serve builtin - this is the tested core.
+# no filesystem, no permissions. Serving runs through the http_serve builtin (v2.15+);
+# this package is the tested dispatch core it calls.
 
 # framework: "react" | "vue" | "svelte" | "vanilla"
 # entry: Vite input, e.g. "src/main.jsx" / "src/main.ts"
@@ -1565,6 +1621,14 @@ fn web_is_lazy(value):
 # "errors" always survives a partial filter (form errors must
 # never be silently dropped).
 export fn web_resolve_props(shared, props, only):
+    return web_resolve_props_ex(shared, props, only, [])
+
+# Partial reloads come in two shapes (Inertia protocol):
+# only  = X-Inertia-Partial-Data   (send just these props)
+# except_names = X-Inertia-Partial-Except (send everything but these)
+# "errors" survives both filters, and a lazy prop excluded by
+# either filter is never evaluated.
+export fn web_resolve_props_ex(shared, props, only, except_names):
     let merged = {}
     for k in keys(shared):
         merged[k] = shared[k]
@@ -1573,6 +1637,8 @@ export fn web_resolve_props(shared, props, only):
     let out = {}
     for k in keys(merged):
         if len(only) > 0 and not web_in_list(only, k) and k != "errors":
+            continue
+        if web_in_list(except_names, k) and k != "errors":
             continue
         let value = merged[k]
         if web_is_lazy(value):
@@ -1596,17 +1662,28 @@ fn web_page_url(request):
     let url = web_opt(request, "url", "")
     if url != "":
         return url
+    # http_serve hands the raw query as query_string; the page
+    # object url must keep it or a filtered/paginated SPA page
+    # reloads (and shares) as the unfiltered URL.
+    let query = web_opt(request, "query_string", "")
+    if query != "":
+        return request["path"] + "?" + query
     return request["path"]
 
 # The Inertia page object: {component, props, url, version}.
 export fn web_page_object(component, props, request, config):
     let only = []
+    let except_names = []
     if web_header(request, "x-inertia-partial-component") == component:
         let data = web_header(request, "x-inertia-partial-data")
         if trim(data) != "":
             for name in split(data, ","):
                 only = append(only, trim(name))
-    let resolved = web_resolve_props(web_opt(config, "shared", {}), props, only)
+        let excluded = web_header(request, "x-inertia-partial-except")
+        if trim(excluded) != "":
+            for name in split(excluded, ","):
+                except_names = append(except_names, trim(name))
+    let resolved = web_resolve_props_ex(web_opt(config, "shared", {}), props, only, except_names)
     return {"component": component, "props": resolved, "url": web_page_url(request), "version": web_opt(config, "version", "")}
 
 # Vite manifest entry lookup. manifest is the parsed
@@ -1674,7 +1751,16 @@ export fn web_page(component, props, request, config, manifest):
 
 # Redirect after a form/page action: Inertia wants 303 after
 # PUT/PATCH/DELETE so the follow-up is a GET; 302 otherwise.
+# An absolute (external) location cannot be followed by the
+# Inertia XHR visit: the protocol answer is 409 +
+# X-Inertia-Location, which makes the adapter do a full
+# browser navigation. A plain browser request just gets 302.
 export fn web_page_redirect(request, location):
+    let external = starts_with(location, "http://") or starts_with(location, "https://") or starts_with(location, "//")
+    if external and web_is_inertia_request(request):
+        let gone = web_response(409, "", "text/plain; charset=utf-8")
+        gone["headers"]["x-inertia-location"] = location
+        return gone
     let status = 302
     if web_in_list(["PUT", "PATCH", "DELETE"], request["method"]):
         status = 303
@@ -1683,6 +1769,12 @@ export fn web_page_redirect(request, location):
     if web_is_inertia_request(request):
         r["headers"]["x-inertia"] = "true"
     return r
+
+# Explicit external redirect (payment provider, OAuth, another
+# site). Same protocol handling as an absolute web_page_redirect
+# location; named so call sites say what they mean.
+export fn web_external_redirect(request, location):
+    return web_page_redirect(request, location)
 
 # Dev-proxy decision for http_serve: which requests go to the Vite
 # dev server instead of Zepa actions. Asset/HMR paths only - page
@@ -1775,8 +1867,8 @@ export fn web_frontend_check(config, manifest):
 #     never Allow-Origin: * on credentialed requests.
 #  6. Session = server-side SQLite row, cookie carries only the
 #     opaque id, login rotates, logout deletes, expiry 14 days.
-#  7. Template: @{} canonical; {{key}} legacy (deprecated
-#     warning in check now, removed in 0.3.0). Quote rule:
+#  7. Template: @{} canonical; {{key}} legacy removed in
+#     0.3.0 (warning in check points at the migration). Quote rule:
 #     strings quoted, identifiers unquoted.
 #  8. List pagination default limit 20, max 100, cursor
 #     envelope. Unbounded lists are never emitted.
@@ -1806,7 +1898,7 @@ export fn web_routes_table_all(routes, shapes):
 export fn web_template_warnings(text):
     let warnings = []
     if contains(text, "{{"):
-        warnings = append(warnings, "{{key}} is legacy syntax; use @{key} (deprecated in 0.2.0, removed in 0.3.0)")
+        warnings = append(warnings, "{{key}} was removed in 0.3.0 and no longer renders; use @{key}")
     return warnings
 
 # --- 8. pagination (limit 20 default, 100 max, cursor) ---
@@ -1935,7 +2027,7 @@ export fn web_cors_preflight(request, options):
         r["headers"][name] = decision["headers"][name]
     if not decision["same_origin"]:
         let methods = web_opt(options, "methods", ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
-        let headers = web_opt(options, "headers", ["content-type", "authorization", "x-csrf-token", "x-inertia", "x-inertia-version", "x-inertia-partial-component", "x-inertia-partial-data"])
+        let headers = web_opt(options, "headers", ["content-type", "authorization", "x-csrf-token", "x-inertia", "x-inertia-version", "x-inertia-partial-component", "x-inertia-partial-data", "x-inertia-partial-except"])
         r["headers"]["access-control-allow-methods"] = join(methods, ", ")
         r["headers"]["access-control-allow-headers"] = join(headers, ", ")
         r["headers"]["access-control-max-age"] = str(web_opt(options, "max_age", 600))
@@ -1963,10 +2055,12 @@ export fn web_cors_guard(options):
 # The cookie carries only the opaque session id; the row stores
 # sha256(id) so a database leak does not hand out live sessions.
 # Login rotates the id (fixation defence), logout deletes the
-# row, expiry is 14 days. The id itself must come from a CSPRNG
-# (host builtin pending - caller supplies 32+ chars for now; the
-# length floor is enforced here, randomness quality is not
-# something this pure core can prove).
+# row, expiry is 14 days. New ids come from the CSPRNG builtin
+# (web_session_new_id); web_session_create still accepts a
+# caller-supplied id for tests/imports and enforces the
+# 32+ char floor either way.
+export fn web_session_new_id():
+    return random_bytes(32)
 export fn web_sessions_ddl():
     return "CREATE TABLE IF NOT EXISTS sessions (id_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, data TEXT NOT NULL DEFAULT '{}')"
 

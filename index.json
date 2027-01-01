@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29T00:00:00Z",
+  "generated": "2027-01-02T00:00:00Z",
   "packages": [
     {
       "checksum": "58f715946d39bd30189b76b92f31e0b472c9f3527c04585f19d15373ba76e89f",
@@ -44,25 +44,28 @@
       "zepa": ">=2.13.0"
     },
     {
-      "checksum": "8c2418623d69f595146048368bd1515014053f5965a6c2c9ccac9200b32085b1",
+      "checksum": "6344cfd3497c829c963b52692ad475dfa9b4a6e1d23728a0a2cde92a6d315f45",
       "dependencies": {},
-      "description": "Auth helpers: password policy, salted iterated hash, session tokens, RBAC checks, lockout decision.",
+      "description": "Auth helpers: argon2id password hashing with legacy verify-and-upgrade, password policy, session tokens/ids, RBAC checks, lockout. Requires Zepa v2.15+.",
       "keywords": [
         "auth",
         "security",
         "session",
-        "rbac"
+        "rbac",
+        "argon2id"
       ],
       "kind": "library",
       "license": "MIT",
       "name": "auth",
       "official": true,
-      "permissions": [],
+      "permissions": [
+        "crypto"
+      ],
       "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
-      "source": "https://zepalang-dev.github.io/zepa-packages/packages/auth/0.1.0/auth-0.1.0.pkg",
-      "version": "0.1.0",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/auth/0.2.0/auth-0.2.0.pkg",
+      "version": "0.2.0",
       "yanked": false,
-      "zepa": ">=2.13.0"
+      "zepa": ">=2.15.0"
     },
     {
       "checksum": "cdafb6a5608d9be6606520d99a818de7fd0d24ab3ae678081ff625b8de28a32b",
@@ -1499,14 +1502,12 @@
       "zepa": ">=2.13.0"
     },
     {
-      "checksum": "224490cdf1abe60bee0961b93805bb3c4218bf1bbcde87ec61f34a1caa96c957",
+      "checksum": "fc499d56025c404389d65de6a5897a279defbe3bff7bd7df16a447cc58d42432",
       "dependencies": {},
-      "description": "Zepa Web framework core (Shape/Action/Screen): routing, ORM/migrations, admin, auth/session/CSRF, templates, forms, SPA/Inertia protocol. Dispatch core; http_serve handler pending.",
+      "description": "Zepa Web framework core: Shape/Action/Screen, routing, ORM/migrations, admin, argon2id auth/session/CSRF, templates, forms, Inertia. Requires Zepa v2.15+.",
       "keywords": [
         "web",
         "framework",
-        "django",
-        "laravel",
         "orm",
         "admin",
         "auth",
@@ -1517,12 +1518,14 @@
       "license": "MIT",
       "name": "web",
       "official": true,
-      "permissions": [],
+      "permissions": [
+        "crypto"
+      ],
       "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
-      "source": "https://zepalang-dev.github.io/zepa-packages/packages/web/0.2.0/web-0.2.0.pkg",
-      "version": "0.2.0",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/web/0.3.0/web-0.3.0.pkg",
+      "version": "0.3.0",
       "yanked": false,
-      "zepa": ">=2.13.0"
+      "zepa": ">=2.15.0"
     },
     {
       "checksum": "8e9fe3bc8e1b4ac789f8eea9bae96371726585f41eb003e84738f6617c10b6a7",
