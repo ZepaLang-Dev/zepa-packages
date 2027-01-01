@@ -11,12 +11,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
       - name: Apply patch and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git apply --stat registry-web030-auth020.patch
-          git apply registry-web030-auth020.patch
+          git apply --3way registry-web030-auth020.patch || { echo APPLY_FAILED; git status --short; git diff; exit 1; }
           rm registry-web030-auth020.patch .github/workflows/temp-apply-patch.yml
           git add -A
           git status --short
