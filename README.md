@@ -19,7 +19,7 @@ A **static registry**: plain files served by GitHub Pages, no server.
 
 ## Official packages (79 live)
 
-Registry live: **79 packages** (`web` 0.2.0, the other 78 at 0.1.0), install with `zepa add <name>` on Zepa v2.14.0. Index signing is pending — SHA-256 checksum verification only.
+Registry live: **79 packages** (`web` 0.3.0, needs Zepa >= 2.15; `auth` 0.2.0, Argon2id; the other 77 at 0.1.0), install with `zepa add <name>` on Zepa v2.15.0 (Linux + Windows; macOS pending). Index signing is pending — SHA-256 checksum verification only.
 
 | Package | Version | Permissions | What it does |
 | --- | --- | --- | --- |
@@ -111,8 +111,8 @@ Registry live: **79 packages** (`web` 0.2.0, the other 78 at 0.1.0), install wit
   `python3 tools/pack.py --check`.
 - `zepa search/info/add/remove/clean/publish --dry-run`, `.pkg`
   extraction/import, and the baked-in default registry URL are on
-  the Zepa v2.14.0 release (current latest, Linux + Windows); packages
-  marked >=2.13.0 need that binary. Index signing
+  the Zepa v2.15.0 release (current latest, Linux + Windows only; macOS pending); packages
+  marked >=2.15.0 need that binary; others need >=2.13.0. Index signing
   (`index.json.asc`) is still pending — checksum verification only.
   No download counts are tracked or claimed.
 - Packages are source only. **No install scripts, ever.**
